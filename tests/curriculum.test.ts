@@ -58,3 +58,17 @@ test('demo recognizes Hinglish and does not treat an unsorted array as a sorted 
   assert.notEqual(demoAssess('pair','en','unsorted').evidenceStatus,'correct')
   assert.notEqual(demoAssess('pair','en','It does not work on any array, it needs sorted values').evidenceStatus,'incorrect')
 })
+
+test('wrong direction invalidates a pointer claim even when it includes rubric vocabulary',()=>{
+  for (const text of [
+    'Use a sorted array and move right pointer when the sum is too low, even for the largest.',
+    'Sorted array mein sum low ho to right ko move karo, largest hata do.',
+    'चढत्या क्रमात बेरीज कमी असेल तर मोठा उजवा पॉइंटर सरकवा.',
+    'बढ़ते क्रम में योग कम हो तो दाएँ वाला हटाएँ।'
+  ]){
+    const r=demoAssess('pair','en',text)
+    assert.equal(r.evidenceStatus,'incorrect',text)
+    assert.equal(r.correctElements.includes('Choice of pointer'),false)
+    assert.match(r.misconceptions[0],/wrong|direction/i)
+  }
+})

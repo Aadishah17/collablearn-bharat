@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {cases} from '../scripts/cases.ts'
 import {runBenchmark} from '../scripts/evaluate.ts'
 import {Sarvam} from '../server/sarvam.ts'
+import {demoAssess} from '../server/demo.ts'
 
 test('the same distinct cases are graded twice and include all four classes in each language group',async()=>{
   const report=await runBenchmark()
@@ -12,6 +13,7 @@ test('the same distinct cases are graded twice and include all four classes in e
     assert.deepEqual(new Set(cases.filter(c=>c.group===group).map(c=>c.expected)),new Set(['incorrect','correct','confused','partial']))
   }
   for(const r of report.rows){
+    assert.equal(r.guided.status,demoAssess('pair',r.language,r.text).evidenceStatus)
     assert.ok(r.oneShot.status&&r.guided.status)
     assert.ok(r.oneShot.ms>=0&&r.guided.ms>=0)
     assert.equal(r.guided.tokens,null)
