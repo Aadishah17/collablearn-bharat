@@ -6,7 +6,7 @@ import {serve} from './http.ts'
 const text='A sorted array keeps the smallest value on the left.\nBinary search compares the middle value.'
 const consent={'X-Consent':'yes'}
 const plain=(body:string | Uint8Array<ArrayBuffer>)=>new Blob([body],{type:'text/plain'})
-const image=()=>new Blob([readFileSync('public/spoken/../sample-page.png')],{type:'image/png'})
+const image=()=>new Blob([readFileSync('public/sample-page.png')],{type:'image/png'})
 test('text import is editable and practice only quotes real passages',async t=>{
   const {request}=await serve(t,{mode:'demo'})
   assert.equal((await request('extract',plain(text))).status,403)

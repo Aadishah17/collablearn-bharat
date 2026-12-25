@@ -1,11 +1,12 @@
 import {useEffect} from 'react'
 import {useQuery} from '@tanstack/react-query'
-import {BookOpen,ChevronRight,CircleCheck,GraduationCap,LayoutDashboard,Lock,Route as MapIcon,Settings2,UserRound,UsersRound} from 'lucide-react'
+import {BookOpen,ChevronRight,CircleCheck,FileText,GraduationCap,LayoutDashboard,Lock,Route as MapIcon,Settings2,UserRound,UsersRound} from 'lucide-react'
 import {Link,NavLink,Route,Routes,Navigate,useLocation,useNavigate} from 'react-router'
 import {api} from './api'
 import {Brand,Mode,Setup,Theme,skillTitles} from './Setup'
 import {Classroom} from './Classroom'
 import {ChallengePage,Peers} from './Peers'
+import {Notes} from './Notes'
 import {focus} from '../shared/lessons'
 import {names,nextConcept,paths,titles,tr,type Profile,type State} from '../shared/course'
 
@@ -34,6 +35,7 @@ export function App(){
   const classroom=t('Classroom','कक्षा','वर्ग')
   const roadmap=t('My roadmap','मेरी योजना','माझी योजना')
   const peers=t('Peer challenges','साथियों की चुनौतियाँ','मित्रांसोबत आव्हाने')
+  const notes=t('Study notes','अध्ययन नोट्स','अभ्यासाच्या नोंदी')
   const settings=t('Edit plan','योजना बदलें','योजना बदला')
   const room='/class/'+(next??path[0])
   return <div className="workspace">
@@ -41,17 +43,18 @@ export function App(){
     <aside className="side">
       <Brand/>
       <nav>
-        <NavLink to="/" end><LayoutDashboard/>{home}</NavLink>
+        <NavLink to="/" end aria-label={home}><LayoutDashboard/><span>{home}</span><span className="short">{t('Home','होम','मुख्य')}</span></NavLink>
         <NavLink to={room} className={pathname.startsWith('/class/')?'active':''}><BookOpen/>{classroom}</NavLink>
-        <NavLink to="/roadmap"><MapIcon/>{roadmap}</NavLink>
+        <NavLink to="/roadmap" aria-label={roadmap}><MapIcon/><span>{roadmap}</span><span className="short">{t('Path','योजना','योजना')}</span></NavLink>
         <NavLink to="/peers" aria-label={peers}><UsersRound/><span>{peers}</span><span className="short">{t('Peers','साथी','मित्र')}</span></NavLink>
-        <NavLink to="/setup"><Settings2/>{settings}</NavLink>
+        <NavLink to="/notes" aria-label={notes}><FileText/><span>{notes}</span><span className="short">{t('Notes','नोट्स','नोंदी')}</span></NavLink>
+        <NavLink to="/setup" aria-label={settings}><Settings2/><span>{settings}</span><span className="short">{t('Plan','सेटिंग','बदल')}</span></NavLink>
       </nav>
       <div className="side-user row"><UserRound/><div>{t('Guest learner','अतिथि विद्यार्थी','अतिथी विद्यार्थी')}<small>{names[l]}</small></div></div>
     </aside>
     <div className="surface">
       <header className="top row spread">
-        <div className="breadcrumb row"><span>{p.skill==='dsa'?'DSA':skillTitles(l)[p.skill]}</span><ChevronRight size={15}/>{pathname==='/'?home:pathname==='/roadmap'?roadmap:pathname==='/peers'?peers:classroom}</div>
+        <div className="breadcrumb row"><span>{p.skill==='dsa'?'DSA':skillTitles(l)[p.skill]}</span><ChevronRight size={15}/>{({'/':home,'/roadmap':roadmap,'/peers':peers,'/notes':notes} as Record<string,string>)[pathname]??classroom}</div>
         <Brand/><div className="row"><Mode mode={mode} l={l}/><Theme l={l}/></div>
       </header>
       <main id="content">
@@ -59,6 +62,7 @@ export function App(){
           <Route path="/" element={<Dashboard p={p} state={state.data} room={room}/>}/>
           <Route path="/roadmap" element={<Dashboard p={p} state={state.data} room={room} detail/>}/>
           <Route path="/peers" element={<Peers state={state.data} p={p}/>}/>
+          <Route path="/notes" element={<Notes l={l} demo={mode==='demo'}/>}/>
           <Route path="/class/:id" element={<Classroom key={pathname} p={p} state={state.data} reload={reload}/>}/>
           <Route path="*" element={<Navigate replace to="/"/>}/>
         </Routes>

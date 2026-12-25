@@ -8,6 +8,10 @@ export const paths = {
   web:['html','css','events']
 } as const
 export type Skill = keyof typeof paths
+export interface RecallCard {passage:number,excerpt:string,gap:string}
+export function passages(text:string){
+  return text.split(/\n+|(?<=[.!?।])\s+/u).map(s=>s.trim()).filter(Boolean)
+}
 export type Concept = typeof paths[Skill][number]
 export const concepts = [...paths.dsa,...paths.python,...paths.web] as const
 export interface Profile {

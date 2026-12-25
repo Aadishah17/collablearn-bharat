@@ -35,3 +35,11 @@ await probe('Bulbul v3',async()=>{
   const speech=await ai.speak(lesson('pair','mr').failure,'mr',signal)
   return {wavBytes:Buffer.byteLength(speech,'base64')}
 })
+if(process.argv.includes('--include-scan')){
+  await probe('Sarvam Document AI',async()=>{
+    const png=await readFile('public/sample-page.png')
+    const result=await ai.parsePage(new Blob([png],{type:'image/png'}),'en',AbortSignal.timeout(50000))
+    if(!/pointer/i.test(result))throw new Fault(502,'unexpected_scan_text')
+    return {characters:result.length}
+  })
+}

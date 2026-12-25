@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, LoaderCircle } from 'lucide-react'
 import { tr,type Lang } from '../shared/course'
 
-export async function api<T>(path:string, body?:unknown, signal?:AbortSignal,consent=false):Promise<T> {
+export async function api<T>(path:string, body?:unknown, signal?:AbortSignal,consent:boolean|'scan'=false):Promise<T> {
   const raw = body instanceof Blob
   const response=await fetch('/api/'+path,{
     method: body===undefined?'GET':body===null?'DELETE':'POST',
-    headers:{'X-Bharat':'1',...(consent?{'X-Consent':'yes'}:{}),...(!raw && body?{'Content-Type':'application/json'}:{})},
+    headers:{'X-Bharat':'1',...(consent?{'X-Consent':'yes'}:{}),...(consent==='scan'?{'X-Scan-Consent':'yes'}:{}),...(!raw && body?{'Content-Type':'application/json'}:{})},
     signal:AbortSignal.any([AbortSignal.timeout(60000),...(signal?[signal]:[])]),
     body:raw?body:body?JSON.stringify(body):undefined
   })
@@ -44,6 +44,7 @@ export function Status({l,task}:{l:Lang,task:ReturnType<typeof useAction>}){
     credentials:t('Live mode needs a server API key.','लाइव मोड के लिए सर्वर पर API key चाहिए।','लाइव्ह मोडसाठी सर्व्हरवर API key हवी.'),
     expired:t('This check expired or was used. Submit your explanation again.','यह अभ्यास खत्म हुआ। अपना स्पष्टीकरण फिर भेजें।','हा सराव संपला. तुमचे स्पष्टीकरण पुन्हा पाठवा.'),
     invalid:t('Check your input and retry.','अपनी जानकारी जाँचकर फिर भेजें।','माहिती तपासून पुन्हा पाठवा.'),
+    extraction:t('Could not extract usable text. Check the format and length, or paste a short passage.','पाठ नहीं मिला। प्रारूप और लंबाई जाँचें या छोटा अंश चिपकाएँ।','मजकूर मिळाला नाही. स्वरूप आणि लांबी तपासा किंवा छोटा उतारा पेस्ट करा.'),
     audio:t('Choose a non-silent, supported clip up to 30 seconds.','बिना खामोशी वाली 30 सेकंड तक की समर्थित क्लिप चुनें।','आवाज असलेली समर्थित क्लिप निवडा. मर्यादा 30 सेकंद.'),
     large:t('The file is too large. Try a shorter clip or note.','फ़ाइल बड़ी है। छोटी क्लिप या नोट चुनें।','फाईल मोठी आहे. छोटी क्लिप किंवा नोंद वापरा.'),
     microphone:t('Microphone unavailable. Upload audio or type instead.','माइक उपलब्ध नहीं है। ऑडियो अपलोड करें या लिखें।','माइक उपलब्ध नाही. आवाजाची फाईल द्या किंवा लिहा.'),

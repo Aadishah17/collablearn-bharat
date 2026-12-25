@@ -10,7 +10,7 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST, at lea
 - [x] Validate public Sarvam 105B, Saaras v4 and Bulbul contracts against mocks. Distinguish live success from fixtures.
 - [ ] Verify live responses with a server-side key.
 - [x] Invite peers via challenge links, private attempts, compare reasoning with consent and revocation.
-- [ ] After core flow, editable plain-text study import, traceable passages, failure handling.
+- [x] Editable plain-text import, extractive lessons, exact source links and failure handling. Live-only single PNG Document AI path tested with mocks.
 - [ ] Light/dark responsive design, keyboard access, reduced motion, loading and retry states.
 - [ ] Validate, limit, cancel, protect secrets, review data boundaries, audit pinned dependencies.
 - [ ] Unit, mocked API, failure, browser, mobile and desktop checks. Measure one-shot vs rubric on 12+ original cases.

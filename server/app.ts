@@ -7,6 +7,7 @@ import {paths,prerequisite,type Concept,type Lang} from '../shared/course.ts'
 import {maxBytes} from '../shared/audio.ts'
 import {lesson} from '../shared/lessons.ts'
 import {wav} from './audio.ts'
+import {note,clean,extractText,scan,studyCards} from './notes.ts'
 import {Fault} from './fault.ts'
 import {Sarvam} from './sarvam.ts'
 import {ask,assess,demoHint,generateLesson} from './tutor.ts'
@@ -84,6 +85,24 @@ export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,m
     if(req.get('X-Consent')!=='yes')throw new Fault(403,'consent')
     next()
   }
+  api.post('/extract',limited,consent,
+    express.raw({type:'text/plain',limit:'16kb',inflate:false}),
+    express.raw({type:'image/png',limit:'2mb',inflate:false}),async(req,res)=>{
+      const p=current(res.locals.guest)
+      if(req.is('text/plain')){
+        res.json({text:extractText(req.body)})
+        return
+      }
+      if(!req.is('image/png')||mode!=='live')throw new Fault(415,'extraction')
+      if(req.get('X-Scan-Consent')!=='yes')throw new Fault(403,'consent')
+      const text=await ai.parsePage(scan(req.body),p.language,requestSignal(res))
+      res.json({text:clean(text)})
+    })
+  api.post('/notes',limited,consent,async(req,res)=>{
+    current(res.locals.guest)
+    const {text}=note.parse(req.body)
+    res.json(await studyCards(text,mode==='live'?ai:undefined,requestSignal(res)))
+  })
   api.post('/transcribe',limited,consent,express.raw({type:'audio/wav',limit:maxBytes,inflate:false}),async(req,res)=>{
     const {language:l}=current(res.locals.guest)
     const file=wav(req.body)
