@@ -3,7 +3,19 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [react(),tailwindcss()],
-  build: {assetsInlineLimit:0},
-  server: { fs: {deny:['.env', '.env.*', '**/*.{crt,pem,sqlite,sqlite-*,db}', '**/.git/**', '**/server/**', '**/data/**', '**/output/**'] } }
+  plugins: [react(), tailwindcss()],
+  build: { assetsInlineLimit: 0 },
+  server: {
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '**/*.{crt,pem,sqlite,sqlite-*,db}',
+        '**/.git/**',
+        '**/server/**',
+        '**/data/**',
+        '**/output/**',
+      ],
+    },
+  },
 })
