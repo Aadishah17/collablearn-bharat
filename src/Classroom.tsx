@@ -199,6 +199,15 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                 onText={asking ? setQuestion : setText}
               />
             </fieldset>
+            {!demo && (
+              <small>
+                {t(
+                  'Sending shares the text above with Sarvam. Leave out personal details.',
+                  'भेजने पर ऊपर का पाठ Sarvam को मिलेगा। निजी जानकारी न लिखें।',
+                  'पाठवल्यावर वरील मजकूर Sarvam ला मिळेल. वैयक्तिक माहिती लिहू नका.',
+                )}
+              </small>
+            )}
             <button
               className="primary full"
               disabled={task.busy || dictating || (asking ? question : text).trim().length < 3}
@@ -216,7 +225,10 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
           </form>
         ) : (
           <div className="review" ref={feedback} tabIndex={-1}>
-            <blockquote>{text}</blockquote>
+            {!demo && <b>{t('In your words', 'आपके शब्दों में', 'तुमच्या शब्दांत')}</b>}
+            {[...new Set(review.feedback.studentClaims)].map((claim) => (
+              <blockquote key={claim}>{claim}</blockquote>
+            ))}
             {f && (
               <>
                 {f.correctElements.length > 0 && (

@@ -183,9 +183,9 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
             <p className="privacy">
               <LockKeyhole size={14} />
               {t(
-                'Private guest progress in this browser for 30 days.',
-                'इस ब्राउज़र में 30 दिनों तक आपकी प्रगति निजी रहेगी।',
-                'या ब्राउझरमध्ये 30 दिवस तुमची प्रगती खाजगी राहील.',
+                'Guest progress stays private on this server for 30 days.',
+                'इस सर्वर पर आपकी प्रगति 30 दिनों तक निजी रहेगी।',
+                'या सर्व्हरवर तुमची प्रगती 30 दिवस खाजगी राहील.',
               )}
             </p>
           )}
