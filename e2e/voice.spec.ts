@@ -44,7 +44,7 @@ test('media recorder delivers its last WAV-normalized chunk before showing an ed
     await page.getByRole('checkbox').check()
     await page.getByRole('button',{name:'Record',exact:true}).click()
     await expect(page.getByText(/0:01/)).toBeVisible()
-    const pending=page.waitForResponse('**/api/transcribe')
+    const pending=page.waitForResponse('**/api/transcribe**')
     await page.getByRole('button',{name:'Stop recording'}).click()
     const response=await pending
     expect(response.status()).toBe(200)
@@ -53,6 +53,26 @@ test('media recorder delivers its last WAV-normalized chunk before showing an ed
     expect(Number(headers['content-length'])).toBeGreaterThan(8000)
     await expect(page.getByRole('textbox',{name:'Your explanation'})).toHaveValue(/any array/)
   }finally{await context.close()}
+})
+
+test('speech clips never overlap and recording cannot submit a stale typed answer',async({page})=>{
+  await page.goto('/')
+  await page.getByRole('button',{name:'Start learning'}).click()
+  await page.getByRole('link',{name:'Start lesson'}).click()
+  await page.getByRole('textbox').fill('any array')
+  await page.getByRole('button',{name:'Use voice'}).click()
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button',{name:'Record',exact:true}).click()
+  await page.getByRole('button',{name:'Stop recording'}).waitFor()
+  await expect(page.getByRole('button',{name:'Check explanation'})).toBeDisabled()
+  await page.getByRole('button',{name:'Close voice'}).click()
+  await expect(page.getByRole('textbox')).toHaveValue('any array')
+  await page.getByRole('button',{name:'Check explanation'}).click()
+  await page.getByRole('button',{name:'Listen to lesson'}).click()
+  await expect(page.getByRole('button',{name:'Pause audio'})).toBeVisible()
+  await page.getByRole('button',{name:'Listen to feedback'}).click()
+  await expect(page.getByRole('button',{name:'Listen to lesson'})).toBeVisible()
+  expect(await page.locator('audio').evaluateAll(players=>players.filter(p=>!(p as HTMLAudioElement).paused).length)).toBe(1)
 })
 
 test('demo questions are distinct from assessment and cannot write mastery',async({page})=>{

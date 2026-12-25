@@ -25,6 +25,7 @@ test('mocked live chat, voice and editable transcript follow current public cont
       assert.equal(form.get('language_code'),'mr-IN')
       assert.equal(form.get('model'),'saaras:v4')
       assert.equal(form.get('mode'),'codemix')
+      assert.deepEqual(JSON.parse(String(form.get('keyterms'))),['array','two pointers','sorted','target'])
       assert.equal((form.get('file') as File).size,audio.size)
       return Response.json({transcript:input.text,language_code:'mr-IN'})
     }
@@ -115,6 +116,18 @@ test('timeouts abort transport, retry only once on transient errors and redact p
   await assert.rejects(ai.transcribe(audio,'mr',controller.signal))
 })
 
+test('demo transcripts stay in the selected skill, and invalid lesson identifiers do not reach the adapter',async t=>{
+  const {request}=await serve(t,{mode:'demo'})
+  await request('profile',{language:'en',skill:'python',level:'beginner',goal:'practice'})
+  const fixture=await (await request('transcribe?conceptId=range',audio,consent)).json()
+  assert.match(fixture.transcript,/range/)
+  assert.equal(fixture.fixture,true)
+  const question=await (await request('transcribe?conceptId=range&question=1',audio,consent)).json()
+  assert.equal(question.transcript,lesson('range','en').ask)
+  assert.equal((await request('transcribe?conceptId=pair',audio,consent)).status,400)
+  assert.equal((await request('transcribe?conceptId=invalid',audio,consent)).status,400)
+})
+
 test('uploads require real, bounded PCM data with consent',async t=>{
   const {request}=await serve(t,{mode:'demo'})
   for (const bad of [new Blob(['hi'],{type:'audio/webm'}),new Blob([],{type:'audio/wav'}),new Blob(['RIFF'],{type:'audio/wav'}),new Blob([encodeWav(new Float32Array(5000))],{type:'audio/wav'})]){
@@ -122,6 +135,11 @@ test('uploads require real, bounded PCM data with consent',async t=>{
   }
   const over=new Blob([encodeWav(new Float32Array(480001).fill(.2))],{type:'audio/wav'})
   assert.equal((await request('transcribe',over,consent)).status,413)
+  const corrupt=new Uint8Array(await audio.arrayBuffer())
+  corrupt[0]|=128
+  assert.equal((await request('transcribe',new Blob([corrupt],{type:'audio/wav'}),consent)).status,415)
+  const max=new Blob([encodeWav(new Float32Array(480000).fill(.2))],{type:'audio/wav'})
+  assert.equal((await request('transcribe',max,consent)).status,200)
   assert.equal((await (await request('transcribe',audio,consent)).json()).fixture,true)
 })
 test('API isolates cookies, blocks cross-origin writes, rate limits and single-uses checks',async t=>{
@@ -129,6 +147,7 @@ test('API isolates cookies, blocks cross-origin writes, rate limits and single-u
   const peer=client()
   await peer('state')
   assert.equal((await request('assess',input,{Origin:'https://invalid.example'})).status,403)
+  assert.equal((await request('state',undefined,{'X-Forwarded-Host':'example.com',Origin:'null'})).status,403)
   assert.equal((await request('assess',input,{'X-Bharat':''})).status,403)
   assert.equal((await request('assess',{...input,text:'a'.repeat(40000)})).status,413)
   const {ticket}=await (await request('assess',input)).json()
