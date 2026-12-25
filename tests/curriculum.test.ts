@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {concepts,languages,paths,nextConcept, type Skill, type Evidence} from '../shared/course.ts'
-import {lesson} from '../shared/lessons.ts'
+import {lesson,sampleClaim} from '../shared/lessons.ts'
 import {grade,problem} from '../server/checks.ts'
 import {demoAssess} from '../server/demo.ts'
 import {trace} from '../shared/trace.ts'
@@ -57,6 +57,16 @@ test('demo recognizes Hinglish and does not treat an unsorted array as a sorted 
   }
   assert.notEqual(demoAssess('pair','en','unsorted').evidenceStatus,'correct')
   assert.notEqual(demoAssess('pair','en','It does not work on any array, it needs sorted values').evidenceStatus,'incorrect')
+})
+
+test('every demo explanation sample has localized remedial feedback',()=>{
+  for(const id of concepts)for(const l of languages){
+    const r=demoAssess(id,l,sampleClaim(id,l))
+    assert.equal(r.evidenceStatus,'incorrect',id+' '+l)
+    assert.ok(r.misconceptions.length)
+    assert.ok(r.missingPrerequisites.length)
+    assert.equal(r.explanation,lesson(id,l).failure)
+  }
 })
 
 test('wrong direction invalidates a pointer claim even when it includes rubric vocabulary',()=>{

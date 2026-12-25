@@ -21,6 +21,7 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
   const [text,setText]=useState('')
   const [question,setQuestion]=useState('')
   const [asking,setAsking]=useState(false)
+  const [dictating,setDictating]=useState(false)
   const [hint,setHint]=useState('')
   const demo=state.mode==='demo'
   const generated=useQuery({
@@ -78,8 +79,8 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
       <h2 className="row"><Sparkles size={21}/>{t('AI tutor','AI शिक्षक','AI शिक्षक')}</h2>
       <small>{demo?t('Demo · rule-based feedback','डेमो · नियम आधारित सुझाव','डेमो · नियमांवर आधारित अभिप्राय'):'Sarvam 105B'}</small>
       {!review&&!required&&<div className="switch">
-        <button aria-pressed={!asking} disabled={task.busy} onClick={()=>setAsking(false)}>{t('Explain','समझाएँ','समजावून सांगा')}</button>
-        <button aria-pressed={asking} disabled={task.busy} onClick={()=>setAsking(true)}>{t('Ask a question','प्रश्न पूछें','प्रश्न विचारा')}</button>
+        <button aria-pressed={!asking} disabled={task.busy||dictating} onClick={()=>setAsking(false)}>{t('Explain','समझाएँ','समजावून सांगा')}</button>
+        <button aria-pressed={asking} disabled={task.busy||dictating} onClick={()=>setAsking(true)}>{t('Ask a question','प्रश्न पूछें','प्रश्न विचारा')}</button>
       </div>}
       <p className="ask">{asking?t('What would you like to clarify?','किस बात को समझना चाहते हैं?','काय समजून घ्यायचे आहे?'):lesson.ask}</p>
       {required?<div className="hint">
@@ -91,9 +92,11 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
           void task.run(async signal=>setHint((await api<{answer:string}>('ask',{conceptId,text:question},signal)).answer))
         }else void task.run(async signal=>setReview(await api('assess',{conceptId,text},signal)))
       }}>
-        <textarea required aria-label={label} minLength={3} maxLength={1200} disabled={task.busy} placeholder={asking?label:t('Explain in your own words…','अपने शब्दों में समझाएँ…','तुमच्या शब्दांत समजावून सांगा…')} value={asking?question:text} onChange={e=>asking?setQuestion(e.target.value):setText(e.target.value)}/>
-        <VoiceInput key={String(asking)} l={l} demo={demo} id={conceptId} onText={asking?setQuestion:setText}/>
-        <button className="primary full" disabled={task.busy||(asking?question:text).trim().length<3}>{asking?t('Get a hint','संकेत लें','सूचना मिळवा'):t('Check explanation','स्पष्टीकरण जाँचें','स्पष्टीकरण तपासा')}<Send size={16}/></button>
+        <textarea required aria-label={label} minLength={3} maxLength={1200} disabled={task.busy||dictating} placeholder={asking?label:t('Explain in your own words…','अपने शब्दों में समझाएँ…','तुमच्या शब्दांत समजावून सांगा…')} value={asking?question:text} onChange={e=>asking?setQuestion(e.target.value):setText(e.target.value)}/>
+        <fieldset disabled={task.busy}>
+          <VoiceInput key={String(asking)} l={l} demo={demo} id={conceptId} asking={asking} draft={asking?question:text} onBusy={setDictating} onText={asking?setQuestion:setText}/>
+        </fieldset>
+        <button className="primary full" disabled={task.busy||dictating||(asking?question:text).trim().length<3}>{asking?t('Get a hint','संकेत लें','सूचना मिळवा'):t('Check explanation','स्पष्टीकरण जाँचें','स्पष्टीकरण तपासा')}<Send size={16}/></button>
         {asking&&hint&&<p role="status" className="hint mt-4">{hint}</p>}
       </form>:<div className="review" ref={feedback} tabIndex={-1}>
         <blockquote>{text}</blockquote>

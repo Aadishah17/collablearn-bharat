@@ -1,9 +1,16 @@
 import {setTimeout as delay} from 'node:timers/promises'
 import {z} from 'zod'
-import type {Lang} from '../shared/course.ts'
+import type {Lang,Concept} from '../shared/course.ts'
 import {Fault} from './fault.ts'
 
 export type Transport=(url:string,init:RequestInit)=>Promise<Response>
+const keyterms:Record<Concept,string[]>={
+  pair:['array','two pointers','sorted','target'],binary:['array','binary search','mid','index'],
+  sort:['bubble sort','array','swap','adjacent'],range:['Python','range','start','stop','step'],
+  lists:['Python','list','index'],loops:['Python','for','loop','total'],
+  html:['HTML','div','button','Tab'],css:['CSS','content-box','padding','border'],
+  events:['JavaScript','click','addEventListener','function']
+}
 const usage=z.object({prompt_tokens:z.int().nonnegative(),completion_tokens:z.int().nonnegative(),total_tokens:z.int().nonnegative()})
 const envelope=z.object({
   choices:z.array(z.object({finish_reason:z.literal('stop'),message:z.object({content:z.string().max(20000)})})).min(1),
@@ -68,12 +75,13 @@ export class Sarvam {
       return {value:schema.parse(JSON.parse(item.choices[0].message.content)),usage:item.usage}
     }catch{throw new Fault(502,'response')}
   }
-  async transcribe(audio:Blob,l:Lang,signal:AbortSignal){
+  async transcribe(audio:Blob,l:Lang,signal:AbortSignal,id:Concept='pair'){
     const form=new FormData()
     form.append('file',audio,'explanation.wav')
     form.append('model','saaras:v4')
     form.append('mode',l==='en'?'transcribe':'codemix')
     form.append('language_code',l+'-IN')
+    form.append('keyterms',JSON.stringify(keyterms[id]))
     const result=transcript.safeParse(await this.request('speech-to-text',form,signal))
     if(!result.success)throw new Fault(502,'transcript')
     return result.data.transcript
@@ -85,7 +93,7 @@ export class Sarvam {
     if(!result.success)throw new Fault(502,'speech')
     const audio=result.data.audios[0]
     const data=Buffer.from(audio,'base64')
-    if(data.length<=44||data.toString('ascii',0,4)!=='RIFF'||data.toString('ascii',8,12)!=='WAVE')throw new Fault(502,'speech')
+    if(data.length<=44||data.toString('latin1',0,4)!=='RIFF'||data.toString('latin1',8,12)!=='WAVE')throw new Fault(502,'speech')
     return audio
   }
   async parsePage(file:Blob,l:Lang,signal:AbortSignal){

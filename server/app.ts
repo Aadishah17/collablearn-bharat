@@ -5,7 +5,7 @@ import {z,ZodError} from 'zod'
 import {answer,explanation,profile,conceptId as topic} from '../shared/contracts.ts'
 import {paths,prerequisite,type Concept,type Lang,type Probe} from '../shared/course.ts'
 import {maxBytes} from '../shared/audio.ts'
-import {lesson} from '../shared/lessons.ts'
+import {lesson,sampleClaim} from '../shared/lessons.ts'
 import {wav} from './audio.ts'
 import {note,clean,extractText,scan,studyCards} from './notes.ts'
 import {Fault} from './fault.ts'
@@ -104,10 +104,12 @@ export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,m
     res.json(await studyCards(text,mode==='live'?ai:undefined,requestSignal(res)))
   })
   api.post('/transcribe',limited,consent,express.raw({type:'audio/wav',limit:maxBytes,inflate:false}),async(req,res)=>{
-    const {language:l}=current(res.locals.guest)
+    const query=z.strictObject({conceptId:topic.optional(),question:z.literal('1').optional()}).parse(req.query)
+    const {language:l,skill}=current(res.locals.guest,query.conceptId)
+    const id=query.conceptId??paths[skill][0]
     const file=wav(req.body)
-    const examples={en:'Two pointers work on any array.',hi:'दो पॉइंटर किसी भी array पर काम करते हैं।',mr:'दोन पॉइंटर्स कोणत्याही array वर चालतात.'}
-    const transcript=mode==='live'?await ai.transcribe(file,l,requestSignal(res)):examples[l]
+    const transcript=mode==='live'?await ai.transcribe(file,l,requestSignal(res),id)
+      :query.question?lesson(id,l).ask:sampleClaim(id,l)
     res.json({transcript,fixture:mode==='demo'})
   })
   api.post('/speak',limited,consent,async(req,res)=>{

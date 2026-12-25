@@ -40,6 +40,9 @@ export function Status({l,task}:{l:Lang,task:ReturnType<typeof useAction>}){
   if(task.busy)return <div className="status" role="status"><LoaderCircle className="spin" size={18}/>{t('Working…','काम जारी है…','काम सुरू आहे…')} <button type="button" className="link" onClick={task.cancel}>{t('Cancel','रद्द करें','रद्द करा')}</button></div>
   if(!task.error)return null
   const messages:Record<string,string>={
+    length:t('The draft and transcript exceed 1,200 characters. Shorten your answer.','उत्तर और लिप्यंतरण 1,200 अक्षरों से बड़े हैं। उत्तर छोटा करें।','उत्तर व लिप्यंतरण 1,200 अक्षरांपेक्षा मोठे आहे. उत्तर लहान करा.'),
+    session:t('This guest session has expired. Reload to start again.','अतिथि सत्र समाप्त हुआ। पेज फिर खोलें।','अतिथी सत्र संपले. पान पुन्हा उघडा.'),
+    provider:t('Sarvam is unavailable. Your input is still here. Try again.','Sarvam उपलब्ध नहीं है। इनपुट यहीं है। फिर कोशिश करें।','Sarvam उपलब्ध नाही. इनपुट इथेच आहे. पुन्हा प्रयत्न करा.'),
     rate:t('Too many requests. Wait a minute and try again.','बहुत से अनुरोध हैं। एक मिनट बाद फिर कोशिश करें।','एक मिनिट थांबून पुन्हा प्रयत्न करा.'),
     credentials:t('Live mode needs a server API key.','लाइव मोड के लिए सर्वर पर API key चाहिए।','लाइव्ह मोडसाठी सर्व्हरवर API key हवी.'),
     expired:t('This check expired or was used. Submit your explanation again.','यह अभ्यास खत्म हुआ। अपना स्पष्टीकरण फिर भेजें।','हा सराव संपला. तुमचे स्पष्टीकरण पुन्हा पाठवा.'),

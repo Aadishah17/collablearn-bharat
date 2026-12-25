@@ -1,6 +1,6 @@
 import type {Concept,Lang} from '../shared/course.ts'
 import {tr} from '../shared/course.ts'
-import {lesson} from '../shared/lessons.ts'
+import {lesson,sampleClaim} from '../shared/lessons.ts'
 import {feedback} from '../shared/contracts.ts'
 
 // These are deliberately limited, visible demo rules. Only the separate check awards mastery.
@@ -14,6 +14,16 @@ const patterns:Record<Concept,RegExp[]>={
   html:[/button|बटन|बटण/,/tab|focus|फोकस/,/enter|space|कीबोर्ड|keyboard/],
   css:[/content-box|content|सामग्री|मजकूर/,/padding|पॅडिंग/,/border|बॉर्डर/],
   events:[/reference|without|संदर्भ|कंस|बिना/,/click|क्लिक/,/count|increment|बढ़|वाढ/]
+}
+
+const mistakes:Partial<Record<Concept,RegExp>>={
+  sort:/one pass (always )?sorts|एक दौर.*हमेशा|एका फेरीत नेहमी/,
+  range:/range (includes|counts) (the )?stop|stop (is )?included|stop भी शामिल है|stop सुद्धा येतो/,
+  lists:/first index is (1|one)\b|indexing starts (at|from) (1|one)\b|पहला इंडेक्स 1|पहिला इंडेक्स 1/,
+  loops:/^reset (the )?(sum|total) inside|लूप के अंदर total को 0 करें|लूपमध्ये total शून्य करा/,
+  html:/div gets (keyboard )?focus by default|div पर अपने आप फोकस आता|div वर आपोआप फोकस येतो/,
+  css:/content-box includes padding|content-box में padding चौड़ाई में शामिल है|content-box मध्ये padding रुंदीत धरले जाते/,
+  events:/pass add\(\) as (the )?click listener|add\(\) को क्लिक लिसनर|add\(\) हा क्लिक लिसनर/
 }
 
 function reversedMove(s:string){
@@ -35,14 +45,17 @@ export function demoAssess(id:Concept, l:Lang,text:string) {
   const exception=/not (?:work|valid|safe|true|reliable).*any array|cannot.*any array|doesn.t work.*any array|कोणत्याही.*चालत नाही|हर.*नहीं चलता|unsorted.*(fails|miss|नाही|नहीं)|needs? (a )?sorted/.test(s)
   const rejectsOrder=(id==='pair'||id==='binary')&&!exception&&/any array|every array|unsorted array (also )?works|works (?:on|for) (?:an? )?unsorted|without sorting|need not (?:be )?sort|doesn.t need (?:to be )?sort|sort\w* (?:is )?not (required|needed)|किसी भी|कोणत्याही|सभी array|हर array|kisi bhi|zaroori nahi|जरूरी नहीं|गरज नाही/.test(s)
   const wrongMove=id==='pair'&&reversedMove(s)
+  const mistaken=mistakes[id]?.test(s)&&!/\b(not|never|false)\b|नहीं|नाही/.test(s)
   const met=patterns[id].map(re=>re.test(s))
+  if(mistaken)met.fill(false)
   if(rejectsOrder)met[0]=false
   if(id==='pair'){
     met[1] &&= !wrongMove&&/left|right|दाए|बाए|डाव|उजव|\b[lr]\b/.test(s)
     met[2] &&=met[0]&&met[1]
   }
-  const status=rejectsOrder||wrongMove?'incorrect':met.every(Boolean)?'correct':met.some(Boolean)?'partial':'confused'
+  const status=rejectsOrder||wrongMove||mistaken?'incorrect':met.every(Boolean)?'correct':met.some(Boolean)?'partial':'confused'
   const misconceptions=[]
+  if(mistaken)misconceptions.push(sampleClaim(id,l))
   if (rejectsOrder)misconceptions.push(t('The rule works for every array.','यह नियम हर array पर काम करता है।','हा नियम कोणत्याही array वर चालतो.'))
   if (wrongMove)misconceptions.push(t('Discarding the wrong endpoint can hide a valid pair.','गलत सिरा हटाने से सही जोड़ी छूट सकती है।','चुकीचे टोक वगळल्यास योग्य जोडी चुकू शकते.'))
   return feedback.parse({

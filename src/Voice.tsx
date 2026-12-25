@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Mic,Pause,RotateCcw,Square,Upload,Volume2,X} from 'lucide-react'
 import {encodeWav,maxSamples,sampleRate} from '../shared/audio'
 import {tr,type Lang,type Concept} from '../shared/course'
+import {sampleClaim,lesson} from '../shared/lessons'
 import {api,Status,useAction} from './api'
 
 type Props={l:Lang,demo:boolean,id:Concept}
@@ -20,23 +21,35 @@ async function normalize(clip:Blob){
   return new Blob([encodeWav(mono)],{type:'audio/wav'})
 }
 
-export function VoiceInput({l,demo,id,onText}:{onText:(s:string)=>void}&Props){
+function pauseOthers(player?:HTMLAudioElement){
+  document.querySelectorAll('audio').forEach(a=>{if(a!==player)a.pause()})
+}
+
+type Dictation=Props&{asking:boolean,draft:string,onText:(s:string)=>void,onBusy:(busy:boolean)=>void}
+export function VoiceInput({l,demo,id,asking,draft,onText,onBusy}:Dictation){
   const t=tr(l)
   const [open,setOpen]=useState(false)
   const [allowed,setAllowed]=useState(false)
   const [elapsed,setElapsed]=useState<number>()
   const [source,setSource]=useState<'fixture'|'saaras'>()
   const task=useAction()
+  useEffect(()=>{onBusy(task.busy)},[task.busy,onBusy])
+  function insert(s:string,from:'fixture'|'saaras'){
+    const combined=draft.trim()?draft.trimEnd()+' '+s:s
+    if(combined.length>1200)throw Error('length')
+    onText(combined)
+    setSource(from)
+    setOpen(false)
+  }
   const recorder=useRef<MediaRecorder|null>(null)
   const recording=elapsed!==undefined
   const canRecord=!!navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder!=='undefined'
   const read=async (file:Blob,signal:AbortSignal)=>{
     const audio=await normalize(file)
-    const result=await api<{transcript:string,fixture:boolean}>('transcribe',audio,signal,true)
+    const route='transcribe?conceptId='+id+(asking?'&question=1':'')
+    const result=await api<{transcript:string,fixture:boolean}>(route,audio,signal,true)
     if(signal.aborted)return
-    onText(result.transcript)
-    setSource(result.fixture?'fixture':'saaras')
-    setOpen(false)
+    insert(result.transcript,result.fixture?'fixture':'saaras')
   }
   function start(){
     void task.run(async signal=>{
@@ -55,6 +68,7 @@ export function VoiceInput({l,demo,id,onText}:{onText:(s:string)=>void}&Props){
             r.onerror=()=>reject(Error('microphone'))
             // stop fires after the final dataavailable event.
             r.onstop=()=>resolve(new Blob(chunks,{type:r.mimeType||chunks[0]?.type}))
+            pauseOthers()
             r.start()
             setElapsed(0)
           })
@@ -101,10 +115,9 @@ export function VoiceInput({l,demo,id,onText}:{onText:(s:string)=>void}&Props){
       </div>
       {!canRecord&&<p>{t('Microphone unavailable here. Use a file or type.','माइक उपलब्ध नहीं है। फ़ाइल दें या लिखें।','माइक उपलब्ध नाही. फाईल निवडा किंवा लिहा.')}</p>}
       <small>WAV, MP3, WebM, Ogg, M4A · ≤ 4 MB</small>
-      {demo && id==='pair'&& !task.busy&&<button type="button" className="link" onClick={()=>{
-        onText(t('Two pointers work on any array.','दो पॉइंटर किसी भी array पर काम करते हैं।','दोन पॉइंटर्स कोणत्याही array वर चालतात.'))
-        setSource('fixture');setOpen(false)
-      }}>{t('Load sample transcript','नमूना पाठ भरें','नमुना मजकूर वापरा')}</button>}
+      {demo&&!task.busy&&<button type="button" className="link" onClick={()=>void task.run(async()=>{
+        insert(asking?lesson(id,l).ask:sampleClaim(id,l),'fixture')
+      })}>{t('Load sample transcript','नमूना पाठ भरें','नमुना मजकूर वापरा')}</button>}
       {!recording&&<Status l={l} task={task}/>}
     </div>}
     {source&&!open&&<p role="status" className="transcript">{source==='fixture'?t('Sample transcript','नमूना पाठ','नमुना मजकूर'):'Saaras v4'} · {t('Edit above before sending.','भेजने से पहले ऊपर बदलाव करें।','पाठवण्यापूर्वी वर दुरुस्ती करा.')}</p>}
@@ -143,7 +156,7 @@ export function Listen({l,demo,id,text,feedback=false}:Props&{text:string,feedba
   }
   const listen=feedback?t('Listen to feedback','सुझाव सुनें','अभिप्राय ऐका'):t('Listen to lesson','पाठ सुनें','धडा ऐका')
   return <div className="listen">
-    <audio ref={audio} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}
+    <audio ref={audio} onPlay={e=>pauseOthers(e.currentTarget)} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}
       onError={()=>{setPlaying(false);setReady(false);setBlocked(true);audio.current?.removeAttribute('src')}}/>
     <div className="row flex-wrap">
       <button className="link" disabled={task.busy} type="button" onClick={()=>play()}>

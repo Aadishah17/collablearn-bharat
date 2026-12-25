@@ -1,6 +1,22 @@
 import {pairLesson,tr,nextConcept,paths,type Attempt,type Concept,type Lang,type Profile} from './course.ts'
 
 export type Lesson = ReturnType<typeof pairLesson>
+
+export function sampleClaim(id:Concept,l:Lang){
+  const t=tr(l)
+  return {
+    pair:t('Two pointers work on any array.','दो पॉइंटर किसी भी array पर काम करते हैं।','दोन पॉइंटर्स कोणत्याही array वर चालतात.'),
+    binary:t('Binary search works on any array.','बाइनरी सर्च किसी भी array पर काम करता है।','बायनरी सर्च कोणत्याही array वर चालतो.'),
+    sort:t('One pass always sorts the entire array.','एक दौर में हमेशा पूरा array क्रमबद्ध हो जाता है।','एका फेरीत नेहमी पूर्ण array क्रमाने लागतो.'),
+    range:t('range includes the stop value.','range में stop भी शामिल है।','range मध्ये stop सुद्धा येतो.'),
+    lists:t('The first index is 1.','पहला इंडेक्स 1 होता है।','पहिला इंडेक्स 1 असतो.'),
+    loops:t('Reset total inside the loop.','लूप के अंदर total को 0 करें।','लूपमध्ये total शून्य करा.'),
+    html:t('A div gets keyboard focus by default.','div पर अपने आप फोकस आता है।','div वर आपोआप फोकस येतो.'),
+    css:t('content-box includes padding in the width.','content-box में padding चौड़ाई में शामिल है।','content-box मध्ये padding रुंदीत धरले जाते.'),
+    events:t('I pass add() as the click listener.','मैं add() को क्लिक लिसनर बनाता हूँ।','मी add() हा क्लिक लिसनर देतो.')
+  }[id]
+}
+
 export function lesson(id:Concept,l:Lang):Lesson{
   const t=tr(l)
   switch(id){
