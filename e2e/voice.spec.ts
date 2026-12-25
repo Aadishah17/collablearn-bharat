@@ -29,6 +29,8 @@ test('Marathi speech fixture stays editable, playback pauses and replays and pee
   await page.getByRole('button',{name:'उत्तर तपासा'}).click()
   await expect(page.getByText('कौशल्य सिद्ध झाले')).toBeVisible()
   await expect(page.getByText('1 / 3',{exact:true})).toBeVisible()
+  await page.getByRole('button',{name:'आव्हान तयार करा'}).click()
+  await expect(page.getByLabel('आव्हानाची लिंक')).toHaveValue(/\/challenge\//)
 })
 
 test('media recorder delivers its last WAV-normalized chunk before showing an editable transcript',async({browser})=>{
