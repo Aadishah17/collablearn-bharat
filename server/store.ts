@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
-import type {Attempt, Profile, Concept} from '../shared/course.ts'
+import type {Attempt, Profile, Concept, Invite, Lang, PeerAttempt} from '../shared/course.ts'
 import {grade} from './checks.ts'
 
 export class Store {
@@ -18,12 +18,58 @@ export class Store {
         ticket TEXT PRIMARY KEY REFERENCES tickets(id) ON DELETE CASCADE,
         decision INTEGER NOT NULL, calculation INTEGER NOT NULL, time INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS by_guest ON tickets(guest,concept);
+      CREATE TABLE IF NOT EXISTS challenges(
+        id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES guests(id) ON DELETE CASCADE,
+        concept TEXT NOT NULL, variant INTEGER NOT NULL, language TEXT NOT NULL, created INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS responses(
+        challenge TEXT REFERENCES challenges(id) ON DELETE CASCADE,
+        guest TEXT REFERENCES guests(id) ON DELETE CASCADE,
+        choice INTEGER NOT NULL, value INTEGER NOT NULL, shared_text TEXT,
+        PRIMARY KEY(challenge,guest));
     `)
   }
   close(){this.database.close()}
   has(guest:string){return !!this.database.prepare('SELECT 1 FROM guests WHERE id=?').get(guest)}
   add(guest:string){this.database.prepare('INSERT INTO guests(id) VALUES(?)').run(guest)}
   remove(guest:string){this.database.prepare('DELETE FROM guests WHERE id=?').run(guest)}
+  createChallenge(owner:string,id:Concept,l:Lang){
+    const challenge=randomUUID()
+    const variant=Number(this.database.prepare('SELECT COUNT(*) AS n FROM challenges WHERE owner=? AND concept=?').get(owner,id)?.n)+1
+    this.database.prepare('INSERT INTO challenges VALUES(?,?,?,?,?,?)').run(challenge,owner,id,variant,l,Date.now())
+    return challenge
+  }
+  invites(guest:string):Invite[]{
+    return this.database.prepare(`SELECT id,concept,language,created,owner=? AS mine FROM challenges
+      WHERE owner=? OR id IN (SELECT challenge FROM responses WHERE guest=?) ORDER BY created DESC LIMIT 50`)
+      .all(guest,guest,guest).map(r=>({id:String(r.id),conceptId:r.concept as Concept,language:r.language as Lang,
+        created:Number(r.created),canRevoke:!!r.mine}))
+  }
+  revoke(guest:string,id:string){
+    return this.database.prepare('DELETE FROM challenges WHERE id=? AND owner=?').run(id,guest).changes
+  }
+  respond(guest:string,id:string,choice:number,value:number,text:string|null){
+    this.database.prepare(`INSERT INTO responses VALUES(?,?,?,?,?)
+      ON CONFLICT(challenge,guest) DO UPDATE SET choice=excluded.choice,value=excluded.value,shared_text=excluded.shared_text`)
+      .run(id,guest,choice,value,text)
+  }
+  withdraw(guest:string,id:string){
+    this.database.prepare('DELETE FROM responses WHERE challenge=? AND guest=?').run(id,guest)
+  }
+  challenge(guest:string,id:string){
+    const challenge=this.database.prepare('SELECT * FROM challenges WHERE id=?').get(id)
+    if(!challenge)return null
+    const variant=Number(challenge.variant)
+    const conceptId=challenge.concept as Concept
+    function attempt(r:Record<string,unknown>):PeerAttempt{
+      const choice=Number(r.choice),value=Number(r.value)
+      return {choice,value,text:r.shared_text as string|null,...grade(conceptId,variant,choice,value)}
+    }
+    const me=this.database.prepare('SELECT * FROM responses WHERE challenge=? AND guest=?').get(id,guest)
+    const others=me?this.database.prepare(`SELECT choice,value,shared_text FROM responses
+      WHERE challenge=? AND guest<>? AND shared_text IS NOT NULL ORDER BY rowid DESC LIMIT 12`).all(id,guest).map(attempt):[]
+    return {id,variant,conceptId,language:challenge.language as Lang,created:Number(challenge.created),
+      canRevoke:challenge.owner===guest,mine:me?attempt(me):null,others}
+  }
   profile(guest:string):Profile|null {
     const value=this.database.prepare('SELECT profile FROM guests WHERE id=?').get(guest)?.profile
     return typeof value==='string' ? JSON.parse(value) : null

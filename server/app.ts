@@ -124,6 +124,35 @@ export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,m
     const p=db.profile(res.locals.guest)
     res.json({...result,retry:p&&!result.passed?issue(res.locals.guest,result.conceptId,p.language):null})
   })
+  api.get('/challenges',(_req,res)=>{res.json(db.invites(res.locals.guest))})
+  api.post('/challenges',(req,res)=>{
+    const {conceptId:id}=z.strictObject({conceptId:topic}).parse(req.body)
+    const p=current(res.locals.guest,id)
+    res.status(201).json({id:db.createChallenge(res.locals.guest,id,p.language)})
+  })
+  function challenge(guest:string,id:string){
+    const c=db.challenge(guest,z.uuid().parse(id))
+    if(!c)throw new Fault(404,'not_found')
+    const {variant,...publicData}=c
+    return {...publicData,problem:problem(c.conceptId,variant,c.language),rubric:lesson(c.conceptId,c.language).criteria}
+  }
+  api.get('/challenges/:id',(req,res)=>{res.json(challenge(res.locals.guest,req.params.id))})
+  api.delete('/challenges/:id',(req,res)=>{
+    if(!db.revoke(res.locals.guest,z.uuid().parse(req.params.id)))throw new Fault(404,'not_found')
+    res.json({deleted:true})
+  })
+  api.post('/challenges/:id/attempt',(req,res)=>{
+    const guest=res.locals.guest
+    const {id}=challenge(guest,req.params.id)
+    const attempt=answer.omit({ticket:true}).extend({text:z.string().trim().min(3).max(600),share:z.boolean()}).parse(req.body)
+    db.respond(guest,id,attempt.choice,attempt.value,attempt.share?attempt.text:null)
+    res.json(challenge(guest,id))
+  })
+  api.delete('/challenges/:id/attempt',(req,res)=>{
+    const guest=res.locals.guest
+    db.withdraw(guest,z.uuid().parse(req.params.id))
+    res.json(challenge(guest,req.params.id))
+  })
   api.use((_req,res)=>{res.status(404).json({error:'not_found'})})
   const errors:express.ErrorRequestHandler=(err,_req,res,_next)=>{
     if(err instanceof Fault)res.status(err.status).json({error:err.message})

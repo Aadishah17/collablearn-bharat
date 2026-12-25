@@ -1,10 +1,11 @@
 import {useEffect} from 'react'
 import {useQuery} from '@tanstack/react-query'
-import {BookOpen,ChevronRight,CircleCheck,GraduationCap,LayoutDashboard,Lock,Route as MapIcon,Settings2,UserRound} from 'lucide-react'
+import {BookOpen,ChevronRight,CircleCheck,GraduationCap,LayoutDashboard,Lock,Route as MapIcon,Settings2,UserRound,UsersRound} from 'lucide-react'
 import {Link,NavLink,Route,Routes,Navigate,useLocation,useNavigate} from 'react-router'
 import {api} from './api'
 import {Brand,Mode,Setup,Theme,skillTitles} from './Setup'
 import {Classroom} from './Classroom'
+import {ChallengePage,Peers} from './Peers'
 import {focus} from '../shared/lessons'
 import {names,nextConcept,paths,titles,tr,type Profile,type State} from '../shared/course'
 
@@ -20,6 +21,10 @@ export function App(){
   const reload=async()=>{await state.refetch({throwOnError:true})}
   if(state.isPending)return <main aria-busy="true" className="skeleton"><div/><div/><div/></main>
   if(!state.data)return <main className="skeleton"><p role="alert">Could not load your learning plan.</p><button className="primary" onClick={()=>void reload()}>Retry</button></main>
+  if(pathname.startsWith('/challenge/'))return <Routes>
+    <Route path="/challenge/:id" element={<ChallengePage state={state.data} key={pathname}/>}/>
+    <Route path="*" element={<Navigate to="/" replace/>}/>
+  </Routes>
   if(!p||pathname==='/setup')return <Setup state={state.data} done={async()=>{await reload();nav('/')}} cancel={p?()=>nav('/'):undefined}/>
   const {mode,history}=state.data
   const path=paths[p.skill]
@@ -28,6 +33,7 @@ export function App(){
   const home=t('Dashboard','डैशबोर्ड','डॅशबोर्ड')
   const classroom=t('Classroom','कक्षा','वर्ग')
   const roadmap=t('My roadmap','मेरी योजना','माझी योजना')
+  const peers=t('Peer challenges','साथियों की चुनौतियाँ','मित्रांसोबत आव्हाने')
   const settings=t('Edit plan','योजना बदलें','योजना बदला')
   const room='/class/'+(next??path[0])
   return <div className="workspace">
@@ -38,19 +44,21 @@ export function App(){
         <NavLink to="/" end><LayoutDashboard/>{home}</NavLink>
         <NavLink to={room} className={pathname.startsWith('/class/')?'active':''}><BookOpen/>{classroom}</NavLink>
         <NavLink to="/roadmap"><MapIcon/>{roadmap}</NavLink>
+        <NavLink to="/peers" aria-label={peers}><UsersRound/><span>{peers}</span><span className="short">{t('Peers','साथी','मित्र')}</span></NavLink>
         <NavLink to="/setup"><Settings2/>{settings}</NavLink>
       </nav>
       <div className="side-user row"><UserRound/><div>{t('Guest learner','अतिथि विद्यार्थी','अतिथी विद्यार्थी')}<small>{names[l]}</small></div></div>
     </aside>
     <div className="surface">
       <header className="top row spread">
-        <div className="breadcrumb row"><span>{p.skill==='dsa'?'DSA':skillTitles(l)[p.skill]}</span><ChevronRight size={15}/>{pathname==='/'?home:pathname==='/roadmap'?roadmap:classroom}</div>
+        <div className="breadcrumb row"><span>{p.skill==='dsa'?'DSA':skillTitles(l)[p.skill]}</span><ChevronRight size={15}/>{pathname==='/'?home:pathname==='/roadmap'?roadmap:pathname==='/peers'?peers:classroom}</div>
         <Brand/><div className="row"><Mode mode={mode} l={l}/><Theme l={l}/></div>
       </header>
       <main id="content">
         <Routes>
           <Route path="/" element={<Dashboard p={p} state={state.data} room={room}/>}/>
           <Route path="/roadmap" element={<Dashboard p={p} state={state.data} room={room} detail/>}/>
+          <Route path="/peers" element={<Peers state={state.data} p={p}/>}/>
           <Route path="/class/:id" element={<Classroom key={pathname} p={p} state={state.data} reload={reload}/>}/>
           <Route path="*" element={<Navigate replace to="/"/>}/>
         </Routes>

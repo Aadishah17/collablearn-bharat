@@ -125,6 +125,26 @@ small,.muted{color:var(--muted)}
 .path .done,.path .done>span{color:var(--accent)}
 .activity li{padding:8px 0;font-size:.93rem}
 .activity small{display:block;margin-top:3px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack .primary{margin-top:0}
+.stack .question .primary{margin-top:16px}
+.list-item{padding:11px 0;border-top:1px solid var(--line);font-weight:680}
+.list-item small{display:block;margin-top:4px;font-weight:460}
+.list-item:hover{color:var(--accent)}
+.short{display:none}
+.danger{color:var(--alert)}
+.challenge .top .brand{display:flex;color:var(--ink)}
+.challenge .top .brand small{color:var(--ochre)}
+.challenge main{width:min(94%,1060px);padding:28px 0 60px;margin:auto}
+.challenge h1,.compare{margin-top:26px}
+.challenge .columns{align-items:start}
+.challenge .panel{overflow-wrap:anywhere}
+.challenge code{white-space:pre-wrap}
+.criteria{list-style:decimal;padding-left:25px}
+.criteria li::marker{color:var(--accent);font-weight:700}
+.responses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:20px}
+.comparison-item{display:grid;gap:12px;padding:18px;border-radius:14px;background:var(--paper);overflow-wrap:anywhere}
+.comparison-item .gap,.comparison-item .affirm{align-self:end}
 .lesson h1{margin:6px 0 12px}
 .lesson>p{max-width:65ch;line-height:1.75}
 .objective{color:var(--accent);font-weight:660;margin-bottom:15px}
@@ -227,6 +247,9 @@ small,.muted{color:var(--muted)}
   .feature{background-size:45% auto}
 }
 @media(max-width:980px){
+  html{scroll-padding-bottom:100px}
+  .side nav a span:not(.short){display:none}
+  .side nav a span.short{display:block}
   .setup-right{padding-inline:7%}
   .workspace{display:block}
   .side{height:auto;position:fixed;z-index:4;bottom:0;top:auto;left:0;right:0;padding:5px 8px max(5px,env(safe-area-inset-bottom))}

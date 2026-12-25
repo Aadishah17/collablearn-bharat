@@ -1,32 +1,18 @@
 import {useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
-import {ArrowRight, CircleCheck, Lightbulb, Send, Sparkles} from 'lucide-react'
+import {CircleCheck, Lightbulb, Send, Sparkles} from 'lucide-react'
 import {Link,Navigate,useParams} from 'react-router'
-import {paths,prerequisite,titles,tr,type Check,type Lang,type Profile,type State} from '../shared/course'
+import {paths,prerequisite,titles,tr,type Check,type Profile,type State} from '../shared/course'
 import {lesson as getLesson} from '../shared/lessons'
 import type {Feedback} from '../shared/contracts'
 import {api,Status,useAction} from './api'
 import {Example} from './Example'
 import {Listen,VoiceInput} from './Voice'
+import {CreateChallenge} from './Peers'
+import {Question} from './Question'
 
 type Review={feedback:Feedback, problem:Check, ticket:string}
 type Result={passed:boolean,decision:boolean,calculation:boolean,retry:Pick<Review,'ticket'|'problem'>|null}
-export function Question({problem,l,submit,busy}:{problem:Check,l:Lang,submit:(choice:number,value:number)=>void,busy:boolean}){
-  const t=tr(l)
-  return <form className="question" onSubmit={e=>{
-    e.preventDefault()
-    const data=new FormData(e.currentTarget)
-    submit(Number(data.get('choice')),Number(data.get('value')))
-  }}>
-    <fieldset>
-      <legend>{problem.question}</legend>
-      <code>{problem.input}</code>
-      {problem.options.map((opt,i)=><label key={i}><input type="radio" name="choice" required value={i}/>{opt}</label>)}
-    </fieldset>
-    <label>{t('Your answer','आपका उत्तर','तुमचे उत्तर')}<input type="number" name="value" required min="-99999" max="99999"/></label>
-    <button className="primary full" disabled={busy}>{t('Check answer','उत्तर जाँचें','उत्तर तपासा')}<ArrowRight size={17}/></button>
-  </form>
-}
 export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,state:State}){
   const l=p.language
   const t=tr(l)
@@ -107,6 +93,7 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
           <h3 className="row">{result.passed?<><CircleCheck/>{t('Mastery confirmed','कौशल सिद्ध हुआ','कौशल्य सिद्ध झाले')}</>:t('Try a new check','फिर कोशिश करें','पुन्हा प्रयत्न करा')}</h3>
           <p>{result.passed?t('Both the method and value are correct.','तरीका और मान दोनों सही हैं।','पद्धत आणि संख्या दोन्ही योग्य आहेत.'):!result.decision?lesson.failure:t('Your method is right. Trace the values once more.','तरीका सही है। मान फिर जाँचें।','पद्धत बरोबर आहे. संख्या पुन्हा तपासा.')}</p>
           {result.retry&&<button className="primary full" onClick={()=>{setReview({...review,...result.retry});setResult(undefined)}}>{t('Try another check','दूसरा प्रश्न हल करें','पुढचा प्रश्न सोडवा')}</button>}
+          {result.passed&&<CreateChallenge l={l} conceptId={conceptId}/>}
           <Link className="link" to="/">{t('My roadmap','मेरी योजना','माझी योजना')}</Link>
         </div>}
         <button className="link" disabled={task.busy} onClick={()=>{setReview(undefined);setResult(undefined)}}>{t('Revise explanation','स्पष्टीकरण बदलें','स्पष्टीकरण बदला')}</button>

@@ -28,6 +28,27 @@ export interface Check {
   input:string
   options:string[]
 }
+export interface Invite {
+  id:string
+  conceptId:Concept
+  language:Lang
+  created:number
+  canRevoke:boolean
+}
+export interface PeerAttempt {
+  choice:number
+  value:number
+  text:string|null
+  passed:boolean
+  decision:boolean
+  calculation:boolean
+}
+export interface Challenge extends Invite {
+  rubric:string[]
+  problem:Check
+  mine:PeerAttempt|null
+  others:PeerAttempt[]
+}
 export function nextConcept(skill:Skill,history:Evidence[]) {
   return paths[skill].find(id => !history.some(a=>a.conceptId===id && a.passed))
 }

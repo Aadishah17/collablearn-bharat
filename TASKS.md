@@ -9,7 +9,7 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST, at lea
 - [x] Deterministic two pointers, binary search and sorting with controls, inputs, invariants.
 - [x] Validate public Sarvam 105B, Saaras v4 and Bulbul contracts against mocks. Distinguish live success from fixtures.
 - [ ] Verify live responses with a server-side key.
-- [ ] Invite peers via challenge links, private attempts, compare reasoning with consent.
+- [x] Invite peers via challenge links, private attempts, compare reasoning with consent and revocation.
 - [ ] After core flow, editable plain-text study import, traceable passages, failure handling.
 - [ ] Light/dark responsive design, keyboard access, reduced motion, loading and retry states.
 - [ ] Validate, limit, cancel, protect secrets, review data boundaries, audit pinned dependencies.
