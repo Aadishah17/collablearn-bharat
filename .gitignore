@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.sqlite*
+*.db*
+data/
+coverage/
+test-results/
+playwright-report/
+output/
+graphify-out/
+*.log
+*.tsbuildinfo
+.DS_Store
