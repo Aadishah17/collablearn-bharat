@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {concepts,languages,paths,nextConcept, type Skill} from '../shared/course.ts'
+import {concepts,languages,paths,nextConcept, type Skill, type Evidence} from '../shared/course.ts'
 import {lesson} from '../shared/lessons.ts'
 import {grade,problem} from '../server/checks.ts'
 import {demoAssess} from '../server/demo.ts'
@@ -8,7 +8,7 @@ import {trace} from '../shared/trace.ts'
 
 test('all tracks have localized teaching material and independent, unambiguous checks',()=>{
   for (const skill of Object.keys(paths) as Skill[]) {
-    const completed=[]
+    const completed:Evidence[]=[]
     for(const id of paths[skill]){
       assert.equal(nextConcept(skill,completed),id)
       completed.push({conceptId:id,passed:true})
