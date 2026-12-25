@@ -15,6 +15,7 @@
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=server/*.ts --test-coverage-include=shared/*.ts tests/*.test.ts",
     "e2e": "playwright test",
     "smoke:live": "node --env-file-if-exists=.env scripts/smoke.ts",
+    "benchmark": "node --env-file-if-exists=.env scripts/benchmark.ts",
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
