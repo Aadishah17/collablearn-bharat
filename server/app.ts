@@ -3,7 +3,7 @@ import {rateLimit} from 'express-rate-limit'
 import {createHash,randomUUID} from 'node:crypto'
 import {z,ZodError} from 'zod'
 import {answer,explanation,profile,conceptId as topic} from '../shared/contracts.ts'
-import {paths,prerequisite,type Concept,type Lang} from '../shared/course.ts'
+import {paths,prerequisite,type Concept,type Lang,type Probe} from '../shared/course.ts'
 import {maxBytes} from '../shared/audio.ts'
 import {lesson} from '../shared/lessons.ts'
 import {wav} from './audio.ts'
@@ -12,7 +12,7 @@ import {Fault} from './fault.ts'
 import {Sarvam} from './sarvam.ts'
 import {ask,assess,demoHint,generateLesson} from './tutor.ts'
 import {demoAssess} from './demo.ts'
-import {problem} from './checks.ts'
+import {problem,solution} from './checks.ts'
 import type {Store} from './store.ts'
 
 function requestSignal(res:express.Response){
@@ -122,9 +122,9 @@ export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,m
       res.json({fixture:'/spoken/'+l+'-'+id+'-'+part+'.mp3'})
     }
   })
-  function issue(guest:string,id:Concept,l:Lang){
-    const {ticket,variant}=db.issue(guest,id)
-    return {ticket,problem:problem(id,variant,l)}
+  function issue(guest:string,id:Concept,l:Lang,probe:Probe){
+    const {ticket,variant}=db.issue(guest,id,probe)
+    return {ticket,problem:problem(id,variant,l,probe)}
   }
   api.post('/assess',limited,async(req,res)=>{
     const guest=res.locals.guest
@@ -134,14 +134,17 @@ export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,m
     const feedback=mode==='live'?(await assess(ai,conceptId,p,text,requestSignal(res))).value:demoAssess(conceptId,p.language,text)
     if(res.destroyed)return
     if(!db.has(guest))throw new Fault(401,'session')
-    res.json({feedback,...issue(guest,conceptId,p.language)})
+    const probe=conceptId==='pair'&&feedback.correctElements.includes(feedback.rubricCriteria[0])?'pointer':'core'
+    res.json({feedback,...issue(guest,conceptId,p.language,probe)})
   })
   api.post('/check',(req,res)=>{
     const {ticket,choice,value}=answer.parse(req.body)
     const result=db.check(res.locals.guest,ticket,choice,value)
     if(!result) throw new Fault(409,'expired')
-    const p=db.profile(res.locals.guest)
-    res.json({...result,retry:p&&!result.passed?issue(res.locals.guest,result.conceptId,p.language):null})
+    const p=current(res.locals.guest)
+    const {conceptId,variant,probe,...evidence}=result
+    res.json({...evidence,conceptId,probe,solution:solution(conceptId,variant,p.language,probe),
+      retry:!result.passed?issue(res.locals.guest,conceptId,p.language,probe):null})
   })
   api.get('/challenges',(_req,res)=>{res.json(db.invites(res.locals.guest))})
   api.post('/challenges',(req,res)=>{

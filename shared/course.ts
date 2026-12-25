@@ -21,7 +21,9 @@ export interface Profile {
   goal:'basics'|'interview'|'practice'
 }
 export type Evidence = {conceptId:Concept,passed:boolean}
-export type Attempt = Evidence & {time:number, decision:boolean,calculation:boolean}
+export type Probe = 'core'|'pointer'
+export type Attempt = Evidence & {time:number,decision:boolean,calculation:boolean,probe:Probe}
+export interface Solution {method:string,value:number,work:string}
 export interface State {
   mode:'demo'|'live'
   profile: Profile|null

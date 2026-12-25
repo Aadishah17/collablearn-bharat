@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
-import type {Attempt, Profile, Concept, Invite, Lang, PeerAttempt} from '../shared/course.ts'
+import type {Attempt, Profile, Concept, Invite, Lang, PeerAttempt, Probe} from '../shared/course.ts'
 import {grade} from './checks.ts'
 
 export class Store {
@@ -13,7 +13,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS guests(id TEXT PRIMARY KEY, profile TEXT);
       CREATE TABLE IF NOT EXISTS tickets(
         id TEXT PRIMARY KEY, guest TEXT REFERENCES guests(id) ON DELETE CASCADE,
-        concept TEXT NOT NULL, variant INTEGER NOT NULL, created INTEGER NOT NULL);
+        concept TEXT NOT NULL, variant INTEGER NOT NULL, created INTEGER NOT NULL,
+        probe TEXT NOT NULL DEFAULT 'core' CHECK(probe IN ('core','pointer')));
       CREATE TABLE IF NOT EXISTS attempts(
         ticket TEXT PRIMARY KEY REFERENCES tickets(id) ON DELETE CASCADE,
         decision INTEGER NOT NULL, calculation INTEGER NOT NULL, time INTEGER NOT NULL);
@@ -27,6 +28,9 @@ export class Store {
         choice INTEGER NOT NULL, value INTEGER NOT NULL, shared_text TEXT,
         PRIMARY KEY(challenge,guest));
     `)
+    if(!this.database.prepare('PRAGMA table_info(tickets)').all().some(r=>r.name==='probe')){
+      this.database.exec("ALTER TABLE tickets ADD COLUMN probe TEXT NOT NULL DEFAULT 'core'")
+    }
   }
   close(){this.database.close()}
   has(guest:string){return !!this.database.prepare('SELECT 1 FROM guests WHERE id=?').get(guest)}
@@ -78,26 +82,30 @@ export class Store {
     this.database.prepare('UPDATE guests SET profile=? WHERE id=?').run(JSON.stringify(p),guest)
   }
   history(guest:string):Attempt[] {
-    const rows=this.database.prepare(`SELECT concept,decision,calculation,time FROM tickets
+    const rows=this.database.prepare(`SELECT concept,probe,decision,calculation,time FROM tickets
       JOIN attempts ON tickets.id=attempts.ticket WHERE guest=? ORDER BY time DESC, attempts.rowid DESC`).all(guest)
-    return rows.map(r=>({conceptId:r.concept as Attempt['conceptId'],decision:!!r.decision,
+    return rows.map(r=>({conceptId:r.concept as Attempt['conceptId'],probe:r.probe as Probe,decision:!!r.decision,
       calculation:!!r.calculation,passed:!!(r.decision && r.calculation),time:Number(r.time)}))
   }
-  issue(guest:string,id:Concept){
+  issue(guest:string,id:Concept,probe:Probe){
+    this.database.prepare(`DELETE FROM tickets WHERE guest=? AND created<? AND
+      NOT EXISTS (SELECT 1 FROM attempts WHERE ticket=tickets.id)`).run(guest,Date.now()-3600000)
     const variant=Number(this.database.prepare(`SELECT COUNT(*) AS n FROM tickets
       JOIN attempts ON tickets.id=attempts.ticket WHERE guest=? AND concept=?`).get(guest,id)?.n)
     const ticket=randomUUID()
-    this.database.prepare('INSERT INTO tickets VALUES(?,?,?,?,?)').run(ticket,guest,id,variant,Date.now())
+    this.database.prepare('INSERT INTO tickets VALUES(?,?,?,?,?,?)').run(ticket,guest,id,variant,Date.now(),probe)
     return {variant,ticket}
   }
   check(guest:string,ticket:string,choice:number,value:number){
-    const row=this.database.prepare('SELECT concept,variant FROM tickets WHERE id=? AND guest=? AND created>=?')
+    const row=this.database.prepare('SELECT concept,variant,probe FROM tickets WHERE id=? AND guest=? AND created>=?')
       .get(ticket,guest,Date.now()-3600000)
     if(!row)return null
     const conceptId=row.concept as Concept
-    const result=grade(conceptId,Number(row.variant),choice,value)
+    const probe=row.probe as Probe
+    const variant=Number(row.variant)
+    const result=grade(conceptId,variant,choice,value,probe)
     const saved=this.database.prepare('INSERT OR IGNORE INTO attempts VALUES(?,?,?,?)')
       .run(ticket,Number(result.decision),Number(result.calculation),Date.now())
-    return saved.changes ? {...result,conceptId} : null
+    return saved.changes ? {...result,conceptId,probe,variant} : null
   }
 }

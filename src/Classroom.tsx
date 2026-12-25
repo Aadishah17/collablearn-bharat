@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {CircleCheck, Lightbulb, Send, Sparkles} from 'lucide-react'
 import {Link,Navigate,useParams} from 'react-router'
-import {paths,prerequisite,titles,tr,type Check,type Profile,type State} from '../shared/course'
+import {paths,prerequisite,nextConcept,titles,tr,type Check,type Probe,type Profile,type Solution,type State} from '../shared/course'
 import {lesson as getLesson} from '../shared/lessons'
 import type {Feedback} from '../shared/contracts'
 import {api,Status,useAction} from './api'
@@ -12,7 +12,7 @@ import {CreateChallenge} from './Peers'
 import {Question} from './Question'
 
 type Review={feedback:Feedback, problem:Check, ticket:string}
-type Result={passed:boolean,decision:boolean,calculation:boolean,retry:Pick<Review,'ticket'|'problem'>|null}
+type Result={passed:boolean,decision:boolean,calculation:boolean,probe:Probe,solution:Solution,retry:Pick<Review,'ticket'|'problem'>|null}
 export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,state:State}){
   const l=p.language
   const t=tr(l)
@@ -52,6 +52,7 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
   const lesson=getLesson(conceptId,l)
   const material=generated.data??lesson
   const required=prerequisite(p.skill,conceptId,state.history)
+  const next=nextConcept(p.skill,state.history)
   const f=review?.feedback
   const label=asking?t('Your question','आपका प्रश्न','तुमचा प्रश्न'):t('Your explanation','आपका स्पष्टीकरण','तुमचे स्पष्टीकरण')
   return <div className="classroom">
@@ -114,9 +115,11 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
           })
         }}/>:<div role="status" className={result.passed?'affirm':'gap'}>
           <h3 className="row">{result.passed?<><CircleCheck/>{t('Mastery confirmed','कौशल सिद्ध हुआ','कौशल्य सिद्ध झाले')}</>:t('Try a new check','फिर कोशिश करें','पुन्हा प्रयत्न करा')}</h3>
-          <p>{result.passed?t('Both the method and value are correct.','तरीका और मान दोनों सही हैं।','पद्धत आणि संख्या दोन्ही योग्य आहेत.'):!result.decision?lesson.failure:t('Your method is right. Trace the values once more.','तरीका सही है। मान फिर जाँचें।','पद्धत बरोबर आहे. संख्या पुन्हा तपासा.')}</p>
+          <p>{result.passed?t('Both the method and value are correct.','तरीका और मान दोनों सही हैं।','पद्धत आणि संख्या दोन्ही योग्य आहेत.'):!result.decision?(result.probe==='pointer'?lesson.body:lesson.failure):t('Your method is right. Trace the values once more.','तरीका सही है। मान फिर जाँचें।','पद्धत बरोबर आहे. संख्या पुन्हा तपासा.')}</p>
+          <div className="worked"><b>{result.solution.method}</b><code>{result.solution.work}</code></div>
           {result.retry&&<button className="primary full" onClick={()=>{setReview({...review,...result.retry});setResult(undefined)}}>{t('Try another check','दूसरा प्रश्न हल करें','पुढचा प्रश्न सोडवा')}</button>}
           {result.passed&&<CreateChallenge l={l} conceptId={conceptId}/>}
+          {result.passed&&next&&next!==conceptId&&<Link className="link" to={'/class/'+next}>{t('Next lesson','अगला पाठ','पुढचा धडा')} · {titles(l)[next]}</Link>}
           <Link className="link" to="/">{t('My roadmap','मेरी योजना','माझी योजना')}</Link>
         </div>}
         </div>

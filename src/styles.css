@@ -117,13 +117,19 @@ small,.muted{color:var(--muted)}
 .feature>div{font-size:.94rem;font-weight:560;color:#c8ece3}
 .feature h2{font-size:clamp(2rem,3.5vw,3.5rem);margin:15px 0 25px}
 .path ol,.activity ol,.activity p{margin-top:16px}
-.path li{position:relative;gap:16px;color:var(--muted);font-weight:620;padding:9px 0}
-.path li>span{background:var(--paper);border:1px solid var(--line);width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
-.path li:not(:last-child)::after{content:"";position:absolute;left:17px;top:45px;height:18px;background:var(--line);width:2px}
+.meter{display:flex;gap:6px;margin-top:18px}
+.meter span{height:6px;flex:1;border-radius:3px;background:var(--line)}
+.meter .done{background:var(--accent)}
+.meter .current{background:var(--orange)}
+.path li{position:relative;gap:16px;color:var(--muted);font-weight:620;padding:10px 0;align-items:flex-start}
+.path li>span{background:var(--paper);border:1px solid var(--line);width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%}
+.path li:not(:last-child)::after{content:"";position:absolute;left:17px;top:46px;bottom:-10px;background:var(--line);width:2px}
 .path .current>span{background:var(--orange);color:#112b40;border-color:transparent}
 .path .current{color:var(--ink)}
 .path .done,.path .done>span{color:var(--accent)}
-.activity li{padding:8px 0;font-size:.93rem}
+.activity li{padding:7px 0 12px 20px;font-size:.93rem;position:relative}
+.activity li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);position:absolute;left:0;top:16px}
+.activity li:not(:last-child)::after{content:"";width:2px;background:var(--line);position:absolute;left:3px;top:28px;bottom:-12px}
 .activity small{display:block;margin-top:3px}
 .stack{display:flex;flex-direction:column;gap:16px}
 .stack .primary{margin-top:0}
@@ -232,6 +238,8 @@ small,.muted{color:var(--muted)}
 .review{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:.94rem;overflow-wrap:anywhere}
 .review,.example-wrap,#try-check{scroll-margin-block:18px}
 .review .hint .link{margin-top:4px;justify-content:start;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.worked{padding-block:12px;font-size:.88rem}
+.worked code{display:block;color:var(--ink);margin-top:6px}
 .review blockquote,.hint,.gap,.affirm{border-radius:12px;padding:13px 16px}
 .hint{align-items:flex-start;color:var(--ochre);background:var(--warm)}
 .review blockquote{border-left:3px solid var(--line);background:var(--paper);color:var(--muted);white-space:pre-wrap}

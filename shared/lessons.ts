@@ -1,4 +1,4 @@
-import {pairLesson,tr,type Concept,type Lang,type Profile} from './course.ts'
+import {pairLesson,tr,nextConcept,paths,type Attempt,type Concept,type Lang,type Profile} from './course.ts'
 
 export type Lesson = ReturnType<typeof pairLesson>
 export function lesson(id:Concept,l:Lang):Lesson{
@@ -93,4 +93,30 @@ export function focus(p:Profile){
     interview:t('Defend your reasoning aloud.','अपना तर्क बोलकर बताएँ।','तुमचा तर्क बोलून स्पष्ट करा.')
   }
   return style[p.level]+' '+goal[p.goal]
+}
+
+export function plan(p:Profile,history:Attempt[]){
+  const t=tr(p.language)
+  const next=nextConcept(p.skill,history)
+  const path=paths[p.skill]
+  const practice={
+    basics:t('Explain the rule','नियम समझाएँ','नियम समजावून सांगा'),
+    practice:t('Try another input','नया इनपुट आज़माएँ','वेगळे इनपुट वापरा'),
+    interview:t('Think aloud','बोलकर तर्क दें','तर्क बोलून सांगा')
+  }[p.goal]
+  return path.map((id,i)=>{
+    const unit=lesson(id,p.language)
+    const attempts=history.filter(a=>a.conceptId===id)
+    const status=attempts.some(a=>a.passed)?'done':next===id?'current':'locked'
+    const task=p.level==='beginner'?unit.objective:p.level==='intermediate'?unit.ask:unit.nextQuestion
+    const retry=attempts.length>0&&status==='current'
+    let activity=practice+' · '+task
+    if(retry){
+      const a=attempts[0]
+      activity=a.decision
+        ?t('Your method worked. Trace the values again.','तरीका सही था। मान दोबारा जाँचें।','पद्धत योग्य होती. संख्या पुन्हा तपासा.')
+        :t('Review the method','तरीका दोहराएँ','पद्धत पुन्हा तपासा')+' · '+(a.probe==='pointer'?unit.criteria[1]:unit.ask)
+    }
+    return {id,after:path[i-1],status,activity,retry}
+  })
 }
