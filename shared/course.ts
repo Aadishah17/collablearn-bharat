@@ -31,6 +31,10 @@ export interface Check {
 export function nextConcept(skill:Skill,history:Evidence[]) {
   return paths[skill].find(id => !history.some(a=>a.conceptId===id && a.passed))
 }
+export function prerequisite(skill:Skill,concept:Concept,history:Evidence[]){
+  const path:readonly Concept[]=paths[skill]
+  return path.slice(0,path.indexOf(concept)).find(id=>!history.some(a=>a.conceptId===id&&a.passed))
+}
 export function titles(l:Lang) {
   const t=tr(l)
   return {

@@ -3,6 +3,7 @@ import {rateLimit} from 'express-rate-limit'
 import {createHash,randomUUID} from 'node:crypto'
 import {ZodError} from 'zod'
 import {answer,explanation,profile} from '../shared/contracts.ts'
+import {paths,prerequisite,type Concept,type Lang} from '../shared/course.ts'
 import {demoAssess} from './demo.ts'
 import {problem} from './checks.ts'
 import type {Store} from './store.ts'
@@ -55,21 +56,26 @@ export function createApp({db,mode,origin}:{db:Store,mode:'demo'|'live',origin?:
     db.remove(res.locals.guest)
     res.clearCookie('bharat',{path:'/'}).json({deleted:true})
   })
+  function issue(guest:string,id:Concept,l:Lang){
+    const {ticket,variant}=db.issue(guest,id)
+    return {ticket,problem:problem(id,variant,l)}
+  }
   api.post('/assess',(req,res)=>{
     const guest=res.locals.guest
     const {conceptId,text}=explanation.parse(req.body)
     const p=db.profile(guest)
-    if (!p||conceptId!=='pair')throw new Fault(400,'profile')
+    if (!p || !paths[p.skill].some(id=>id===conceptId))throw new Fault(400,'profile')
+    if (prerequisite(p.skill,conceptId,db.history(guest)))throw new Fault(409,'prerequisite')
     if (mode==='live')throw new Fault(503,'credentials')
     const feedback=demoAssess(conceptId,p.language,text)
-    const {ticket,variant}=db.issue(guest,conceptId)
-    res.json({feedback,ticket,problem:problem(conceptId,variant,p.language)})
+    res.json({feedback,...issue(guest,conceptId,p.language)})
   })
   api.post('/check',(req,res)=>{
     const {ticket,choice,value}=answer.parse(req.body)
     const result=db.check(res.locals.guest,ticket,choice,value)
     if(!result) throw new Fault(409,'expired')
-    res.json(result)
+    const p=db.profile(res.locals.guest)
+    res.json({...result,retry:p&&!result.passed?issue(res.locals.guest,result.conceptId,p.language):null})
   })
   api.use((_req,res)=>{res.status(404).json({error:'not_found'})})
   const errors:express.ErrorRequestHandler=(err,_req,res,_next)=>{

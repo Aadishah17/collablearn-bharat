@@ -28,6 +28,7 @@ export function Mode({mode,l}:{mode:State['mode'],l:Lang}){
 export function Setup({state,done,cancel}:{state:State,done:()=>Promise<void>,cancel?:()=>void}){
   const [p,update]=useState<Profile>(state.profile ?? {language:'en',skill:'dsa',level:'beginner',goal:'basics'})
   const task=useAction()
+  const [confirm,setConfirm]=useState(false)
   const l=p.language
   const t=tr(l)
   const skills=skillTitles(l)
@@ -76,6 +77,16 @@ export function Setup({state,done,cancel}:{state:State,done:()=>Promise<void>,ca
         <Status task={task} l={l}/>
         {cancel?<button type="button" className="link full" onClick={cancel}>{t('Cancel','रद्द करें','रद्द करा')}</button>:
           <p className="privacy"><LockKeyhole size={14}/>{t('Guest access. Your progress is private to this browser.','गेस्ट के रूप में पढ़ें। आपकी प्रगति इस ब्राउज़र तक सीमित है।','अतिथी म्हणून शिका. तुमची प्रगती याच ब्राउझरमध्ये दिसेल.')}</p>}
+        {cancel&&(confirm?<div className="delete">
+          <p>{t('Delete this guest’s history and shared challenges? This cannot be undone.','इस अतिथि की प्रगति और साझा चुनौतियाँ हटाएँ? यह वापस नहीं हो सकता।','या अतिथीची प्रगती आणि शेअर केलेली आव्हाने हटवायची? हे पूर्ववत करता येणार नाही.')}</p>
+          <div className="row spread">
+            <button type="button" className="link" onClick={()=>setConfirm(false)}>{t('Keep','रखें','ठेवा')}</button>
+            <button type="button" className="link" disabled={task.busy} onClick={()=>void task.run(async signal=>{
+              await api('state',null,signal)
+              window.location.replace('/')
+            })}>{t('Delete permanently','हमेशा के लिए हटाएँ','कायमचे हटवा')}</button>
+          </div>
+        </div>:<button className="link delete full" type="button" onClick={()=>setConfirm(true)}>{t('Delete progress','प्रगति हटाएँ','प्रगती हटवा')}</button>)}
       </form>
     </div>
   </main>

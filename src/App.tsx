@@ -5,6 +5,7 @@ import {Link,NavLink,Route,Routes,Navigate,useLocation,useNavigate} from 'react-
 import {api} from './api'
 import {Brand,Mode,Setup,Theme,skillTitles} from './Setup'
 import {Classroom} from './Classroom'
+import {focus} from '../shared/lessons'
 import {names,nextConcept,paths,titles,tr,type Profile,type State} from '../shared/course'
 
 export function App(){
@@ -34,7 +35,7 @@ export function App(){
     <aside className="side">
       <Brand/>
       <nav>
-        <NavLink to="/"><LayoutDashboard/>{home}</NavLink>
+        <NavLink to="/" end><LayoutDashboard/>{home}</NavLink>
         <NavLink to={room} className={pathname.startsWith('/class/')?'active':''}><BookOpen/>{classroom}</NavLink>
         <NavLink to="/roadmap"><MapIcon/>{roadmap}</NavLink>
         <NavLink to="/setup"><Settings2/>{settings}</NavLink>
@@ -50,7 +51,7 @@ export function App(){
         <Routes>
           <Route path="/" element={<Dashboard p={p} state={state.data} room={room}/>}/>
           <Route path="/roadmap" element={<Dashboard p={p} state={state.data} room={room} detail/>}/>
-          <Route path="/class/:id" element={<Classroom p={p} reload={reload}/>}/>
+          <Route path="/class/:id" element={<Classroom key={pathname} p={p} state={state.data} reload={reload}/>}/>
           <Route path="*" element={<Navigate replace to="/"/>}/>
         </Routes>
         <div className="footer row spread"><span>{mode==='demo'?t('Demo · scripted feedback, no live AI','डेमो · पहले से तैयार सुझाव','डेमो · पूर्वनियोजित अभिप्राय'):t('Powered by Sarvam','Sarvam द्वारा संचालित','Sarvam च्या साहाय्याने')}</span>
@@ -70,6 +71,7 @@ function Dashboard({p,room,state,detail=false}:{p:Profile,room:string,state:Stat
     {!detail&&<section className="feature">
       <div className="row"><GraduationCap size={21}/>{skillTitles(l)[p.skill]}</div>
       <h2>{next?title[next]:t('Path complete','योजना पूरी हुई','अभ्यासक्रम पूर्ण')}</h2>
+      <p>{focus(p)}</p>
       <Link to={room} className="primary">{next?t('Start lesson','पाठ शुरू करें','धडा सुरू करा'):t('Review','दोहराएँ','उजळणी करा')} <ChevronRight size={18}/></Link>
     </section>}
     <div className="columns">
@@ -79,7 +81,9 @@ function Dashboard({p,room,state,detail=false}:{p:Profile,room:string,state:Stat
           const done=state.history.some(a=>a.passed&&a.conceptId===id)
           return <li key={id} className={'row '+(done?'done':id===next?'current':'')}>
             <span>{done?<CircleCheck/>:id===next?i+1:<Lock size={16}/>}</span>
-            {done||id===next?<Link to={'/class/'+id}>{title[id]}</Link>:title[id]}
+            <div><Link to={'/class/'+id}>{title[id]}</Link>
+            {!done&&id!==next&&<small>{t('After ','के बाद · ','पूर्वअट · ')}{title[path[i-1]]}</small>}
+            </div>
           </li>
         })}</ol>
       </section>
@@ -88,6 +92,7 @@ function Dashboard({p,room,state,detail=false}:{p:Profile,room:string,state:Stat
         {!state.history.length?<p className="muted">{t('Answer a lesson check to start your timeline.','समयरेखा शुरू करने के लिए पाठ के प्रश्न को हल करें।','तुमची प्रगती पाहण्यासाठी धड्यातील प्रश्न सोडवा.')}</p>:
           <ol>{state.history.slice(0,detail?undefined:3).map((item,i)=><li key={i}>
             <b>{title[item.conceptId]}</b> · {item.passed?t('Mastered','पूरा','पूर्ण'):t('Review','दोहराएँ','उजळणी करा')}
+            {!item.passed&&<small>{!item.decision?t('Revisit the method','तरीके पर ध्यान दें','पद्धत पुन्हा तपासा'):t('Recheck the value','मान की जाँच करें','संख्या पुन्हा तपासा')}</small>}
             <small>{new Date(item.time).toLocaleString(l+'-IN',{dateStyle:'medium',timeStyle:'short'})}</small>
           </li>)}</ol>}
       </section>

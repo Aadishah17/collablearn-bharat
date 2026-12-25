@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
-import type {Attempt, Profile} from '../shared/course.ts'
+import type {Attempt, Profile, Concept} from '../shared/course.ts'
 import {grade} from './checks.ts'
 
 export class Store {
@@ -37,7 +37,7 @@ export class Store {
     return rows.map(r=>({conceptId:r.concept as Attempt['conceptId'],decision:!!r.decision,
       calculation:!!r.calculation,passed:!!(r.decision && r.calculation),time:Number(r.time)}))
   }
-  issue(guest:string,id:'pair'){
+  issue(guest:string,id:Concept){
     const variant=Number(this.database.prepare(`SELECT COUNT(*) AS n FROM tickets
       JOIN attempts ON tickets.id=attempts.ticket WHERE guest=? AND concept=?`).get(guest,id)?.n)
     const ticket=randomUUID()
@@ -48,9 +48,10 @@ export class Store {
     const row=this.database.prepare('SELECT concept,variant FROM tickets WHERE id=? AND guest=? AND created>=?')
       .get(ticket,guest,Date.now()-3600000)
     if(!row)return null
-    const result=grade(row.concept as 'pair',Number(row.variant),choice,value)
+    const conceptId=row.concept as Concept
+    const result=grade(conceptId,Number(row.variant),choice,value)
     const saved=this.database.prepare('INSERT OR IGNORE INTO attempts VALUES(?,?,?,?)')
       .run(ticket,Number(result.decision),Number(result.calculation),Date.now())
-    return saved.changes ? result : null
+    return saved.changes ? {...result,conceptId} : null
   }
 }

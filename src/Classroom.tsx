@@ -1,13 +1,14 @@
 import {useState} from 'react'
 import {ArrowRight, CircleCheck, Lightbulb, Send, Sparkles} from 'lucide-react'
-import {Link} from 'react-router'
-import {pairLesson,titles,tr,type Check,type Lang,type Profile} from '../shared/course'
+import {Link,Navigate,useParams} from 'react-router'
+import {paths,prerequisite,titles,tr,type Check,type Lang,type Profile,type State} from '../shared/course'
+import {lesson as getLesson} from '../shared/lessons'
 import type {Feedback} from '../shared/contracts'
 import {api,Status,useAction} from './api'
-import {Lab} from './Lab'
+import {Example} from './Example'
 
 type Review={feedback:Feedback, problem:Check, ticket:string}
-type Result={passed:boolean,decision:boolean,calculation:boolean}
+type Result={passed:boolean,decision:boolean,calculation:boolean,retry:Pick<Review,'ticket'|'problem'>|null}
 export function Question({problem,l,submit,busy}:{problem:Check,l:Lang,submit:(choice:number,value:number)=>void,busy:boolean}){
   const t=tr(l)
   return <form className="question" onSubmit={e=>{
@@ -24,22 +25,27 @@ export function Question({problem,l,submit,busy}:{problem:Check,l:Lang,submit:(c
     <button className="primary full" disabled={busy}>{t('Check answer','उत्तर जाँचें','उत्तर तपासा')}<ArrowRight size={17}/></button>
   </form>
 }
-export function Classroom({p,reload}:{p:Profile,reload:()=>Promise<void>}){
+export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,state:State}){
   const l=p.language
   const t=tr(l)
-  const lesson=pairLesson(l)
+  const {id}=useParams()
+  const conceptId=paths[p.skill].find(c=>c===id)
   const [text,setText]=useState('')
   const [review,setReview]=useState<Review>()
   const [result,setResult]=useState<Result>()
   const task=useAction()
+  if(!conceptId)return <Navigate to="/" replace/>
+  const lesson=getLesson(conceptId,l)
+  const required=prerequisite(p.skill,conceptId,state.history)
   const f=review?.feedback
   const label=t('Your explanation','आपका स्पष्टीकरण','तुमचे स्पष्टीकरण')
   return <div className="classroom">
     <div className="lesson">
-      <h1>{titles(l).pair}</h1>
+      <nav className="tabs" aria-label={t('Lessons','पाठ','धडे')}>{paths[p.skill].map(c=><Link key={c} to={'/class/'+c} aria-current={conceptId===c?'page':undefined}>{titles(l)[c]}</Link>)}</nav>
+      <h1>{titles(l)[conceptId]}</h1>
       <p className="objective">{lesson.objective}</p>
       <p>{lesson.body}</p>
-      <Lab l={l} algorithm="pair"/>
+      <Example l={l} id={conceptId}/>
       <details className="rubric"><summary>{t('Assessment criteria','मूल्यांकन के मानदंड','मूल्यमापनाचे निकष')}</summary>
         <ul>{lesson.criteria.map(c=><li key={c}>{c}</li>)}</ul>
       </details>
@@ -47,9 +53,12 @@ export function Classroom({p,reload}:{p:Profile,reload:()=>Promise<void>}){
     <section className="tutor panel">
       <h2 className="row"><Sparkles size={21}/>{t('AI tutor','AI शिक्षक','AI शिक्षक')}</h2>
       <p className="ask">{lesson.ask}</p>
-      {!review?<form onSubmit={e=>{
+      {required?<div className="hint">
+        <p>{t('Complete '+titles(l)[required]+' first to unlock this check.','पहले '+titles(l)[required]+' पूरा करें।','आधी '+titles(l)[required]+' पूर्ण करा.')}</p>
+        <Link className="link" to={'/class/'+required}>{titles(l)[required]}</Link>
+      </div>:!review?<form onSubmit={e=>{
         e.preventDefault()
-        void task.run(async signal=>setReview(await api('assess',{conceptId:'pair',text},signal)))
+        void task.run(async signal=>setReview(await api('assess',{conceptId,text},signal)))
       }}>
         <textarea required aria-label={label} minLength={3} maxLength={1200} placeholder={t('Explain in your own words…','अपने शब्दों में समझाएँ…','तुमच्या शब्दांत समजावून सांगा…')} value={text} onChange={e=>setText(e.target.value)}/>
         <button className="primary full" disabled={task.busy||text.trim().length<3}>{t('Check explanation','स्पष्टीकरण जाँचें','स्पष्टीकरण तपासा')}<Send size={16}/></button>
@@ -69,7 +78,8 @@ export function Classroom({p,reload}:{p:Profile,reload:()=>Promise<void>}){
           })
         }}/>:<div role="status" className={result.passed?'affirm':'gap'}>
           <h3 className="row">{result.passed?<><CircleCheck/>{t('Mastery confirmed','कौशल सिद्ध हुआ','कौशल्य सिद्ध झाले')}</>:t('Try a new check','फिर कोशिश करें','पुन्हा प्रयत्न करा')}</h3>
-          <p>{result.passed?t('Both the method and value are correct.','तरीका और मान दोनों सही हैं।','पद्धत आणि संख्या दोन्ही योग्य आहेत.'):!result.decision?t('Review the order of the array.','array का क्रम जाँचें।','array चा क्रम तपासा.'):t('Recalculate the smaller value.','छोटा मान फिर से निकालें।','लहान संख्या पुन्हा शोधा.')}</p>
+          <p>{result.passed?t('Both the method and value are correct.','तरीका और मान दोनों सही हैं।','पद्धत आणि संख्या दोन्ही योग्य आहेत.'):!result.decision?lesson.failure:t('Your method is right. Trace the values once more.','तरीका सही है। मान फिर जाँचें।','पद्धत बरोबर आहे. संख्या पुन्हा तपासा.')}</p>
+          {result.retry&&<button className="primary full" onClick={()=>{setReview({...review,...result.retry});setResult(undefined)}}>{t('Try another check','दूसरा प्रश्न हल करें','पुढचा प्रश्न सोडवा')}</button>}
           <Link className="link" to="/">{t('My roadmap','मेरी योजना','माझी योजना')}</Link>
         </div>}
         <button className="link" disabled={task.busy} onClick={()=>{setReview(undefined);setResult(undefined)}}>{t('Revise explanation','स्पष्टीकरण बदलें','स्पष्टीकरण बदला')}</button>

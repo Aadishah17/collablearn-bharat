@@ -161,7 +161,24 @@ small,.muted{color:var(--muted)}
 .lab-bottom summary{display:flex;align-items:center;gap:7px;color:#f4f5f3}
 .lab-bottom details[open]{width:100%}
 .lab-bottom form{display:grid;gap:8px;padding:12px 0}
-.lab input:not([type]){color:var(--ink)}
+.lab input:not([type]),.lab input[type=number]{color:var(--ink)}
+.path small{display:block;font-weight:520}
+.feature{background-size:min(46%,420px) auto}
+.feature h2{margin-bottom:12px}
+.feature p{max-width:50%;margin-bottom:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:22px;font-size:.85rem;font-weight:660;color:var(--muted)}
+.tabs a{padding:7px 0;border-bottom:2px solid transparent}
+.tabs a[aria-current],.tabs a:hover{color:var(--accent);border-color:currentColor}
+.delete,.delete .link{color:var(--alert)}
+.delete{margin-top:18px}
+.example{display:grid;gap:20px}
+.example pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--orange);padding-left:12px;color:#92edda}
+.example input[type=range]{display:block;padding:0;min-height:34px;accent-color:var(--orange)}
+.example .play{padding:8px 14px;background:var(--orange);color:#102940;border-radius:10px;font-weight:700}
+.example .play[aria-pressed=true]{background:#81e6c8}
+.example output{font-family:monospace;background:#254259;padding:13px 18px;border-radius:10px}
+.box{box-sizing:content-box;border:3px solid #ffc16b;background:#1b756d;width:72px}
+.box div{text-align:center;background:var(--navy)}
 .tutor h2{color:var(--accent)}
 .ask{margin:18px 0;font-weight:650;line-height:1.65}
 .review{display:grid;gap:16px;font-size:.94rem;overflow-wrap:anywhere}
@@ -188,7 +205,7 @@ small,.muted{color:var(--muted)}
   .brand img{width:32px}
   .surface main{padding-inline:24px}
   .classroom,.columns{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr)}
-  .feature{background-size:auto 90%}
+  .feature{background-size:45% auto}
 }
 @media(max-width:980px){
   .setup-right{padding-inline:7%}
@@ -218,7 +235,8 @@ small,.muted{color:var(--muted)}
   .classroom,.columns{grid-template-columns:minmax(0,1fr)}
   .surface main{padding:22px 5%}
   .top{padding:0 5%;height:68px}
-  .feature{padding:25px;background-size:auto 70%;background-position:right -50px bottom}
+  .feature{padding:25px;background-size:55% auto;background-position:right -50px bottom}
+  .feature p{max-width:75%;font-size:.88rem}
   .feature>div{max-width:73%}
   .feature h2{font-size:1.85rem;width:70%}
   .tape .array{gap:4px}
