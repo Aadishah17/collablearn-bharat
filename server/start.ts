@@ -9,7 +9,8 @@ const filename=process.env.DATABASE_PATH ?? 'data/bharat.sqlite'
 const mode=process.env.BHARAT_MODE ?? 'demo'
 const origin=process.env.PUBLIC_ORIGIN
 if(mode!=='demo' && mode!=='live')throw new Error('Choose BHARAT_MODE=demo or live')
-if(origin && new URL(origin).origin!==origin)throw new Error('PUBLIC_ORIGIN needs an exact origin')
+if(!Number.isInteger(port)||port<1||port>65535)throw new Error('Invalid PORT')
+if(origin && (!origin.startsWith('https://')||new URL(origin).origin!==origin))throw new Error('PUBLIC_ORIGIN needs an exact HTTPS origin')
 mkdirSync(dirname(filename),{recursive:true})
 const db=new Store(filename)
 const app=createApp({db,mode,origin})
@@ -24,7 +25,13 @@ if(dev) {
     next()
   })
   app.use(express.static('dist'))
-  app.get('/{*path}',(_req,res)=>{res.sendFile(resolve('dist/index.html'))})
+  app.get('/{*path}',(req,res)=>{
+    if(req.path.startsWith('/assets/')||req.path.startsWith('/spoken/')||!req.accepts('html')){
+      res.status(404).end()
+      return
+    }
+    res.sendFile(resolve('dist/index.html'))
+  })
 }
 app.listen(port, dev || !origin ? '127.0.0.1':'0.0.0.0',()=>{
   console.log(`CollabLearn Bharat (${mode}) · ${origin ?? 'http://127.0.0.1:'+port}`)

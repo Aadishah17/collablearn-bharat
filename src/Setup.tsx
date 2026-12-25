@@ -76,7 +76,7 @@ export function Setup({state,done,cancel}:{state:State,done:()=>Promise<void>,ca
         <button className="primary full" disabled={task.busy}>{cancel?t('Save plan','सहेजें','जतन करा'):t('Start learning','सीखना शुरू करें','शिकायला सुरुवात करा')} <ArrowRight size={19}/></button>
         <Status task={task} l={l}/>
         {cancel?<button type="button" className="link full" onClick={cancel}>{t('Cancel','रद्द करें','रद्द करा')}</button>:
-          <p className="privacy"><LockKeyhole size={14}/>{t('Guest access. Your progress is private to this browser.','गेस्ट के रूप में पढ़ें। आपकी प्रगति इस ब्राउज़र तक सीमित है।','अतिथी म्हणून शिका. तुमची प्रगती याच ब्राउझरमध्ये दिसेल.')}</p>}
+          <p className="privacy"><LockKeyhole size={14}/>{t('Private guest progress in this browser for 30 days.','इस ब्राउज़र में 30 दिनों तक आपकी प्रगति निजी रहेगी।','या ब्राउझरमध्ये 30 दिवस तुमची प्रगती खाजगी राहील.')}</p>}
         {cancel&&(confirm?<div className="delete">
           <p>{t('Delete this guest’s history and shared challenges? This cannot be undone.','इस अतिथि की प्रगति और साझा चुनौतियाँ हटाएँ? यह वापस नहीं हो सकता।','या अतिथीची प्रगती आणि शेअर केलेली आव्हाने हटवायची? हे पूर्ववत करता येणार नाही.')}</p>
           <div className="row spread">

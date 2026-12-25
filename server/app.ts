@@ -13,14 +13,14 @@ import {Sarvam} from './sarvam.ts'
 import {ask,assess,demoHint,generateLesson} from './tutor.ts'
 import {demoAssess} from './demo.ts'
 import {problem,solution} from './checks.ts'
-import type {Store} from './store.ts'
+import {guestLifetime,type Store} from './store.ts'
 
 function requestSignal(res:express.Response){
   const controller=new AbortController()
   res.once('close',()=>controller.abort())
   return controller.signal
 }
-export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,mode:'demo'|'live',origin?:string,ai?:Sarvam,limit?:number}){
+export function createApp({db,mode,origin,ai=new Sarvam(),limit=180}:{db:Store,mode:'demo'|'live',origin?:string,ai?:Sarvam,limit?:number}){
   const app=express()
   app.disable('x-powered-by')
   app.use((_req,res,next)=>{
@@ -35,18 +35,21 @@ export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,m
   api.use((req,res,next)=>{
     res.set('Cache-Control','no-store')
     const source = req.get('origin')
-    if ((source && source !== (origin ?? 'http://'+req.get('host'))) || req.get('x-bharat')!=='1') throw new Fault(403,'origin')
+    const host=req.get('host')?.toLowerCase()??''
+    const validHost=origin?host===new URL(origin).host:/^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/.test(host)
+    if (!validHost||(source && source !== (origin ?? 'http://'+host)) || req.get('x-bharat')!=='1') throw new Fault(403,'origin')
     next()
   })
   api.use(express.json({limit:'32kb',inflate:false}))
   api.use((req,res,next)=>{
+    db.purge()
     let token=/(?:^|; *)bharat=([a-f0-9-]{36})(?:;|$)/.exec(req.get('cookie')??'')?.[1]
     const hash=(raw:string)=>createHash('sha256').update(raw).digest('hex')
     if(!token || !db.has(hash(token))) {
       if(req.path!=='/state' || req.method!=='GET')throw new Fault(401,'session')
       token=randomUUID()
       db.add(hash(token))
-      res.cookie('bharat',token,{httpOnly:true,secure:origin?.startsWith('https://'),sameSite:'lax',maxAge:2592000000,path:'/'})
+      res.cookie('bharat',token,{httpOnly:true,secure:origin?.startsWith('https://'),sameSite:'lax',maxAge:guestLifetime,path:'/'})
     }
     res.locals.guest=hash(token)
     next()

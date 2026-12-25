@@ -55,7 +55,9 @@ export function Notes({l,demo}:{l:Lang,demo:boolean}){
       if(!file.name.toLowerCase().endsWith(image?'.png':'.txt')||(file.type&&file.type!==format))throw Error('extraction')
       if(file.size>(image?2*1024*1024:16384))throw Error('large')
       const imported=await api<{text:string}>('extract',file.slice(0,file.size,format),signal,image?'scan':true)
-      update(imported.text)
+      const appended=text.trim()?text+'\n\n'+imported.text:imported.text
+      if(appended.length>6000)throw Error('large')
+      update(appended)
     })
   }
   return <section>
@@ -68,6 +70,7 @@ export function Notes({l,demo}:{l:Lang,demo:boolean}){
           <textarea className="mt-2" ref={ref} value={text} disabled={task.busy} onChange={e=>update(e.target.value)} maxLength={6000} rows={7}/>
         </label>
         <small>{text.length} / 6000 · UTF-8 .txt ≤ 16 KB</small>
+        {text.length>0&&<small>{t('Another file will be added below your text.','अगली फ़ाइल का पाठ नीचे जोड़ा जाएगा।','पुढील फाईलचा मजकूर खाली जोडला जाईल.')}</small>}
         <label className="row consent">
           <input type="checkbox" checked={consent} disabled={task.busy} onChange={e=>{setConsent(e.target.checked);if(!e.target.checked)setScan(false)}}/>
           {demo?t('Allow local text processing. Nothing is sent to Sarvam.','स्थानीय पाठ प्रोसेसिंग की अनुमति दें। Sarvam को कुछ नहीं भेजा जाता।','स्थानिक मजकूर प्रक्रियेस परवानगी द्या. Sarvam ला काहीही पाठवले जात नाही.'):t('Allow file processing and send reviewed text to Sarvam to make cards. Use synthetic notes only.','फ़ाइल पढ़ने और कार्ड बनाने के लिए जाँचा हुआ पाठ Sarvam को भेजने की अनुमति दें। केवल काल्पनिक उदाहरण दें।','फाईल वाचण्यास व कार्ड बनवण्यासाठी तपासलेला मजकूर Sarvam ला पाठवण्यास परवानगी द्या. फक्त काल्पनिक मजकूर वापरा.')}

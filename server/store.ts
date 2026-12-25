@@ -3,6 +3,8 @@ import {randomUUID} from 'node:crypto'
 import type {Attempt, Profile, Concept, Invite, Lang, PeerAttempt, Probe} from '../shared/course.ts'
 import {grade} from './checks.ts'
 
+export const guestLifetime=30*24*60*60*1000
+
 export class Store {
   database:DatabaseSync
   constructor(filename:string) {
@@ -10,7 +12,7 @@ export class Store {
     this.database.exec(`
       PRAGMA foreign_keys=ON;
       PRAGMA secure_delete=ON;
-      CREATE TABLE IF NOT EXISTS guests(id TEXT PRIMARY KEY, profile TEXT);
+      CREATE TABLE IF NOT EXISTS guests(id TEXT PRIMARY KEY, profile TEXT,expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS tickets(
         id TEXT PRIMARY KEY, guest TEXT REFERENCES guests(id) ON DELETE CASCADE,
         concept TEXT NOT NULL, variant INTEGER NOT NULL, created INTEGER NOT NULL,
@@ -31,10 +33,17 @@ export class Store {
     if(!this.database.prepare('PRAGMA table_info(tickets)').all().some(r=>r.name==='probe')){
       this.database.exec("ALTER TABLE tickets ADD COLUMN probe TEXT NOT NULL DEFAULT 'core'")
     }
+    if(!this.database.prepare('PRAGMA table_info(guests)').all().some(r=>r.name==='expires')){
+      this.database.exec('ALTER TABLE guests ADD COLUMN expires INTEGER NOT NULL DEFAULT 0')
+      this.database.prepare('UPDATE guests SET expires=?').run(Date.now()+guestLifetime)
+    }
+    this.database.exec('CREATE INDEX IF NOT EXISTS guest_expiry ON guests(expires)')
+    this.purge()
   }
   close(){this.database.close()}
-  has(guest:string){return !!this.database.prepare('SELECT 1 FROM guests WHERE id=?').get(guest)}
-  add(guest:string){this.database.prepare('INSERT INTO guests(id) VALUES(?)').run(guest)}
+  purge(){this.database.prepare('DELETE FROM guests WHERE expires<=?').run(Date.now())}
+  has(guest:string){return !!this.database.prepare('SELECT 1 FROM guests WHERE id=? AND expires>?').get(guest,Date.now())}
+  add(guest:string){this.database.prepare('INSERT INTO guests(id,expires) VALUES(?,?)').run(guest,Date.now()+guestLifetime)}
   remove(guest:string){this.database.prepare('DELETE FROM guests WHERE id=?').run(guest)}
   createChallenge(owner:string,id:Concept,l:Lang){
     const challenge=randomUUID()
