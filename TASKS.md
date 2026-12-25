@@ -1,18 +1,40 @@
 # CollabLearn Bharat · acceptance ledger
 
-Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST, at least six hours before the stated 30 December 00:00 IST cutoff. Recheck organizer rules before publication.
+Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [official cutoff](https://www.sarvam.ai/year-end-hackathon/faq) is 30 December 00:00 IST. Dates below are target milestones. Checkmarks report observed completion, without implying work took place on future dates.
 
-- [x] Fresh isolated repository. Credit conceptual inspiration in documentation.
+## 25 December · Fresh project and usable slice
+
+- [x] Fresh isolated repository, explicit [credits](README.md#origin-and-credits) and independent history. Original project left untouched.
 - [x] First slice · choose Marathi DSA, explain a misconception, inspect a failing run, submit a deterministic check, persist evidence.
+- [x] Working React, TypeScript and Express service with a private guest cookie and SQLite. Pinned npm lockfile, environment example and Windows commands.
+
+## 26 December · Teaching and progress
+
 - [x] Three skill paths, prerequisites, adaptive next step, mastery map, timeline, deletion.
+- [x] Nine lessons, explicit criteria, exact quoted claims, missing assumptions, remediation and follow-ups. Method and computed value independently validated before mastery.
+- [x] Deterministic two pointers, binary search and sorting with controls, inputs, invariants and a real counterexample. Independently tested against exhaustive small inputs.
+- [x] Original 24-case paired [benchmark](EVALUATION.md) with measured demo results, error analysis, raw rows and live-mode runner.
+
+## 27 December · Languages, models and voice
+
 - [x] English, Hindi, Marathi, code-mixed text, typed Q&A, editable speech, pause/replay in demo.
-- [x] Deterministic two pointers, binary search and sorting with controls, inputs, invariants.
-- [x] Validate public Sarvam 105B, Saaras v4 and Bulbul contracts against mocks. Distinguish live success from fixtures.
-- [ ] Verify live responses with a server-side key.
+- [x] Validate public Sarvam 105B, Saaras v4 and Bulbul contracts with mocked HTTP and browser transports. Label demo output. Timeouts, aborts, error handling and bounded retries exercised.
+- [x] Short recording with final chunk handling, upload fallback, consent and server-side PCM validation. Generated speech has a text equivalent and independent playback controls.
+
+## 28 December · Peers, source practice and polish
+
 - [x] Invite peers via challenge links, private attempts, compare reasoning with consent and revocation.
 - [x] Editable plain-text import, extractive lessons, exact source links and failure handling. Live-only single PNG Document AI path tested with mocks.
-- [ ] Light/dark responsive design, keyboard access, reduced motion, loading and retry states.
-- [ ] Validate, limit, cancel, protect secrets, review data boundaries, audit pinned dependencies.
-- [ ] Unit, mocked API, failure, browser, mobile and desktop checks. Measure one-shot vs rubric on 12+ original cases.
-- [ ] Screenshots, setup, architecture, demo script, CI, testing, evaluation and release checklist.
-- [ ] Check organizer source, inspect history, scan staged files, confirm publication approval before GitHub or deployment. No hackathon submission by agent.
+- [x] Light/dark responsive design, keyboard access, reduced motion, loading, failure and retry states.
+- [x] Same-origin checks, bounded uploads, rate limits, private sessions, no permanent raw audio and guest deletion.
+- [x] [Executed tests](TESTING.md) across Windows and Ubuntu. Chromium, Firefox and WebKit automation with keyboard and accessibility checks at phone, tablet and desktop widths.
+
+## 29 December · Release gates
+
+- [x] [Setup and screenshots](README.md), [architecture and contracts](ARCHITECTURE.md), [demo script](DEMO_SCRIPT.md), [CI](.github/workflows/ci.yml), test evidence, evaluation and [submission checklist](DEPLOYMENT.md).
+- [x] Prepare a local, captioned 2:42 walkthrough with synthetic audio. Explicit offline demonstration throughout.
+- [x] Check public event rules, inspect Git history, run a dependency audit and redacted secret scan.
+- [ ] **Blocked by missing `SARVAM_API_KEY`.** Verify successful requests per enabled product with authorized existing credits and record service evidence separately from the demo benchmark.
+- [ ] **Participant verification.** Confirm registration, contributors and current Discord rules, including the final submission procedure.
+- [ ] **Permission required.** Create and push the new public GitHub repository only with explicit approval. Verify hosted CI after publishing. Deployment and video hosting each require separate authorization.
+- [ ] **Participant only.** Submit the final entry before the deadline. Leaderboard updates and social posts are separate.
