@@ -1,18 +1,25 @@
 import express from 'express'
 import {rateLimit} from 'express-rate-limit'
 import {createHash,randomUUID} from 'node:crypto'
-import {ZodError} from 'zod'
-import {answer,explanation,profile} from '../shared/contracts.ts'
+import {z,ZodError} from 'zod'
+import {answer,explanation,profile,conceptId as topic} from '../shared/contracts.ts'
 import {paths,prerequisite,type Concept,type Lang} from '../shared/course.ts'
+import {maxBytes} from '../shared/audio.ts'
+import {lesson} from '../shared/lessons.ts'
+import {wav} from './audio.ts'
+import {Fault} from './fault.ts'
+import {Sarvam} from './sarvam.ts'
+import {ask,assess,demoHint,generateLesson} from './tutor.ts'
 import {demoAssess} from './demo.ts'
 import {problem} from './checks.ts'
 import type {Store} from './store.ts'
 
-export class Fault extends Error {
-  status:number
-  constructor(status:number,code:string){ super(code); this.status=status }
+function requestSignal(res:express.Response){
+  const controller=new AbortController()
+  res.once('close',()=>controller.abort())
+  return controller.signal
 }
-export function createApp({db,mode,origin}:{db:Store,mode:'demo'|'live',origin?:string}){
+export function createApp({db,mode,origin,ai=new Sarvam(),limit=120}:{db:Store,mode:'demo'|'live',origin?:string,ai?:Sarvam,limit?:number}){
   const app=express()
   app.disable('x-powered-by')
   app.use((_req,res,next)=>{
@@ -23,7 +30,7 @@ export function createApp({db,mode,origin}:{db:Store,mode:'demo'|'live',origin?:
   const api=express.Router()
   app.use('/api',api)
   api.get('/health',(_req,res)=>{res.json({ok:true,mode})})
-  api.use(rateLimit({windowMs:60000,limit:120,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'rate'}}))
+  api.use(rateLimit({windowMs:60000,limit,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'rate'}}))
   api.use((req,res,next)=>{
     res.set('Cache-Control','no-store')
     const source = req.get('origin')
@@ -56,18 +63,58 @@ export function createApp({db,mode,origin}:{db:Store,mode:'demo'|'live',origin?:
     db.remove(res.locals.guest)
     res.clearCookie('bharat',{path:'/'}).json({deleted:true})
   })
+  const limited=rateLimit({windowMs:60000,limit:mode==='live'?18:90,standardHeaders:'draft-7',legacyHeaders:false,message:{error:'rate'}})
+  function current(guest:string,id?:Concept){
+    const p=db.profile(guest)
+    if(!p || (id&&!paths[p.skill].some(c=>c===id)))throw new Fault(400,'profile')
+    return p
+  }
+  api.post('/lesson',limited,async(req,res)=>{
+    const {conceptId:id}=z.strictObject({conceptId:topic}).parse(req.body)
+    const p=current(res.locals.guest,id)
+    const {objective,body}=mode==='live'?await generateLesson(ai,id,p,requestSignal(res)):lesson(id,p.language)
+    res.json({objective,body})
+  })
+  api.post('/ask',limited,async(req,res)=>{
+    const {conceptId:id,text}=explanation.parse(req.body)
+    const p=current(res.locals.guest,id)
+    res.json(mode==='live'?await ask(ai,id,p,text,requestSignal(res)):{answer:demoHint(id,p,text)})
+  })
+  const consent:express.RequestHandler=(req,_res,next)=>{
+    if(req.get('X-Consent')!=='yes')throw new Fault(403,'consent')
+    next()
+  }
+  api.post('/transcribe',limited,consent,express.raw({type:'audio/wav',limit:maxBytes,inflate:false}),async(req,res)=>{
+    const {language:l}=current(res.locals.guest)
+    const file=wav(req.body)
+    const examples={en:'Two pointers work on any array.',hi:'दो पॉइंटर किसी भी array पर काम करते हैं।',mr:'दोन पॉइंटर्स कोणत्याही array वर चालतात.'}
+    const transcript=mode==='live'?await ai.transcribe(file,l,requestSignal(res)):examples[l]
+    res.json({transcript,fixture:mode==='demo'})
+  })
+  api.post('/speak',limited,consent,async(req,res)=>{
+    const {text,conceptId:id}=z.strictObject({text:z.string().trim().min(1).max(750),conceptId:topic}).parse(req.body)
+    const {language:l}=current(res.locals.guest,id)
+    if(mode==='live'){
+      res.json({audio:await ai.speak(text,l,requestSignal(res))})
+    }else{
+      const unit=lesson(id,l)
+      const part=(['body','failure'] as const).find(key=>unit[key]===text)
+      if(!part)throw new Fault(400,'speech')
+      res.json({fixture:'/spoken/'+l+'-'+id+'-'+part+'.mp3'})
+    }
+  })
   function issue(guest:string,id:Concept,l:Lang){
     const {ticket,variant}=db.issue(guest,id)
     return {ticket,problem:problem(id,variant,l)}
   }
-  api.post('/assess',(req,res)=>{
+  api.post('/assess',limited,async(req,res)=>{
     const guest=res.locals.guest
     const {conceptId,text}=explanation.parse(req.body)
-    const p=db.profile(guest)
-    if (!p || !paths[p.skill].some(id=>id===conceptId))throw new Fault(400,'profile')
+    const p=current(guest,conceptId)
     if (prerequisite(p.skill,conceptId,db.history(guest)))throw new Fault(409,'prerequisite')
-    if (mode==='live')throw new Fault(503,'credentials')
-    const feedback=demoAssess(conceptId,p.language,text)
+    const feedback=mode==='live'?(await assess(ai,conceptId,p,text,requestSignal(res))).value:demoAssess(conceptId,p.language,text)
+    if(res.destroyed)return
+    if(!db.has(guest))throw new Fault(401,'session')
     res.json({feedback,...issue(guest,conceptId,p.language)})
   })
   api.post('/check',(req,res)=>{
@@ -82,6 +129,7 @@ export function createApp({db,mode,origin}:{db:Store,mode:'demo'|'live',origin?:
     if(err instanceof Fault)res.status(err.status).json({error:err.message})
     else if(err instanceof ZodError || err.type==='entity.parse.failed')res.status(400).json({error:'invalid'})
     else if(err.status===413)res.status(413).json({error:'large'})
+    else if(err.status===415)res.status(415).json({error:'audio'})
     else res.status(500).json({error:'internal'})
   }
   api.use(errors)

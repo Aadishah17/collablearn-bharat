@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {useQuery} from '@tanstack/react-query'
 import {ArrowRight, CircleCheck, Lightbulb, Send, Sparkles} from 'lucide-react'
 import {Link,Navigate,useParams} from 'react-router'
 import {paths,prerequisite,titles,tr,type Check,type Lang,type Profile,type State} from '../shared/course'
@@ -6,6 +7,7 @@ import {lesson as getLesson} from '../shared/lessons'
 import type {Feedback} from '../shared/contracts'
 import {api,Status,useAction} from './api'
 import {Example} from './Example'
+import {Listen,VoiceInput} from './Voice'
 
 type Review={feedback:Feedback, problem:Check, ticket:string}
 type Result={passed:boolean,decision:boolean,calculation:boolean,retry:Pick<Review,'ticket'|'problem'>|null}
@@ -31,20 +33,35 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
   const {id}=useParams()
   const conceptId=paths[p.skill].find(c=>c===id)
   const [text,setText]=useState('')
+  const [question,setQuestion]=useState('')
+  const [asking,setAsking]=useState(false)
+  const [hint,setHint]=useState('')
+  const demo=state.mode==='demo'
+  const generated=useQuery({
+    queryKey:['lesson',conceptId,p],
+    queryFn:({signal})=>api<{body:string,objective:string}>('lesson',{conceptId},signal),
+    enabled:!!conceptId&&!demo,staleTime:10*60*1000,retry:false
+  })
   const [review,setReview]=useState<Review>()
   const [result,setResult]=useState<Result>()
   const task=useAction()
   if(!conceptId)return <Navigate to="/" replace/>
   const lesson=getLesson(conceptId,l)
+  const material=generated.data??lesson
   const required=prerequisite(p.skill,conceptId,state.history)
   const f=review?.feedback
-  const label=t('Your explanation','आपका स्पष्टीकरण','तुमचे स्पष्टीकरण')
+  const label=asking?t('Your question','आपका प्रश्न','तुमचा प्रश्न'):t('Your explanation','आपका स्पष्टीकरण','तुमचे स्पष्टीकरण')
   return <div className="classroom">
     <div className="lesson">
       <nav className="tabs" aria-label={t('Lessons','पाठ','धडे')}>{paths[p.skill].map(c=><Link key={c} to={'/class/'+c} aria-current={conceptId===c?'page':undefined}>{titles(l)[c]}</Link>)}</nav>
       <h1>{titles(l)[conceptId]}</h1>
-      <p className="objective">{lesson.objective}</p>
-      <p>{lesson.body}</p>
+      <p className="objective">{material.objective}</p>
+      <p>{material.body}</p>
+      {generated.isFetching&&<p role="status" className="muted">{t('Sarvam is adapting this lesson…','Sarvam पाठ तैयार कर रहा है…','Sarvam धडा तयार करत आहे…')}</p>}
+      {generated.isError&&<div className="status error" role="alert">{t('AI lesson unavailable. Showing the local lesson.','AI पाठ उपलब्ध नहीं। स्थानीय पाठ दिखाया है।','AI धडा उपलब्ध नाही. स्थानिक धडा दाखवला आहे.')}
+        <button className="link" onClick={()=>void generated.refetch()}>{t('Retry','फिर कोशिश करें','पुन्हा प्रयत्न करा')}</button>
+      </div>}
+      <Listen key={material.body} text={material.body} id={conceptId} l={l} demo={demo}/>
       <Example l={l} id={conceptId}/>
       <details className="rubric"><summary>{t('Assessment criteria','मूल्यांकन के मानदंड','मूल्यमापनाचे निकष')}</summary>
         <ul>{lesson.criteria.map(c=><li key={c}>{c}</li>)}</ul>
@@ -52,23 +69,33 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
     </div>
     <section className="tutor panel">
       <h2 className="row"><Sparkles size={21}/>{t('AI tutor','AI शिक्षक','AI शिक्षक')}</h2>
-      <p className="ask">{lesson.ask}</p>
+      <small>{demo?t('Demo · rule-based feedback','डेमो · नियम आधारित सुझाव','डेमो · नियमांवर आधारित अभिप्राय'):'Sarvam 105B'}</small>
+      {!review&&!required&&<div className="switch">
+        <button aria-pressed={!asking} disabled={task.busy} onClick={()=>setAsking(false)}>{t('Explain','समझाएँ','समजावून सांगा')}</button>
+        <button aria-pressed={asking} disabled={task.busy} onClick={()=>setAsking(true)}>{t('Ask a question','प्रश्न पूछें','प्रश्न विचारा')}</button>
+      </div>}
+      <p className="ask">{asking?t('What would you like to clarify?','किस बात को समझना चाहते हैं?','काय समजून घ्यायचे आहे?'):lesson.ask}</p>
       {required?<div className="hint">
         <p>{t('Complete '+titles(l)[required]+' first to unlock this check.','पहले '+titles(l)[required]+' पूरा करें।','आधी '+titles(l)[required]+' पूर्ण करा.')}</p>
         <Link className="link" to={'/class/'+required}>{titles(l)[required]}</Link>
       </div>:!review?<form onSubmit={e=>{
         e.preventDefault()
-        void task.run(async signal=>setReview(await api('assess',{conceptId,text},signal)))
+        if(asking){
+          void task.run(async signal=>setHint((await api<{answer:string}>('ask',{conceptId,text:question},signal)).answer))
+        }else void task.run(async signal=>setReview(await api('assess',{conceptId,text},signal)))
       }}>
-        <textarea required aria-label={label} minLength={3} maxLength={1200} placeholder={t('Explain in your own words…','अपने शब्दों में समझाएँ…','तुमच्या शब्दांत समजावून सांगा…')} value={text} onChange={e=>setText(e.target.value)}/>
-        <button className="primary full" disabled={task.busy||text.trim().length<3}>{t('Check explanation','स्पष्टीकरण जाँचें','स्पष्टीकरण तपासा')}<Send size={16}/></button>
+        <textarea required aria-label={label} minLength={3} maxLength={1200} disabled={task.busy} placeholder={asking?label:t('Explain in your own words…','अपने शब्दों में समझाएँ…','तुमच्या शब्दांत समजावून सांगा…')} value={asking?question:text} onChange={e=>asking?setQuestion(e.target.value):setText(e.target.value)}/>
+        <VoiceInput key={String(asking)} l={l} demo={demo} id={conceptId} onText={asking?setQuestion:setText}/>
+        <button className="primary full" disabled={task.busy||(asking?question:text).trim().length<3}>{asking?t('Get a hint','संकेत लें','सूचना मिळवा'):t('Check explanation','स्पष्टीकरण जाँचें','स्पष्टीकरण तपासा')}<Send size={16}/></button>
+        {asking&&hint&&<p role="status" className="hint mt-4">{hint}</p>}
       </form>:<div className="review">
         <blockquote>{text}</blockquote>
         {f&&<>
           {f.correctElements.length>0&&<div className="affirm"><b>{t('On track','सही तर्क','योग्य विचार')}</b><p>{f.correctElements.join(' · ')}</p></div>}
           {f.misconceptions.length>0&&<div className="gap"><b>{t('Misconception','गलतफ़हमी','गैरसमज')}</b><p>{f.misconceptions.join(' ')}</p></div>}
           {f.missingPrerequisites.length>0&&<p><b>{t('Missing','ज़रूरी बात','राहिलेला मुद्दा')} · </b>{f.missingPrerequisites.join(' · ')}</p>}
-          <p>{f.explanation}</p><p className="hint row"><Lightbulb size={19}/>{f.counterexample}</p>
+          <div><p>{f.explanation}</p><Listen text={f.explanation} id={conceptId} l={l} demo={demo} feedback/></div>
+          <p className="hint row"><Lightbulb size={19}/>{f.counterexample}</p>
           <p>{f.nextQuestion}</p>
         </>}
         {!result?<Question problem={review.problem} l={l} busy={task.busy} submit={(choice,value)=>{

@@ -42,11 +42,13 @@ test('media recorder delivers its last WAV-normalized chunk before showing an ed
     await page.getByRole('checkbox').check()
     await page.getByRole('button',{name:'Record',exact:true}).click()
     await expect(page.getByText(/0:01/)).toBeVisible()
-    const pending=page.waitForRequest('**/api/transcribe')
+    const pending=page.waitForResponse('**/api/transcribe')
     await page.getByRole('button',{name:'Stop recording'}).click()
-    const body=(await pending).postDataBuffer()
-    expect(body?.subarray(0,4).toString()).toBe('RIFF')
-    expect(body!.length).toBeGreaterThan(8000)
+    const response=await pending
+    expect(response.status()).toBe(200)
+    const headers=await response.request().allHeaders()
+    expect(headers['content-type']).toBe('audio/wav')
+    expect(Number(headers['content-length'])).toBeGreaterThan(8000)
     await expect(page.getByRole('textbox',{name:'Your explanation'})).toHaveValue(/any array/)
   }finally{await context.close()}
 })
