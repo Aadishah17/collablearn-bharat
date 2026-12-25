@@ -3,7 +3,7 @@
 Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST, at least six hours before the stated 30 December 00:00 IST cutoff. Recheck organizer rules before publication.
 
 - [x] Fresh isolated repository. Credit conceptual inspiration in documentation.
-- [ ] First slice · choose Marathi DSA, explain a misconception, inspect a failing run, submit a deterministic check, persist evidence.
+- [x] First slice · choose Marathi DSA, explain a misconception, inspect a failing run, submit a deterministic check, persist evidence.
 - [ ] Three skill paths, prerequisites, adaptive next step, mastery map, timeline, deletion.
 - [ ] English, Hindi, Marathi, code-mixed text, typed Q&A, editable speech, pause/replay.
 - [ ] Deterministic two pointers, binary search and sorting with controls, inputs, invariants.

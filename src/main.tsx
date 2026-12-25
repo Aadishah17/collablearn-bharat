@@ -1,0 +1,14 @@
+import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter } from 'react-router'
+import '@fontsource-variable/plus-jakarta-sans/wght.css'
+import '@fontsource-variable/noto-sans-devanagari/wght.css'
+import '@fontsource-variable/fraunces/wght.css'
+import './styles.css'
+import {App} from './App'
+
+document.documentElement.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'
+const client=new QueryClient({defaultOptions:{queries:{retry:1,refetchOnWindowFocus:false}}})
+createRoot(document.getElementById('root')!).render(
+  <BrowserRouter><QueryClientProvider client={client}><App/></QueryClientProvider></BrowserRouter>
+)

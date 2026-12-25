@@ -1,0 +1,31 @@
+import {mkdirSync} from 'node:fs'
+import {dirname,resolve} from 'node:path'
+import express from 'express'
+import {Store} from './store.ts'
+import {createApp} from './app.ts'
+
+const port=Number(process.env.PORT ?? 4173)
+const filename=process.env.DATABASE_PATH ?? 'data/bharat.sqlite'
+const mode=process.env.BHARAT_MODE ?? 'demo'
+const origin=process.env.PUBLIC_ORIGIN
+if(mode!=='demo' && mode!=='live')throw new Error('Choose BHARAT_MODE=demo or live')
+if(origin && new URL(origin).origin!==origin)throw new Error('PUBLIC_ORIGIN needs an exact origin')
+mkdirSync(dirname(filename),{recursive:true})
+const db=new Store(filename)
+const app=createApp({db,mode,origin})
+const dev=process.argv.includes('--dev')
+if(dev) {
+  const {createServer}=await import('vite')
+  const vite=await createServer({server:{middlewareMode:true},appType:'spa'})
+  app.use(vite.middlewares)
+}else{
+  app.use((_req,res,next)=>{
+    res.set('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; media-src 'self' blob:; form-action 'self'; img-src 'self' data:")
+    next()
+  })
+  app.use(express.static('dist'))
+  app.get('/{*path}',(_req,res)=>{res.sendFile(resolve('dist/index.html'))})
+}
+app.listen(port, dev || !origin ? '127.0.0.1':'0.0.0.0',()=>{
+  console.log(`CollabLearn Bharat (${mode}) · ${origin ?? 'http://127.0.0.1:'+port}`)
+})

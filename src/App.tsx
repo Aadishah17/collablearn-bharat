@@ -1,0 +1,96 @@
+import {useEffect} from 'react'
+import {useQuery} from '@tanstack/react-query'
+import {BookOpen,ChevronRight,CircleCheck,GraduationCap,LayoutDashboard,Lock,Route as MapIcon,Settings2,UserRound} from 'lucide-react'
+import {Link,NavLink,Route,Routes,Navigate,useLocation,useNavigate} from 'react-router'
+import {api} from './api'
+import {Brand,Mode,Setup,Theme,skillTitles} from './Setup'
+import {Classroom} from './Classroom'
+import {names,nextConcept,paths,titles,tr,type Profile,type State} from '../shared/course'
+
+export function App(){
+  const state=useQuery({queryKey:['state'],queryFn:({signal})=>api<State>('state',undefined,signal)})
+  const nav=useNavigate()
+  const {pathname}=useLocation()
+  const p=state.data?.profile
+  const l=p?.language??'en'
+  const t=tr(l)
+  useEffect(()=>{document.documentElement.lang=l},[l])
+  useEffect(()=>{window.scrollTo(0,0)},[pathname])
+  const reload=async()=>{await state.refetch({throwOnError:true})}
+  if(state.isPending)return <main aria-busy="true" className="skeleton"><div/><div/><div/></main>
+  if(!state.data)return <main className="skeleton"><p role="alert">Could not load your learning plan.</p><button className="primary" onClick={()=>void reload()}>Retry</button></main>
+  if(!p||pathname==='/setup')return <Setup state={state.data} done={async()=>{await reload();nav('/')}} cancel={p?()=>nav('/'):undefined}/>
+  const {mode,history}=state.data
+  const path=paths[p.skill]
+  const next=nextConcept(p.skill,history)
+  const total=path.filter(id=>history.some(a=>a.conceptId===id&&a.passed)).length
+  const home=t('Dashboard','डैशबोर्ड','डॅशबोर्ड')
+  const classroom=t('Classroom','कक्षा','वर्ग')
+  const roadmap=t('My roadmap','मेरी योजना','माझी योजना')
+  const settings=t('Edit plan','योजना बदलें','योजना बदला')
+  const room='/class/'+(next??path[0])
+  return <div className="workspace">
+    <a className="skip" href="#content">{t('Skip to content','सीधे पाठ पर जाएँ','थेट धड्यावर जा')}</a>
+    <aside className="side">
+      <Brand/>
+      <nav>
+        <NavLink to="/"><LayoutDashboard/>{home}</NavLink>
+        <NavLink to={room} className={pathname.startsWith('/class/')?'active':''}><BookOpen/>{classroom}</NavLink>
+        <NavLink to="/roadmap"><MapIcon/>{roadmap}</NavLink>
+        <NavLink to="/setup"><Settings2/>{settings}</NavLink>
+      </nav>
+      <div className="side-user row"><UserRound/><div>{t('Guest learner','अतिथि विद्यार्थी','अतिथी विद्यार्थी')}<small>{names[l]}</small></div></div>
+    </aside>
+    <div className="surface">
+      <header className="top row spread">
+        <div className="breadcrumb row"><span>{p.skill==='dsa'?'DSA':skillTitles(l)[p.skill]}</span><ChevronRight size={15}/>{pathname==='/'?home:pathname==='/roadmap'?roadmap:classroom}</div>
+        <Brand/><div className="row"><Mode mode={mode} l={l}/><Theme l={l}/></div>
+      </header>
+      <main id="content">
+        <Routes>
+          <Route path="/" element={<Dashboard p={p} state={state.data} room={room}/>}/>
+          <Route path="/roadmap" element={<Dashboard p={p} state={state.data} room={room} detail/>}/>
+          <Route path="/class/:id" element={<Classroom p={p} reload={reload}/>}/>
+          <Route path="*" element={<Navigate replace to="/"/>}/>
+        </Routes>
+        <div className="footer row spread"><span>{mode==='demo'?t('Demo · scripted feedback, no live AI','डेमो · पहले से तैयार सुझाव','डेमो · पूर्वनियोजित अभिप्राय'):t('Powered by Sarvam','Sarvam द्वारा संचालित','Sarvam च्या साहाय्याने')}</span>
+          <span>{t('Mastered','सीखे हुए','पूर्ण')} <b>{total} / {path.length}</b></span></div>
+      </main>
+    </div>
+  </div>
+}
+function Dashboard({p,room,state,detail=false}:{p:Profile,room:string,state:State,detail?:boolean}){
+  const l=p.language
+  const t=tr(l)
+  const path=paths[p.skill]
+  const next=nextConcept(p.skill,state.history)
+  const title=titles(l)
+  return <div className="dashboard">
+    <h1>{detail?t('My roadmap','मेरी योजना','माझी योजना'):t('My learning space','मेरा अध्ययन कक्ष','माझा अभ्यास')}</h1>
+    {!detail&&<section className="feature">
+      <div className="row"><GraduationCap size={21}/>{skillTitles(l)[p.skill]}</div>
+      <h2>{next?title[next]:t('Path complete','योजना पूरी हुई','अभ्यासक्रम पूर्ण')}</h2>
+      <Link to={room} className="primary">{next?t('Start lesson','पाठ शुरू करें','धडा सुरू करा'):t('Review','दोहराएँ','उजळणी करा')} <ChevronRight size={18}/></Link>
+    </section>}
+    <div className="columns">
+      <section className="panel path">
+        <h2>{t('Your roadmap','आपकी योजना','तुमची योजना')}</h2>
+        <ol>{path.map((id,i)=>{
+          const done=state.history.some(a=>a.passed&&a.conceptId===id)
+          return <li key={id} className={'row '+(done?'done':id===next?'current':'')}>
+            <span>{done?<CircleCheck/>:id===next?i+1:<Lock size={16}/>}</span>
+            {done||id===next?<Link to={'/class/'+id}>{title[id]}</Link>:title[id]}
+          </li>
+        })}</ol>
+      </section>
+      <section className="panel activity">
+        <h2>{t('Recent practice','हाल का अभ्यास','अलीकडचा सराव')}</h2>
+        {!state.history.length?<p className="muted">{t('Answer a lesson check to start your timeline.','समयरेखा शुरू करने के लिए पाठ के प्रश्न को हल करें।','तुमची प्रगती पाहण्यासाठी धड्यातील प्रश्न सोडवा.')}</p>:
+          <ol>{state.history.slice(0,detail?undefined:3).map((item,i)=><li key={i}>
+            <b>{title[item.conceptId]}</b> · {item.passed?t('Mastered','पूरा','पूर्ण'):t('Review','दोहराएँ','उजळणी करा')}
+            <small>{new Date(item.time).toLocaleString(l+'-IN',{dateStyle:'medium',timeStyle:'short'})}</small>
+          </li>)}</ol>}
+      </section>
+    </div>
+  </div>
+}
