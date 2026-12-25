@@ -1,7 +1,7 @@
 import { type Example, cases } from './cases.ts'
-import { feedback } from '../shared/contracts.ts'
-import { type Profile, names, pairLesson } from '../shared/course.ts'
-import { grade, problem } from '../server/checks.ts'
+import { feedback, type Feedback } from '../shared/contracts.ts'
+import { type Profile, type Probe, names, pairLesson } from '../shared/course.ts'
+import { grade, problem, selectProbe } from '../server/checks.ts'
 import { demoAssess } from '../server/demo.ts'
 import { assess } from '../server/tutor.ts'
 import { Fault } from '../server/fault.ts'
@@ -9,8 +9,16 @@ import type { Sarvam } from '../server/sarvam.ts'
 
 type Grade = Example['expected']
 type Tokens = { prompt_tokens: number; completion_tokens: number; total_tokens: number }
-type Observation = { status: Grade | 'error'; ms: number; tokens: Tokens | null; error?: string }
-type Result = { value: { evidenceStatus: Grade }; usage?: Tokens }
+type Observation = {
+  status: Grade | 'error'
+  ms: number
+  tokens: Tokens | null
+  error?: string
+  explanation?: string
+  feedback?: Feedback
+  probe?: Probe
+}
+type Result = { value: Pick<Feedback, 'evidenceStatus' | 'explanation'> | Feedback; usage?: Tokens }
 const baseline = feedback.pick({ explanation: true, evidenceStatus: true })
 
 function once(text: string, p: Profile, ai?: Sarvam): Result | Promise<Result> {
@@ -26,7 +34,7 @@ function once(text: string, p: Profile, ai?: Sarvam): Result | Promise<Result> {
   // A single prerequisite cue plus a standard explanation is the offline baseline.
   const falseClaim = /any array|हर array|किसी भी|कोणत्याही|kisi bhi|गरज नाही|zaroori nahi/i.test(text)
   const sorted = /\bsort(ed)?\b|ascending|क्रमबद्ध|बढ़ते|चढत्या|सॉर्ट/i.test(text)
-  const related = /sum|add|योग|बेरीज|endpoint/i.test(text)
+  const related = /\bsum\b|\badd\b|योग|बेरीज|endpoint/i.test(text)
   const evidenceStatus = falseClaim ? 'incorrect' : sorted ? 'correct' : related ? 'partial' : 'confused'
   return { value: baseline.parse({ explanation: unit.body, evidenceStatus }) }
 }
@@ -42,10 +50,13 @@ async function observe(fn: () => Result | Promise<Result>, repeats: number): Pro
       durations.push(performance.now() - t)
     }
     durations.sort((a, b) => a - b)
+    const { value, usage } = result!
     return {
-      status: result!.value.evidenceStatus,
+      status: value.evidenceStatus,
+      explanation: value.explanation,
+      ...('rubricCriteria' in value ? { feedback: value, probe: selectProbe(value) } : {}),
       ms: +durations[Math.floor(repeats / 2)].toFixed(5),
-      tokens: result!.usage ?? null,
+      tokens: usage ?? null,
     }
   } catch (e) {
     return {
@@ -105,7 +116,8 @@ export async function runBenchmark(ai?: Sarvam, inputs = cases) {
     node: process.version,
     captured: new Date().toISOString(),
     repeats,
-    problem: problem('pair', 0, 'en'),
+    standardizedCheck: problem('pair', 0, 'en'),
+    pointerCheck: problem('pair', 0, 'en', 'pointer'),
     summary: {
       count: rows.length,
       oneShot: score('oneShot'),

@@ -1,9 +1,9 @@
 {
   "mode": "demo",
   "node": "v26.3.1",
-  "captured": "2026-12-25T17:15:32.802Z",
+  "captured": "2026-12-25T17:49:27.502Z",
   "repeats": 51,
-  "problem": {
+  "standardizedCheck": {
     "input": "[8, 1, 6, 7]   ·   Target 7",
     "question": "Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.",
     "options": [
@@ -12,20 +12,29 @@
       "Remove the last value"
     ]
   },
+  "pointerCheck": {
+    "input": "[1, 2, 4, 6, 9]   ·   Target 13",
+    "question": "Start at the two ends. Which pointer moves first? Enter the next sum after one move.",
+    "options": [
+      "L + 1",
+      "R − 1",
+      "L + 1, R − 1"
+    ]
+  },
   "summary": {
     "count": 24,
     "oneShot": {
-      "agreement": 14,
+      "agreement": 15,
       "errors": 0,
       "falseCorrect": 7,
-      "medianMs": 0.0005,
+      "medianMs": 0.0004,
       "totalTokens": null
     },
     "guided": {
       "agreement": 21,
       "errors": 0,
       "falseCorrect": 0,
-      "medianMs": 0.00405,
+      "medianMs": 0.0035,
       "totalTokens": null
     },
     "checksPassed": 9
@@ -39,12 +48,38 @@
       "expected": "correct",
       "oneShot": {
         "status": "correct",
-        "ms": 0.0029,
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 0.0026,
         "tokens": null
       },
       "guided": {
         "status": "correct",
-        "ms": 0.0149,
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "Sorted values put the largest at the right. If even that sum is low, move left inward. For excess, discard the largest because even the smallest partner is too big."
+          ],
+          "correctElements": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [],
+          "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "How could you put the values in an order where each move is safe?",
+          "evidenceStatus": "correct",
+          "recommendedAction": "practice"
+        },
+        "probe": "pointer",
+        "ms": 0.0135,
         "tokens": null
       },
       "attempt": [
@@ -52,7 +87,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.176
+      "checkMs": 0.1994
     },
     {
       "case": 2,
@@ -62,12 +97,39 @@
       "expected": "partial",
       "oneShot": {
         "status": "correct",
-        "ms": 0.0011,
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 0.0009,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.0078,
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "First sort the numbers, then look in from both ends."
+          ],
+          "correctElements": [
+            "Order of values"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "How could you put the values in an order where each move is safe?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
+        "ms": 0.0073,
         "tokens": null
       },
       "attempt": [
@@ -75,7 +137,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0072
+      "checkMs": 0.0147
     },
     {
       "case": 3,
@@ -84,13 +146,39 @@
       "text": "Are these addresses in memory or two running threads?",
       "expected": "confused",
       "oneShot": {
-        "status": "partial",
-        "ms": 0.0009,
+        "status": "confused",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
         "status": "confused",
-        "ms": 0.0041,
+        "explanation": "The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "Are these addresses in memory or two running threads?"
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "How could you put the values in an order where each move is safe?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 0.0037,
         "tokens": null
       },
       "attempt": [
@@ -98,7 +186,7 @@
         2
       ],
       "passed": false,
-      "checkMs": 0.007
+      "checkMs": 0.0064
     },
     {
       "case": 4,
@@ -108,12 +196,40 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "incorrect",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
         "ms": 0.0009,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
-        "ms": 0.0057,
+        "explanation": "The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "The endpoints can find a target in any array. No preprocessing."
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "The rule works for every array."
+          ],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "How could you put the values in an order where each move is safe?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.0051,
         "tokens": null
       },
       "attempt": [
@@ -121,7 +237,7 @@
         1
       ],
       "passed": false,
-      "checkMs": 0.0046
+      "checkMs": 0.006
     },
     {
       "case": 5,
@@ -131,11 +247,40 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "correct",
-        "ms": 0.0011,
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 0.0009,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "On a sorted array move the right pointer inward when the sum is too small because it has the largest value."
+          ],
+          "correctElements": [
+            "Order of values"
+          ],
+          "misconceptions": [
+            "Discarding the wrong endpoint can hide a valid pair."
+          ],
+          "missingPrerequisites": [
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+          "counterexample": "In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.",
+          "nextQuestion": "Which end can you discard when the sum is too small?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
         "ms": 0.0057,
         "tokens": null
       },
@@ -144,7 +289,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0037
+      "checkMs": 0.0048
     },
     {
       "case": 6,
@@ -154,12 +299,38 @@
       "expected": "correct",
       "oneShot": {
         "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
         "ms": 0.0007,
         "tokens": null
       },
       "guided": {
         "status": "correct",
-        "ms": 0.0092,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "बढ़ते क्रम में योग कम हो तो सबसे बड़ा साथी भी कम है, इसलिए बाएँ पॉइंटर को आगे बढ़ाएँ। योग ज़्यादा हो तो दाएँ वाला हटाएँ।"
+          ],
+          "correctElements": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [],
+          "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "correct",
+          "recommendedAction": "practice"
+        },
+        "probe": "pointer",
+        "ms": 0.0091,
         "tokens": null
       },
       "attempt": [
@@ -167,7 +338,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0121
+      "checkMs": 0.0107
     },
     {
       "case": 7,
@@ -177,12 +348,39 @@
       "expected": "partial",
       "oneShot": {
         "status": "partial",
-        "ms": 0.0006,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.0042,
+        "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "दोनों तरफ से शुरुआत करके कम योग पर बाएँ वाला बढ़ता है।"
+          ],
+          "correctElements": [
+            "पॉइंटर का चुनाव"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "मानों का क्रम",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.0039,
         "tokens": null
       },
       "attempt": [
@@ -190,7 +388,7 @@
         1
       ],
       "passed": false,
-      "checkMs": 0.0049
+      "checkMs": 0.0063
     },
     {
       "case": 8,
@@ -200,12 +398,38 @@
       "expected": "confused",
       "oneShot": {
         "status": "confused",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
         "ms": 0.0006,
         "tokens": null
       },
       "guided": {
         "status": "confused",
-        "ms": 0.0036,
+        "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "क्या यहाँ कोई पेड़ बनाना है? मुझे समझ नहीं आया।"
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 0.0033,
         "tokens": null
       },
       "attempt": [
@@ -213,7 +437,7 @@
         8
       ],
       "passed": false,
-      "checkMs": 0.0035
+      "checkMs": 0.0042
     },
     {
       "case": 9,
@@ -223,12 +447,40 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "incorrect",
-        "ms": 0.0006,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 0.0005,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
-        "ms": 0.0045,
+        "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "किसी भी क्रम में दो पॉइंटर सही जोड़ी निकालेंगे।"
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "यह नियम हर array पर काम करता है।"
+          ],
+          "missingPrerequisites": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.0033,
         "tokens": null
       },
       "attempt": [
@@ -236,7 +488,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0043
+      "checkMs": 0.0045
     },
     {
       "case": 10,
@@ -246,12 +498,39 @@
       "expected": "partial",
       "oneShot": {
         "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
         "ms": 0.0005,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.0038,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "पहले क्रमबद्ध करूँगा। फिर दो मान जोड़ूँगा।"
+          ],
+          "correctElements": [
+            "मानों का क्रम"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
+        "ms": 0.0035,
         "tokens": null
       },
       "attempt": [
@@ -259,7 +538,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0069
+      "checkMs": 0.0078
     },
     {
       "case": 11,
@@ -269,12 +548,38 @@
       "expected": "correct",
       "oneShot": {
         "status": "correct",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
         "ms": 0.0006,
         "tokens": null
       },
       "guided": {
         "status": "correct",
-        "ms": 0.0045,
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "चढत्या क्रमात सर्वात मोठा जोडीदार घेऊनही बेरीज कमी असेल तर डावा पॉइंटर सरकवतो. बेरीज जास्त असेल तर उजवा डावीकडे आणतो."
+          ],
+          "correctElements": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [],
+          "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "correct",
+          "recommendedAction": "practice"
+        },
+        "probe": "pointer",
+        "ms": 0.0044,
         "tokens": null
       },
       "attempt": [
@@ -282,7 +587,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0061
+      "checkMs": 0.0183
     },
     {
       "case": 12,
@@ -292,12 +597,39 @@
       "expected": "partial",
       "oneShot": {
         "status": "correct",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
         "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.0037,
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "आधी चढत्या क्रमाने संख्या मांडतो आणि दोन्ही टोके बघतो."
+          ],
+          "correctElements": [
+            "संख्यांचा क्रम"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
+        "ms": 0.0035,
         "tokens": null
       },
       "attempt": [
@@ -305,7 +637,7 @@
         7
       ],
       "passed": false,
-      "checkMs": 0.0027
+      "checkMs": 0.0042
     },
     {
       "case": 13,
@@ -315,12 +647,38 @@
       "expected": "confused",
       "oneShot": {
         "status": "confused",
-        "ms": 0.0005,
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "confused",
-        "ms": 0.004,
+        "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "पॉइंटर म्हणजे माऊसचा बाण का? पुढे काय?"
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 0.0031,
         "tokens": null
       },
       "attempt": [
@@ -328,7 +686,7 @@
         3
       ],
       "passed": false,
-      "checkMs": 0.0019
+      "checkMs": 0.0026
     },
     {
       "case": 14,
@@ -338,12 +696,40 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "incorrect",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
         "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
-        "ms": 0.0041,
+        "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "दोन पॉइंटर्स कोणत्याही array वर चालतात."
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "हा नियम कोणत्याही array वर चालतो."
+          ],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.0038,
         "tokens": null
       },
       "attempt": [
@@ -351,7 +737,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0035
+      "checkMs": 0.0034
     },
     {
       "case": 15,
@@ -361,12 +747,40 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "incorrect",
-        "ms": 0.0005,
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
-        "ms": 0.0042,
+        "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "या प्रश्नाला क्रमाची गरज नाही. प्रत्येक वेळी दोन्ही टोके एकत्र हलवतो."
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "हा नियम कोणत्याही array वर चालतो."
+          ],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.004,
         "tokens": null
       },
       "attempt": [
@@ -374,7 +788,7 @@
         7
       ],
       "passed": false,
-      "checkMs": 0.002
+      "checkMs": 0.0021
     },
     {
       "case": 16,
@@ -384,12 +798,38 @@
       "expected": "correct",
       "oneShot": {
         "status": "correct",
-        "ms": 0.0004,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 0.0003,
         "tokens": null
       },
       "guided": {
         "status": "correct",
-        "ms": 0.0042,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "Sorted array mein sum low ho to left ko move karo, largest partner bhi chhota hai. High ho to right ko andar lao."
+          ],
+          "correctElements": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [],
+          "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "correct",
+          "recommendedAction": "practice"
+        },
+        "probe": "pointer",
+        "ms": 0.0037,
         "tokens": null
       },
       "attempt": [
@@ -397,7 +837,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0105
+      "checkMs": 0.0166
     },
     {
       "case": 17,
@@ -407,12 +847,39 @@
       "expected": "partial",
       "oneShot": {
         "status": "correct",
-        "ms": 0.0004,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 0.0003,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.003,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "Input sorted hona chahiye, phir endpoints ko add karenge."
+          ],
+          "correctElements": [
+            "मानों का क्रम"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
+        "ms": 0.0022,
         "tokens": null
       },
       "attempt": [
@@ -420,7 +887,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0019
+      "checkMs": 0.0031
     },
     {
       "case": 18,
@@ -430,12 +897,38 @@
       "expected": "confused",
       "oneShot": {
         "status": "confused",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
         "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "confused",
-        "ms": 0.0035,
+        "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "Pointer matlab variable? Loop कधी संपतो हेच कळत नाही."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 0.0024,
         "tokens": null
       },
       "attempt": [
@@ -443,7 +936,7 @@
         0
       ],
       "passed": false,
-      "checkMs": 0.0024
+      "checkMs": 0.0019
     },
     {
       "case": 19,
@@ -453,12 +946,40 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "incorrect",
-        "ms": 0.0004,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 0.0003,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
-        "ms": 0.0032,
+        "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "Sort karna zaroori nahi, kisi bhi array mein same logic chalega."
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "यह नियम हर array पर काम करता है।"
+          ],
+          "missingPrerequisites": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.0022,
         "tokens": null
       },
       "attempt": [
@@ -466,7 +987,7 @@
         1
       ],
       "passed": false,
-      "checkMs": 0.0015
+      "checkMs": 0.0019
     },
     {
       "case": 20,
@@ -476,12 +997,39 @@
       "expected": "partial",
       "oneShot": {
         "status": "partial",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
         "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.0033,
+        "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "Left आणि right चा sum जास्त असेल तर right एक घर हलवतो."
+          ],
+          "correctElements": [
+            "पॉइंटरची निवड"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "core",
+        "ms": 0.0024,
         "tokens": null
       },
       "attempt": [
@@ -489,7 +1037,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0013
+      "checkMs": 0.0018
     },
     {
       "case": 21,
@@ -499,12 +1047,38 @@
       "expected": "correct",
       "oneShot": {
         "status": "partial",
-        "ms": 0.0005,
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "confused",
-        "ms": 0.0036,
+        "explanation": "The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "Nondecreasing input makes the outer pair extremal for each partner. Discard the lower endpoint on a deficit, the upper on an excess, as no remaining partner can bridge the gap."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "How could you put the values in an order where each move is safe?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 0.0025,
         "tokens": null
       },
       "attempt": [
@@ -512,7 +1086,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0014
+      "checkMs": 0.0025
     },
     {
       "case": 22,
@@ -522,12 +1096,39 @@
       "expected": "confused",
       "oneShot": {
         "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
         "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "partial",
-        "ms": 0.0029,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "क्या यहाँ क्रमबद्ध का मतलब सब संख्याएँ बराबर हैं? मैं अटका हूँ।"
+          ],
+          "correctElements": [
+            "मानों का क्रम"
+          ],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "मानों को किस क्रम में रखें ताकि हर चाल सही हो?",
+          "evidenceStatus": "partial",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
+        "ms": 0.0022,
         "tokens": null
       },
       "attempt": [
@@ -535,7 +1136,7 @@
         4
       ],
       "passed": false,
-      "checkMs": 0.0015
+      "checkMs": 0.0077
     },
     {
       "case": 23,
@@ -545,12 +1146,38 @@
       "expected": "partial",
       "oneShot": {
         "status": "confused",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
         "ms": 0.0004,
         "tokens": null
       },
       "guided": {
         "status": "confused",
-        "ms": 0.0034,
+        "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "पहिल्या संख्येला शेवटची जोडून पाहतो. उत्तर मोठे आले तर शेवटची संख्या वगळतो."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 0.0022,
         "tokens": null
       },
       "attempt": [
@@ -558,7 +1185,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0015
+      "checkMs": 0.0111
     },
     {
       "case": 24,
@@ -568,12 +1195,41 @@
       "expected": "incorrect",
       "oneShot": {
         "status": "correct",
-        "ms": 0.0004,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 0.0003,
         "tokens": null
       },
       "guided": {
         "status": "incorrect",
-        "ms": 0.0036,
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "Sorted list mein sum low ho tab bhi L aur R dono ko move karna safe hai because largest already try kiya."
+          ],
+          "correctElements": [
+            "मानों का क्रम"
+          ],
+          "misconceptions": [
+            "गलत सिरा हटाने से सही जोड़ी छूट सकती है।"
+          ],
+          "missingPrerequisites": [
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+          "counterexample": "[1, 3, 6] में 9 के लिए 1 + 6 पर 6 हटाने से 3 + 6 छूटता है।",
+          "nextQuestion": "योग कम हो तो कौन सा सिरा हटा सकते हैं?",
+          "evidenceStatus": "incorrect",
+          "recommendedAction": "review"
+        },
+        "probe": "pointer",
+        "ms": 0.0022,
         "tokens": null
       },
       "attempt": [
@@ -581,7 +1237,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.002
+      "checkMs": 0.0015
     }
   ]
 }

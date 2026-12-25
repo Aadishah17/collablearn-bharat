@@ -12,7 +12,7 @@ import { Fault } from './fault.ts'
 import { Sarvam } from './sarvam.ts'
 import { ask, assess, demoHint, generateLesson } from './tutor.ts'
 import { demoAssess } from './demo.ts'
-import { problem, solution } from './checks.ts'
+import { problem, solution, selectProbe } from './checks.ts'
 import { guestLifetime, type Store } from './store.ts'
 
 function requestSignal(res: express.Response) {
@@ -203,9 +203,7 @@ export function createApp({
         : demoAssess(conceptId, p.language, text)
     if (res.destroyed) return
     if (!db.has(guest)) throw new Fault(401, 'session')
-    const probe =
-      conceptId === 'pair' && feedback.correctElements.includes(feedback.rubricCriteria[0]) ? 'pointer' : 'core'
-    res.json({ feedback, ...issue(guest, conceptId, p.language, probe) })
+    res.json({ feedback, ...issue(guest, conceptId, p.language, selectProbe(feedback)) })
   })
   api.post('/check', (req, res) => {
     const { ticket, choice, value } = answer.parse(req.body)

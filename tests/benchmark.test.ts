@@ -22,6 +22,14 @@ test('the same distinct cases are graded twice and include all four classes in e
     assert.equal(r.guided.tokens, null)
     assert.equal(r.oneShot.tokens, null)
     assert.equal(typeof r.passed, 'boolean')
+    assert.ok(r.guided.feedback?.nextQuestion)
+    assert.ok(r.guided.explanation && r.oneShot.explanation)
+    assert.equal(r.oneShot.feedback, undefined)
+    assert.ok(r.guided.feedback.studentClaims.every((s: string) => r.text.includes(s)))
+    assert.equal(
+      r.guided.probe,
+      r.guided.feedback.correctElements.includes(r.guided.feedback.rubricCriteria[0]) ? 'pointer' : 'core',
+    )
   }
   assert.equal(report.mode, 'demo')
 })
@@ -52,5 +60,8 @@ test('live benchmark collects reported usage without sending labels to the model
   assert.equal(calls, 2)
   assert.equal(report.rows[0].oneShot.tokens?.total_tokens, 40)
   assert.equal(report.rows[0].guided.status, 'error')
+  assert.equal(report.rows[0].guided.feedback, undefined)
+  assert.equal(report.rows[0].guided.probe, undefined)
+  assert.ok(report.rows[0].oneShot.explanation)
   assert.equal(report.mode, 'live')
 })

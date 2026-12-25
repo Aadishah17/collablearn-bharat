@@ -1,4 +1,9 @@
 import { tr, type Check, type Lang, type Concept, type Probe, type Solution } from '../shared/course.ts'
+import type { Feedback } from '../shared/contracts.ts'
+
+export function selectProbe(f: Feedback): Probe {
+  return f.conceptId === 'pair' && f.correctElements.includes(f.rubricCriteria[0]) ? 'pointer' : 'core'
+}
 
 function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
   const t = tr(l)
