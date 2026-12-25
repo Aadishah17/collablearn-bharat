@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mic, Pause, RotateCcw, Square, Upload, Volume2, X } from 'lucide-react'
-import { encodeWav, maxSamples, sampleRate } from '../shared/audio'
+import { encodeWav, maxBytes, maxSamples, sampleRate } from '../shared/audio'
 import { tr, type Lang, type Concept } from '../shared/course'
 import { sampleClaim, lesson } from '../shared/lessons'
 import { api, Status, useAction } from './api'
 
 type Props = { l: Lang; demo: boolean; id: Concept }
-const supported = ['audio/wav', 'audio/x-wav', 'audio/mpeg', 'audio/ogg', 'audio/webm', 'audio/mp4', 'audio/x-m4a']
+const canDecode = typeof OfflineAudioContext !== 'undefined'
+const wavTypes = ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave']
+const supported = canDecode
+  ? [...wavTypes, 'audio/mpeg', 'audio/ogg', 'audio/webm', 'audio/mp4', 'audio/x-m4a']
+  : wavTypes
 async function normalize(clip: Blob) {
   if (!clip.size || !supported.includes(clip.type.split(';')[0])) throw Error('audio')
   if (clip.size > 4 * 1024 * 1024) throw Error('large')
+  if (!canDecode) {
+    // The server accepts only metadata-free, mono 16 kHz PCM with a valid header and non-silent samples.
+    if (clip.size > maxBytes) throw Error('audio')
+    return new Blob([clip], { type: 'audio/wav' })
+  }
   const context = new OfflineAudioContext(1, 1, sampleRate)
   const decoded = await context.decodeAudioData(await clip.arrayBuffer()).catch(() => {
     throw Error('audio')
@@ -54,7 +63,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
   }
   const recorder = useRef<MediaRecorder | null>(null)
   const recording = elapsed !== undefined
-  const canRecord = !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
+  const canRecord = canDecode && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
   const read = async (file: Blob, signal: AbortSignal) => {
     const audio = await normalize(file)
     const route = 'transcribe?conceptId=' + id + (asking ? '&question=1' : '')
@@ -200,7 +209,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
               )}
             </p>
           )}
-          <small>WAV, MP3, WebM, Ogg, M4A · ≤ 4 MB</small>
+          <small>{canDecode ? 'WAV, MP3, WebM, Ogg, M4A · ≤ 4 MB' : 'WAV · 16 kHz · mono · PCM 16-bit'}</small>
           {demo && !task.busy && (
             <button
               type="button"
@@ -251,9 +260,9 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
     void task.run(async (signal) => {
       setBlocked(false)
       if (!player.hasAttribute('src')) {
-        const data = await api<{ audio: string } | { fixture: string }>(
+        const data = await api<{ audio: string } | { fixture: string } | { playback: string }>(
           'speak',
-          { conceptId: id, text },
+          { conceptId: id, text, delivery: canDecode || demo ? undefined : 'media' },
           signal,
           true,
         )
@@ -263,7 +272,9 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
             ? URL.createObjectURL(
                 new Blob([Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0))], { type: 'audio/wav' }),
               )
-            : data.fixture
+            : 'playback' in data
+              ? '/api/playback/' + data.playback
+              : data.fixture
         setReady(true)
       }
       if (replay) player.currentTime = 0
@@ -287,6 +298,7 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
           setPlaying(false)
           setReady(false)
           setBlocked(true)
+          if (audio.current?.src.startsWith('blob:')) URL.revokeObjectURL(audio.current.src)
           audio.current?.removeAttribute('src')
         }}
       />
@@ -313,7 +325,13 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
         <small>
           {demo
             ? t('Demo voice', 'डेमो आवाज़', 'नमुना आवाज')
-            : t('Sends text to Bulbul', 'पाठ Bulbul को भेजता है', 'मजकूर Bulbul ला पाठवतो')}
+            : canDecode
+              ? t('Sends text to Bulbul', 'पाठ Bulbul को भेजता है', 'मजकूर Bulbul ला पाठवतो')
+              : t(
+                  'Sends text to Bulbul · Audio link lasts 2 minutes',
+                  'पाठ Bulbul को भेजता है · ऑडियो लिंक 2 मिनट के लिए',
+                  'मजकूर Bulbul ला पाठवतो · आवाजाची लिंक 2 मिनिटांसाठी',
+                )}
         </small>
       </div>
       {blocked && !task.error && (

@@ -6,7 +6,7 @@ import { answer, explanation, profile, conceptId as topic } from '../shared/cont
 import { paths, prerequisite, type Concept, type Lang, type Probe } from '../shared/course.ts'
 import { maxBytes } from '../shared/audio.ts'
 import { lesson, sampleClaim } from '../shared/lessons.ts'
-import { wav } from './audio.ts'
+import { Playback, wav } from './audio.ts'
 import { note, clean, extractText, scan, studyCards } from './notes.ts'
 import { Fault } from './fault.ts'
 import { Sarvam } from './sarvam.ts'
@@ -34,6 +34,7 @@ export function createApp({
   limit?: number
 }) {
   const app = express()
+  const playback = new Playback()
   app.disable('x-powered-by')
   app.use((_req, res, next) => {
     res.set({
@@ -65,8 +66,28 @@ export function createApp({
     const validHost = origin
       ? host === new URL(origin).host
       : /^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/.test(host)
-    if (!validHost || (source && source !== (origin ?? 'http://' + host)) || req.get('x-bharat') !== '1')
-      throw new Fault(403, 'origin')
+    if (!validHost || (source && source !== (origin ?? 'http://' + host))) throw new Fault(403, 'origin')
+    next()
+  })
+  api.get('/playback/:id', (req, res) => {
+    if (req.get('Sec-Fetch-Site') === 'cross-site') throw new Fault(403, 'origin')
+    const clip = playback.get(req.params.id)
+    res.set({ 'Cross-Origin-Resource-Policy': 'same-origin', 'Accept-Ranges': 'bytes' }).type('audio/wav')
+    const ranges = req.range(clip.length)
+    if (!ranges) return res.send(clip)
+    if (typeof ranges === 'number' || ranges.type !== 'bytes' || ranges.length !== 1)
+      return res
+        .status(416)
+        .set('Content-Range', 'bytes */' + clip.length)
+        .end()
+    const { start, end } = ranges[0]
+    res
+      .status(206)
+      .set('Content-Range', `bytes ${start}-${end}/${clip.length}`)
+      .send(clip.subarray(start, end + 1))
+  })
+  api.use((req, _res, next) => {
+    if (req.get('x-bharat') !== '1') throw new Fault(403, 'origin')
     next()
   })
   api.use(express.json({ limit: '32kb', inflate: false }))
@@ -100,6 +121,7 @@ export function createApp({
   })
   api.delete('/state', (_req, res) => {
     db.remove(res.locals.guest)
+    playback.remove(res.locals.guest)
     res.clearCookie('bharat', { path: '/' }).json({ deleted: true })
   })
   const limited = rateLimit({
@@ -175,12 +197,23 @@ export function createApp({
     },
   )
   api.post('/speak', limited, consent, async (req, res) => {
-    const { text, conceptId: id } = z
-      .strictObject({ text: z.string().trim().min(1).max(750), conceptId: topic })
+    const {
+      text,
+      conceptId: id,
+      delivery,
+    } = z
+      .strictObject({
+        text: z.string().trim().min(1).max(750),
+        conceptId: topic,
+        delivery: z.literal('media').optional(),
+      })
       .parse(req.body)
     const { language: l } = current(res.locals.guest, id)
     if (mode === 'live') {
-      res.json({ audio: await ai.speak(text, l, requestSignal(res)) })
+      const audio = await ai.speak(text, l, requestSignal(res))
+      if (res.destroyed) return
+      if (!db.has(res.locals.guest)) throw new Fault(401, 'session')
+      res.json(delivery === 'media' ? { playback: playback.put(res.locals.guest, audio) } : { audio })
     } else {
       const unit = lesson(id, l)
       const part = (['body', 'failure'] as const).find((key) => unit[key] === text)

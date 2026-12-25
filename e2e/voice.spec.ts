@@ -1,6 +1,21 @@
 import { test, expect } from '@playwright/test'
 import { encodeWav } from '../shared/audio'
 
+test('browsers without Web Audio accept validated PCM WAV and reject invalid clips', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'OfflineAudioContext', { value: undefined }))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await page.getByRole('link', { name: 'Start lesson' }).click()
+  await page.getByRole('button', { name: 'Use voice' }).click()
+  await page.getByRole('checkbox').check()
+  await expect(page.getByText(/16 kHz/)).toBeVisible()
+  const input = page.locator('input[type=file]')
+  await input.setInputFiles({ name: 'invalid.wav', mimeType: 'audio/wav', buffer: Buffer.from('no samples') })
+  await expect(page.getByRole('alert')).toContainText('non-silent')
+  await input.setInputFiles('public/spoken/mr-example.wav')
+  await expect(page.getByRole('textbox')).toHaveValue(/any array/)
+})
+
 test('Marathi speech fixture stays editable, playback pauses and replays and peer creation follows a check', async ({
   page,
 }) => {

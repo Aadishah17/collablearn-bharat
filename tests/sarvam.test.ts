@@ -184,6 +184,41 @@ test('uploads require real, bounded PCM data with consent', async (t) => {
   assert.equal((await request('transcribe', max, consent)).status, 200)
   assert.equal((await (await request('transcribe', audio, consent)).json()).fixture, true)
 })
+test('native audio without blob support uses short-lived range requests for generated clips only', async (t) => {
+  const bytes = Buffer.from(await audio.arrayBuffer())
+  const { base, request } = await serve(t, {
+    transport: async () => Response.json({ audios: [bytes.toString('base64')] }),
+  })
+  const generate = async () => {
+    const response = await request(
+      'speak',
+      { conceptId: 'pair', text: judged.explanation, delivery: 'media' },
+      consent,
+    )
+    assert.equal(response.status, 200)
+    const { playback, audio: raw } = await response.json()
+    assert.equal(raw, undefined)
+    assert.match(playback, /^[a-f0-9-]{36}$/)
+    return base + 'playback/' + playback
+  }
+  const clip = await generate()
+  const first = await fetch(clip, { headers: { Range: 'bytes=0-43' } })
+  assert.equal(first.status, 206)
+  assert.equal(first.headers.get('content-range'), 'bytes 0-43/' + bytes.length)
+  assert.equal(first.headers.get('content-type'), 'audio/wav')
+  assert.equal(first.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(Buffer.from(await first.arrayBuffer()), bytes.subarray(0, 44))
+  assert.equal((await fetch(clip, { headers: { Origin: 'https://other.example' } })).status, 403)
+  assert.equal((await fetch(clip, { headers: { Range: 'bytes=5000000-' } })).status, 416)
+  assert.equal((await fetch(base + 'playback/' + randomUUID())).status, 404)
+  assert.deepEqual(Buffer.from(await (await fetch(clip)).arrayBuffer()), bytes)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  t.mock.timers.tick(120001)
+  assert.equal((await fetch(clip)).status, 404)
+  const second = await generate()
+  assert.equal((await request('state', null)).status, 200)
+  assert.equal((await fetch(second)).status, 404)
+})
 test('API isolates cookies, blocks cross-origin writes, rate limits and single-uses checks', async (t) => {
   const { request, client } = await serve(t, { mode: 'demo' })
   const peer = client()

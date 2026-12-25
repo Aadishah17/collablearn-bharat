@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { maxBytes, sampleRate } from '../shared/audio.ts'
 import { Fault } from './fault.ts'
 
@@ -23,4 +24,29 @@ export function wav(data: unknown) {
   )
     throw new Fault(415, 'audio')
   return new Blob([new Uint8Array(data)], { type: 'audio/wav' })
+}
+
+// Some native media players cannot read blob URLs or attach session cookies.
+// A random capability serves only a synthesized clip, never a microphone upload.
+export class Playback {
+  private clips = new Map<string, { owner: string; bytes: Buffer; expires: number }>()
+
+  put(owner: string, audio: string) {
+    const id = randomUUID()
+    if (this.clips.size >= 12) this.clips.delete(this.clips.keys().next().value!)
+    const ttl = 120000
+    this.clips.set(id, { owner, bytes: Buffer.from(audio, 'base64'), expires: Date.now() + ttl })
+    setTimeout(() => this.clips.delete(id), ttl).unref()
+    return id
+  }
+
+  get(id: string) {
+    const clip = this.clips.get(id)
+    if (!clip || clip.expires <= Date.now()) throw new Fault(404, 'not_found')
+    return clip.bytes
+  }
+
+  remove(owner: string) {
+    for (const [id, clip] of this.clips) if (clip.owner === owner) this.clips.delete(id)
+  }
 }
