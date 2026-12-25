@@ -19,11 +19,11 @@ function describe(f:Frame, algorithm:Algorithm, target:number,l:Lang){
   return value+(action==='left'?' < ':' > ')+target+' · '+move
 }
 
-export function Lab({algorithm,l}:{algorithm:Algorithm,l:Lang}){
+export function Lab({algorithm,l,showCounter}:{algorithm:Algorithm,l:Lang,showCounter:boolean}){
   const t=tr(l)
-  const [input,setInput]=useState(example[algorithm])
+  const [input,setInput]=useState(showCounter?counter:example[algorithm])
   const [index,setIndex]=useState(0)
-  const [running,setRunning]=useState(false)
+  const [running,setRunning]=useState(showCounter)
   const [invalid,setInvalid]=useState(false)
   const frames=trace(algorithm,input.values,input.target)
   const f=frames[index]
@@ -31,9 +31,12 @@ export function Lab({algorithm,l}:{algorithm:Algorithm,l:Lang}){
   const unsorted=algorithm!=='sort' && input.values.some((v,i,a)=>i && v<a[i-1])
   useEffect(()=>{
     if(!running)return
-    const timer=setTimeout(()=>{if(last)setRunning(false);else setIndex(i=>i+1)},850)
+    const timer=setTimeout(()=>{
+      if(index+2>=frames.length)setRunning(false)
+      if(!last)setIndex(index+1)
+    },850)
     return ()=>clearTimeout(timer)
-  },[running,index,last])
+  },[running,index,last,frames.length])
   function reset(data=input){
     setRunning(false)
     setInput(data)
@@ -48,7 +51,7 @@ export function Lab({algorithm,l}:{algorithm:Algorithm,l:Lang}){
   return <section className="lab" aria-label={t('Interactive lab','प्रयोगशाला','प्रयोगशाळा')}>
     <div className="row spread"><span className="row lab-title"><FlaskConical size={18}/>{t('Interactive lab','प्रयोगशाला','प्रयोगशाळा')}</span>
       {algorithm!=='sort' && <span className="target">{t('Target','लक्ष्य','लक्ष्य')} <b>{input.target}</b></span>}</div>
-    <div className="tape"><ol className="array">{f.values.map((v,i)=>{
+    <div className="tape" tabIndex={0} role="group" aria-label={t('Array state','array की स्थिति','array ची स्थिती')}><ol className={'array'+(f.values.some(n=>n<-99||n>99)?' wide-values':'')}>{f.values.map((v,i)=>{
       const pointers=f.action==='miss'?[]:[i===f.left?'L':'',i===f.mid?'M':'',i===f.right?'R':''].filter(Boolean)
       const active=f.action==='miss'?f.witness?.includes(i):pointers.length>0
       const correct=(f.sortedFrom!==undefined&&i>=f.sortedFrom)||(f.action==='found'&&(f.mid===undefined?active:i===f.mid))
@@ -59,7 +62,7 @@ export function Lab({algorithm,l}:{algorithm:Algorithm,l:Lang}){
     })}</ol></div>
     <div aria-live={running?'off':'polite'} className="comparison">{describe(f,algorithm,input.target,l)}</div>
     <div className="row controls">
-      <button className="play" onClick={()=>{if(last)setIndex(0);setRunning(!running)}}>{running?<Pause/>:<Play/>}{running?t('Pause','रोकें','थांबा'):t('Run','चलाएँ','चालवा')}</button>
+      <button className="play" disabled={frames.length===1} onClick={()=>{if(last)setIndex(0);setRunning(!running)}}>{running?<Pause/>:<Play/>}{running?t('Pause','रोकें','थांबा'):t('Run','चलाएँ','चालवा')}</button>
       <button disabled={last||running} onClick={()=>setIndex(i=>i+1)}><StepForward/>{t('Step','अगला','पुढे')}</button>
       <button className="icon" aria-label={t('Restart','फिर शुरू करें','पुन्हा सुरू करा')} title={t('Restart','फिर शुरू करें','पुन्हा सुरू करा')} onClick={()=>reset()}><RotateCcw/></button>
       <span className="step-count">{index+1} / {frames.length}</span>

@@ -18,10 +18,10 @@ export function App(){
   const l=p?.language??'en'
   const t=tr(l)
   useEffect(()=>{document.documentElement.lang=l},[l])
-  useEffect(()=>{window.scrollTo(0,0)},[pathname])
+  useEffect(()=>{window.scrollTo(0,0)},[pathname,p?.skill])
   const reload=async()=>{await state.refetch({throwOnError:true})}
   if(state.isPending)return <main aria-busy="true" className="skeleton"><div/><div/><div/></main>
-  if(!state.data)return <main className="skeleton"><p role="alert">Could not load your learning plan.</p><button className="primary" onClick={()=>void reload()}>Retry</button></main>
+  if(!state.data)return <main className="skeleton"><p role="alert">Could not load your learning plan.</p><button className="primary" onClick={()=>void state.refetch()}>Retry</button></main>
   if(pathname.startsWith('/challenge/'))return <Routes>
     <Route path="/challenge/:id" element={<ChallengePage state={state.data} key={pathname}/>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>
@@ -42,13 +42,13 @@ export function App(){
     <a className="skip" href="#content">{t('Skip to content','सीधे पाठ पर जाएँ','थेट धड्यावर जा')}</a>
     <aside className="side">
       <Brand/>
-      <nav>
-        <NavLink to="/" end aria-label={home}><LayoutDashboard/><span>{home}</span><span className="short">{t('Home','होम','मुख्य')}</span></NavLink>
-        <NavLink to={room} className={pathname.startsWith('/class/')?'active':''}><BookOpen/>{classroom}</NavLink>
-        <NavLink to="/roadmap" aria-label={roadmap}><MapIcon/><span>{roadmap}</span><span className="short">{t('Path','योजना','योजना')}</span></NavLink>
-        <NavLink to="/peers" aria-label={peers}><UsersRound/><span>{peers}</span><span className="short">{t('Peers','साथी','मित्र')}</span></NavLink>
-        <NavLink to="/notes" aria-label={notes}><FileText/><span>{notes}</span><span className="short">{t('Notes','नोट्स','नोंदी')}</span></NavLink>
-        <NavLink to="/setup" aria-label={settings}><Settings2/><span>{settings}</span><span className="short">{t('Plan','सेटिंग','बदल')}</span></NavLink>
+      <nav aria-label={t('Main','मुख्य','मुख्य')}>
+        <NavLink to="/" end><LayoutDashboard/><span>{home}</span><span className="short">{t('Home','होम','मुख्य')}</span></NavLink>
+        <NavLink to={pathname.startsWith('/class/')?pathname:room}><BookOpen/><span>{classroom}</span><span className="short">{t('Class','कक्षा','वर्ग')}</span></NavLink>
+        <NavLink to="/roadmap"><MapIcon/><span>{roadmap}</span><span className="short">{t('Path','योजना','योजना')}</span></NavLink>
+        <NavLink to="/peers"><UsersRound/><span>{peers}</span><span className="short">{t('Peers','साथी','मित्र')}</span></NavLink>
+        <NavLink to="/notes"><FileText/><span>{notes}</span><span className="short">{t('Notes','नोट्स','नोंदी')}</span></NavLink>
+        <NavLink to="/setup"><Settings2/><span>{settings}</span><span className="short">{t('Plan','सेटिंग','बदल')}</span></NavLink>
       </nav>
       <div className="side-user row"><UserRound/><div>{t('Guest learner','अतिथि विद्यार्थी','अतिथी विद्यार्थी')}<small>{names[l]}</small></div></div>
     </aside>

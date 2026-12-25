@@ -2,11 +2,11 @@ import {useState} from 'react'
 import {tr,type Lang,type Concept} from '../shared/course'
 import {Lab} from './Lab'
 
-export function Example({id,l}:{id:Concept,l:Lang}){
+export function Example({id,l,showCounter}:{id:Concept,l:Lang,showCounter:boolean}){
   const t=tr(l)
   const [n,setN]=useState(3)
   const [clicks,setClicks]=useState(0)
-  if(id==='pair'||id==='sort'||id==='binary')return <Lab l={l} algorithm={id}/>
+  if(id==='pair'||id==='sort'||id==='binary')return <Lab l={l} algorithm={id} showCounter={showCounter}/>
   const numbers=Array.from({length:n},(_,i)=>i)
   const list=[2,3,6,7,10,12].slice(0,n)
   const code={

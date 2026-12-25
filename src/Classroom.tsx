@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {useQuery} from '@tanstack/react-query'
 import {CircleCheck, Lightbulb, Send, Sparkles} from 'lucide-react'
 import {Link,Navigate,useParams} from 'react-router'
@@ -30,6 +30,23 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
   })
   const [review,setReview]=useState<Review>()
   const [result,setResult]=useState<Result>()
+  const [counterRun,showCounter]=useState(0)
+  const lab=useRef<HTMLDivElement>(null)
+  const feedback=useRef<HTMLDivElement>(null)
+  const check=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const target=result?check.current:feedback.current
+    if(!review||!target)return
+    target.focus({preventScroll:true})
+    if(target.getBoundingClientRect().top<0||target.getBoundingClientRect().top>innerHeight-220)
+      target.scrollIntoView({block:'start'})
+  },[result,review])
+  useEffect(()=>{
+    if(counterRun){
+      lab.current?.focus({preventScroll:true})
+      lab.current?.scrollIntoView({block:'center'})
+    }
+  },[counterRun])
   const task=useAction()
   if(!conceptId)return <Navigate to="/" replace/>
   const lesson=getLesson(conceptId,l)
@@ -48,7 +65,10 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
         <button className="link" onClick={()=>void generated.refetch()}>{t('Retry','फिर कोशिश करें','पुन्हा प्रयत्न करा')}</button>
       </div>}
       <Listen key={material.body} text={material.body} id={conceptId} l={l} demo={demo}/>
-      <Example l={l} id={conceptId}/>
+      <div ref={lab} className="example-wrap" tabIndex={-1}>
+        <Example key={counterRun} l={l} id={conceptId} showCounter={counterRun>0}/>
+        {counterRun>0&&review&&!result&&<a className="link" href="#try-check">{t('Jump to check','प्रश्न पर जाएँ','प्रश्नाकडे जा')}</a>}
+      </div>
       <details className="rubric"><summary>{t('Assessment criteria','मूल्यांकन के मानदंड','मूल्यमापनाचे निकष')}</summary>
         <ul>{lesson.criteria.map(c=><li key={c}>{c}</li>)}</ul>
       </details>
@@ -74,16 +94,19 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
         <VoiceInput key={String(asking)} l={l} demo={demo} id={conceptId} onText={asking?setQuestion:setText}/>
         <button className="primary full" disabled={task.busy||(asking?question:text).trim().length<3}>{asking?t('Get a hint','संकेत लें','सूचना मिळवा'):t('Check explanation','स्पष्टीकरण जाँचें','स्पष्टीकरण तपासा')}<Send size={16}/></button>
         {asking&&hint&&<p role="status" className="hint mt-4">{hint}</p>}
-      </form>:<div className="review">
+      </form>:<div className="review" ref={feedback} tabIndex={-1}>
         <blockquote>{text}</blockquote>
         {f&&<>
           {f.correctElements.length>0&&<div className="affirm"><b>{t('On track','सही तर्क','योग्य विचार')}</b><p>{f.correctElements.join(' · ')}</p></div>}
           {f.misconceptions.length>0&&<div className="gap"><b>{t('Misconception','गलतफ़हमी','गैरसमज')}</b><p>{f.misconceptions.join(' ')}</p></div>}
           {f.missingPrerequisites.length>0&&<p><b>{t('Missing','ज़रूरी बात','राहिलेला मुद्दा')} · </b>{f.missingPrerequisites.join(' · ')}</p>}
           <div><p>{f.explanation}</p><Listen text={f.explanation} id={conceptId} l={l} demo={demo} feedback/></div>
-          <p className="hint row"><Lightbulb size={19}/>{f.counterexample}</p>
+          <div className="hint row"><Lightbulb size={19}/><div>{f.counterexample}
+            {conceptId==='pair'&&f.counterexample===lesson.counterexample&&<button className="link" onClick={()=>showCounter(n=>n+1)}>{t('Run in lab','प्रयोगशाला में चलाएँ','प्रयोगशाळेत चालवा')}</button>}
+          </div></div>
           <p>{f.nextQuestion}</p>
         </>}
+        <div id="try-check" tabIndex={-1} ref={check}>
         {!result?<Question problem={review.problem} l={l} busy={task.busy} submit={(choice,value)=>{
           void task.run(async signal=>{
             setResult(await api('check',{ticket:review.ticket,choice,value},signal))
@@ -96,6 +119,7 @@ export function Classroom({p,reload,state}:{p:Profile,reload:()=>Promise<void>,s
           {result.passed&&<CreateChallenge l={l} conceptId={conceptId}/>}
           <Link className="link" to="/">{t('My roadmap','मेरी योजना','माझी योजना')}</Link>
         </div>}
+        </div>
         <button className="link" disabled={task.busy} onClick={()=>{setReview(undefined);setResult(undefined)}}>{t('Revise explanation','स्पष्टीकरण बदलें','स्पष्टीकरण बदला')}</button>
       </div>}
       <Status task={task} l={l}/>
