@@ -1,5 +1,63 @@
 import { test, expect } from '@playwright/test'
 
+test('all nine lessons unlock in sequence, survive refresh and keep skill progress separate', async ({ page }) => {
+  const tracks = [
+    [
+      'DSA',
+      [
+        [1, 1],
+        [0, 3],
+        [1, 5],
+      ],
+    ],
+    [
+      'Python',
+      [
+        [1, 4],
+        [2, 2],
+        [0, 6],
+      ],
+    ],
+    [
+      'Web development',
+      [
+        [1, 2],
+        [2, 18],
+        [0, 5],
+      ],
+    ],
+  ] as const
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  const bar = page.getByRole('progressbar')
+  for (const [skill, questions] of tracks) {
+    if (skill !== 'DSA') {
+      await page.getByRole('link', { name: 'Edit plan' }).click()
+      await page.getByRole('radio', { name: skill }).check()
+      await page.getByRole('button', { name: 'Save plan' }).click()
+    }
+    await expect(bar).toHaveAttribute('aria-valuenow', '0')
+    await page.getByRole('link', { name: 'Start lesson' }).click()
+    for (const [i, [choice, value]] of questions.entries()) {
+      await page.getByRole('button', { name: 'Use voice' }).click()
+      await page.getByRole('button', { name: 'Load sample transcript' }).click()
+      await page.getByRole('button', { name: 'Check explanation' }).click()
+      await expect(page.getByText('Misconception', { exact: true })).toBeVisible()
+      await page.getByRole('radio').nth(choice).check()
+      await page.getByRole('spinbutton').fill(String(value))
+      await page.getByRole('button', { name: 'Check answer' }).click()
+      await expect(page.getByText('Mastery confirmed')).toBeVisible()
+      await expect(page.getByText(`${i + 1} / 3`, { exact: true }).last()).toBeVisible()
+      if (i < 2) await page.getByRole('link', { name: /Next lesson/ }).click()
+    }
+    await page.getByRole('link', { name: 'Dashboard' }).click()
+    await expect(page.getByText('Path complete')).toBeVisible()
+    await page.reload()
+    await expect(bar).toHaveAttribute('aria-valuenow', '3')
+    await expect(page.locator('.activity li')).toHaveCount(3)
+  }
+})
+
 test('practice follows evidence, respects prerequisites, and can be deleted', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Start learning' }).click()

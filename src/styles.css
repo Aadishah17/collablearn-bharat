@@ -574,7 +574,7 @@ small,
 }
 .feature {
   background: var(--navy) url('/garden.svg') no-repeat right bottom;
-  background-size: auto 110%;
+  background-size: min(46%, 420px) auto;
   color: #fff4da;
   border-radius: 22px;
   margin-top: 26px;
@@ -587,7 +587,7 @@ small,
 }
 .feature h2 {
   font-size: clamp(2rem, 3.5vw, 3.5rem);
-  margin: 15px 0 25px;
+  margin: 15px 0 12px;
 }
 .path ol,
 .activity ol,
@@ -991,12 +991,6 @@ small,
   display: block;
   font-weight: 520;
 }
-.feature {
-  background-size: min(46%, 420px) auto;
-}
-.feature h2 {
-  margin-bottom: 12px;
-}
 .feature p {
   max-width: 50%;
   margin-bottom: 22px;
@@ -1173,7 +1167,7 @@ small,
 .listen .link {
   min-height: 36px;
 }
-.voice + .primary {
+.tutor fieldset + .primary {
   margin-top: 10px;
 }
 .ask {
@@ -1436,11 +1430,11 @@ small,
   }
   .feature {
     padding: 25px;
-    background-size: 55% auto;
-    background-position: right -50px bottom;
+    background-size: 49% auto;
+    background-position: right -8px bottom;
   }
   .feature p {
-    max-width: 75%;
+    max-width: 55%;
     font-size: 0.88rem;
   }
   .feature > div {
@@ -1497,8 +1491,8 @@ small,
 }
 @media (max-width: 460px) {
   .feature {
-    background-size: 64% auto;
-    background-position: right -36px bottom;
+    background-size: 53% auto;
+    background-position: right -18px bottom;
   }
   .top .row {
     gap: 4px;
