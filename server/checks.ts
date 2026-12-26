@@ -1,28 +1,52 @@
 import { tr, type Check, type Lang, type Concept, type Probe, type Solution } from '../shared/course.ts'
 import type { Feedback } from '../shared/contracts.ts'
 
+export const ordered =
+  /\bsort(ed|ing)?\b|\b(?:ascending|ordered)\b|चढत्या|क्रमबद्ध|बढ़ते|सॉर्ट|चढता|ஏறுவரிசை|ఆరోహణ|সাজানো|ছোট থেকে বড়|ঊর্ধ্বক্রম|ચડતા ક્રમ|ಏರಿಕೆ ಕ್ರಮ|ആരോഹണ|ਵਧਦੇ ਕ੍ਰਮ|ਚੜ੍ਹਦੇ ਕ੍ਰਮ|ବଢ଼ୁଥିବା କ୍ରମ|ସାନରୁ ବଡ଼/
+const conditional =
+  /\b(?:after|once|if|when|provided|already|as long as|baad|agar)\b|पहले से|पहले ही|अगर|यदि|आधीच|जर |असेल तर|केल्यावर|करने पर|के बाद|नंतर|பிறக|தான்|ஏற்கனவே|తర్వాత|ఇప్పటికే|পরেই|আগেই|પછી|પહેલેથી|ನಂತರ|ಈಗಾಗಲೇ|ശേഷം|നേരത്തേ|ਬਾਅਦ|ਪਹਿਲਾਂ ਹੀ|ପରେ|ଆଗରୁ/
+const first = /\b(?:first|before|pehle|pahle)\b|आधी|पहले|முதலில்|முன்|ముందు|আগে|પહેલ|ಮೊದಲು|ആദ്യം|ਪਹਿਲਾਂ|ପ୍ରଥମେ/
+
+// Look for a denial of sorting itself, not just a negation elsewhere in the explanation.
+const optionalOrder = [
+  /\b(?:no need to sort|(?:do not|don't|does not|doesn't) need to sort|sort(?:ed|ing)? (?:karna |hona )?zaroori nahi)\b/,
+  /(?:क्रम में रखने|(?:sort|सॉर्ट) करने) की ज़?रूरत नहीं|(?:क्रमबद्ध|sort|sorted) (?:करना |होना )?ज़?रूरी नहीं/,
+  /(?:क्रमाची|क्रमात असण्याची|सॉर्ट करण्याची) गरज नाही/,
+  /ஏறுவரிசையில் இருக்க வேண்டியதில்லை|ஆரம்பத்தில் வரிசைப்படுத்தத் தேவையில்லை/,
+  /క్రమంలో ఉండాల్సిన అవసరం లేదు|సార్ట్ చేయాల్సిన అవసరం లేదు/,
+  /সাজানোর দরকার নেই|সাজানোর প্রয়োজন নেই/,
+  /ગોઠવવાની જરૂર નથી|ક્રમમાં હોવાની જરૂર નથી/,
+  /ಜೋಡಿಸುವ ಅಗತ್ಯವಿಲ್ಲ|ಕ್ರಮದಲ್ಲಿರಬೇಕಿಲ್ಲ/,
+  /ആരോഹണക്രമത്തിൽ ആക്കേണ്ട ആവശ്യമില്ല|ക്രമീകരിക്കേണ്ട ആവശ്യമില്ല/,
+  /ਕ੍ਰਮ ਵਿੱਚ ਰੱਖਣ ਦੀ ਲੋੜ ਨਹੀਂ|ਕ੍ਰਮ ਦੀ ਲੋੜ ਨਹੀਂ/,
+  /ସଜାଇବା ଦରକାର ନାହିଁ|କ୍ରମର ଆବଶ୍ୟକତା ନାହିଁ/,
+]
+
 const anyOrder =
   /எந்த (?:array|வரிசை)|ஏதேனும் array|ఏ (?:array|క్రమం)|ఏదైనా array|যে\s?কো(নো|ন) (?:array|ক্রম)|કોઈ\s?પણ (?:array|ક્રમ)|ಯಾವುದೇ (?:array|ಕ್ರಮ)|ഏത് (?:അറേ|array|ക്രമ)|കൃത്യമായ ക്രമം വേണ്ട|ਕਿਸੇ ਵੀ (?:array|ਕ੍ਰਮ)|ଯେକୌଣସି (?:array|କ୍ରମ)/
 // Veto only explicit denials. A question or a counterclaim is not evidence against the learner.
 export function deniesOrder(text: string) {
-  const s = text.toLowerCase()
-  // Leave negated and conditional claims to the tutor, e.g. “any array after sorting”.
-  if (/(?:\bnot|n['’]t)\s+(?:\w+\s+){0,3}(?:work|find|solve|use|rely|valid|safe|true|reliable)/.test(s))
-    return false
+  const s = text.toLowerCase().normalize()
+  if (conditional.test(s) && ordered.test(s)) return false
   if (
-    /\b(?:after|once|if|when|provided|already|first|before|as long as)\b|आधी|पहले|केल्यावर|करने पर/.test(s) &&
-    /\b(?:sort(?:ed|ing)?|ascending|ordered)\b|चढत|बढ़ते|क्रमबद्ध|सॉर्ट/.test(s)
+    /[?？“”"]|\b(?:false|incorrect|myth|wrong|but|unless|cannot|never|fails?|hash map|brute force)\b|needs? (?:a )?sorted|चुकीच|गलत/.test(
+      s,
+    ) ||
+    /(?:\bnot|n['’]t)\s+(?:\w+\s+){0,3}(?:work|find|solve|use|rely|valid|safe|true|reliable|agree|believe)/.test(s)
   )
     return false
+  if (optionalOrder.some((pattern) => pattern.test(s))) return true
+  if (first.test(s) && ordered.test(s)) return false
   if (
-    /[?？“”"]|\b(?:false|incorrect|myth|wrong|but|unless|cannot|never|fails?|hash map|brute force)\b|needs? (?:a )?sorted|कोणत्याही.*नाही|किसी भी.*नहीं|हर.*नहीं|चुकीच|गलत|இல்லை|செய்யாது|కాదు|చేయవు|করে না|হয় না|નહીં|નથી|ಮಾಡುವುದಿಲ್ಲ|ಅಲ್ಲ|ഇല്ല|ക്കില്ല|ਨਹੀਂ|ନାହିଁ/.test(
+    /\b(?:kaam nahi kart[aei]|nahi chal(?:ta|ti|te|ega|egi|enge))\b/.test(s) ||
+    /कोणत्याही.*नाही|किसी भी.*नहीं|हर.*नहीं|இல்லை|செய்யாது|కాదు|చేయవు|చేయదు|করে না|হয় না|চলবে না|નહીં|નથી|ಮಾಡುವುದಿಲ್ಲ|ಅಲ್ಲ|ഇല്ല|ക്കില്ല|ਨਹੀਂ|ନାହିଁ/.test(
       s,
     )
   )
     return false
   return (
     anyOrder.test(s) ||
-    /(?:work|works|valid|safe|find|solve|use)(?:\s+[a-z-]+){0,6}\s+(?:any|every) array|(?:any|every) array (?:works|is fine|is safe)|unsorted array (also )?works|works (?:on|for) (?:an? )?unsorted|without sorting|need not (?:be )?sort|doesn.t need (?:to be )?sort|sort\w* (?:is )?not (required|needed)|किसी भी (?:array|क्रम)|कोणत्याही (?:array|क्रम)|सभी array|हर array|kisi bhi array|zaroori nahi|जरूरी नहीं|गरज नाही/.test(
+    /(?:work|works|valid|safe|find|solve|use)(?:\s+[a-z-]+){0,6}\s+(?:any|every) array|(?:any|every) array (?:works|is fine|is safe)|unsorted array (also )?works|works (?:on|for) (?:an? )?unsorted|without sorting|need not (?:be )?sort|doesn.t need (?:to be )?sort|sort\w* (?:is )?not (required|needed)|किसी भी (?:array|क्रम)|कोणत्याही (?:array|क्रम)|सभी array|हर array|kisi bhi array/.test(
       s,
     )
   )

@@ -108,6 +108,10 @@ The development run caught a switched arm label on alternating rows, a reversed 
 
 Guided feedback selected 13 ordering checks and 11 pointer-movement checks. It awarded no mastery by itself. To exercise the scorer independently, each case also contains a scripted method and value for the **same fixed ordering check** on [8, 1, 6, 7] with target 7. Nine of those 24 pairs passed both parts. Those are supplied test inputs, separate from the adaptive choice. They do not estimate student success. The API and browser suites separately submit actual ordering and pointer-movement checks, verify retries and inspect durable progress.
 
+### Separate language regression set
+
+The [ordering review](LANGUAGE_REVIEW.md#checking-what-the-learner-actually-said) covers 36 additional hand-written statements. Results there describe the offline tutor on cases used during the fix. Rerunning the 24 original cases offline after this change reproduced every stored classification and guided feedback object. No fresh model calls were made and the live totals are unchanged.
+
 ## Reproduce
 
 ```powershell

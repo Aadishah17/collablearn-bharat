@@ -7,9 +7,9 @@ import { lesson, sampleClaim } from '../shared/lessons.ts'
 import { language } from '../shared/contracts.ts'
 import { parseArray, parseInteger } from '../shared/trace.ts'
 import { Sarvam } from '../server/sarvam.ts'
-import { generateLesson, demoHint } from '../server/tutor.ts'
+import { assess, generateLesson, demoHint } from '../server/tutor.ts'
 import { demoAssess } from '../server/demo.ts'
-import { problem } from '../server/checks.ts'
+import { deniesOrder, problem } from '../server/checks.ts'
 import { encodeWav } from '../shared/audio.ts'
 
 const supported = ['en', 'hi', 'mr', 'ta', 'te', 'bn', 'gu', 'kn', 'ml', 'pa', 'or']
@@ -218,4 +218,133 @@ test('all four products receive the requested language, including Sarvam’s od-
     assert.ok(await ai.speak(material.body, l, signal))
     assert.equal(await ai.parsePage(new Blob(['test']), l, signal), material.ask)
   }
+})
+
+test('a prerequisite is distinct from claiming order is optional, including in mixed speech', async () => {
+  const examples = [
+    [
+      'en',
+      'I use this rule on any array after sorting it in ascending order.',
+      'It does not work on every array. It needs sorted input.',
+      'There is no need to sort the array.',
+    ],
+    [
+      'hi',
+      'किसी भी array को बढ़ते क्रम में लगाने के बाद ही यह नियम लगाएँ।',
+      'यह किसी भी array पर नहीं चलेगा। यह बढ़ते क्रम पर निर्भर है।',
+      'इस array को बढ़ते क्रम में रखने की ज़रूरत नहीं है।',
+    ],
+    [
+      'mr',
+      'कोणत्याही array ला आधी चढत्या क्रमाने लावून मग हे तंत्र वापरा.',
+      'कोणत्याही array वर ही पद्धत चालत नाही. चढता क्रम हवा.',
+      'array चढत्या क्रमात असण्याची गरज नाही.',
+    ],
+    [
+      'ta',
+      'எந்த array ஆக இருந்தாலும் முதலில் ஏறுவரிசையில் வரிசைப்படுத்திய பிறகே இந்த விதியைப் பயன்படுத்தலாம்.',
+      'எந்த array மீதும் இது வேலை செய்யாது. ஏறுவரிசை தேவை.',
+      'இந்த array ஏறுவரிசையில் இருக்க வேண்டியதில்லை.',
+    ],
+    [
+      'te',
+      'ఏ array అయినా ముందుగా ఆరోహణ క్రమంలో అమర్చిన తర్వాతే ఈ పద్ధతి వాడాలి.',
+      'ఇది ఏ array మీదైనా పనిచేయదు. ఆరోహణ క్రమం అవసరం.',
+      'array ఆరోహణ క్రమంలో ఉండాల్సిన అవసరం లేదు.',
+    ],
+    [
+      'bn',
+      'যেকোনো array আগে ছোট থেকে বড় ক্রমে সাজানোর পরেই এই নিয়ম ব্যবহার করি।',
+      'যেকোনো array নিলেই চলবে না। সাজানো মান চাই।',
+      'array ছোট থেকে বড় ক্রমে সাজানোর দরকার নেই।',
+    ],
+    [
+      'gu',
+      'કોઈ પણ array ને પહેલા ચડતા ક્રમમાં ગોઠવ્યા પછી જ આ નિયમ વાપરવો.',
+      'કોઈ પણ array ચાલશે નહીં. ચડતા ક્રમમાં હોવું જોઈએ.',
+      'array ને ચડતા ક્રમમાં ગોઠવવાની જરૂર નથી.',
+    ],
+    [
+      'kn',
+      'ಯಾವುದೇ array ಅನ್ನು ಮೊದಲು ಏರಿಕೆ ಕ್ರಮದಲ್ಲಿ ಜೋಡಿಸಿದ ನಂತರವೇ ಈ ನಿಯಮ ಬಳಸಿ.',
+      'ಯಾವುದೇ array ಮೇಲೆ ಇದು ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. ಏರಿಕೆ ಕ್ರಮದಲ್ಲಿ ಇರಬೇಕು.',
+      'array ಅನ್ನು ಏರಿಕೆ ಕ್ರಮದಲ್ಲಿ ಜೋಡಿಸುವ ಅಗತ್ಯವಿಲ್ಲ.',
+    ],
+    [
+      'ml',
+      'ഏത് അറേയും ആദ്യം ആരോഹണക്രമത്തിൽ അടുക്കിയ ശേഷം മാത്രമേ ഈ രീതി ഉപയോഗിക്കാവൂ.',
+      'ഏത് അറേയിലും ഇത് പ്രവർത്തിക്കില്ല. ആരോഹണക്രമത്തിൽ വേണം.',
+      'അറേ ആരോഹണക്രമത്തിൽ ആക്കേണ്ട ആവശ്യമില്ല.',
+    ],
+    [
+      'pa',
+      'ਕਿਸੇ ਵੀ array ਨੂੰ ਪਹਿਲਾਂ ਵਧਦੇ ਕ੍ਰਮ ਵਿੱਚ ਰੱਖਣ ਤੋਂ ਬਾਅਦ ਹੀ ਇਹ ਤਰੀਕਾ ਵਰਤੋ।',
+      'ਕਿਸੇ ਵੀ array ਉੱਤੇ ਇਹ ਨਹੀਂ ਚੱਲਦਾ। ਵਧਦੇ ਕ੍ਰਮ ਵਿੱਚ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
+      'array ਨੂੰ ਵਧਦੇ ਕ੍ਰਮ ਵਿੱਚ ਰੱਖਣ ਦੀ ਲੋੜ ਨਹੀਂ।',
+    ],
+    [
+      'or',
+      'ଯେକୌଣସି array କୁ ପ୍ରଥମେ ବଢ଼ୁଥିବା କ୍ରମରେ ସଜାଇବା ପରେ ହିଁ ଏହି ନିୟମ ଲଗାନ୍ତୁ।',
+      'ଯେକୌଣସି array ରେ ଏହା କାମ କରେ ନାହିଁ। ବଢ଼ୁଥିବା କ୍ରମ ଦରକାର।',
+      'array କୁ ବଢ଼ୁଥିବା କ୍ରମରେ ସଜାଇବା ଦରକାର ନାହିଁ।',
+    ],
+    [
+      'hi',
+      'Kisi bhi array ko pehle sort karo tabhi ye rule chalega.',
+      'It does not work on any array. Input sorted hona chahiye.',
+      'Sort karna zaroori nahi hai.',
+    ],
+  ] as const
+  const ai = new Sarvam('synthetic-placeholder', async () => {
+    const content = JSON.stringify({
+      first: 'met',
+      second: 'missing',
+      third: 'missing',
+      explanation: 'Consider how the endpoints move in response to a comparison.',
+      nextQuestion: 'Which endpoint could we safely discard?',
+    })
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content } }] })
+  })
+  const signal = new AbortController().signal
+  for (const [language, conditioned, negated, denied] of examples) {
+    const profile = { skill: 'dsa', language, level: 'beginner', goal: 'basics' } as const
+    for (const text of [conditioned, negated, denied]) {
+      const expected = text === denied ? 'incorrect' : 'partial'
+      const subject = language + ' ' + text
+      for (const id of ['pair', 'binary'] as const) {
+        const demo = demoAssess(id, language, text)
+        const live = (await assess(ai, id, profile, text, signal)).value
+        for (const result of [demo, live]) {
+          assert.equal(result.evidenceStatus, expected, subject)
+          assert.equal(result.correctElements.includes(result.rubricCriteria[0]), text !== denied, subject)
+          assert.deepEqual(result.studentClaims, [text])
+        }
+      }
+    }
+  }
+})
+
+test('sorting first, sorting twice and unrelated negation do not mean the same thing', () => {
+  for (const claim of [
+    'There is no need to sort first.',
+    'You do not need to sort the array first.',
+    'किसी भी array को पहले sort करना जरूरी नहीं है।',
+    'पहले क्रमबद्ध करना ज़रूरी नहीं है।',
+    'Kisi bhi array ko pehle sort karna zaroori nahi hai.',
+  ])
+    assert.ok(deniesOrder(claim), claim)
+  for (const claim of [
+    'I do not agree that there is no need to sort the array.',
+    'It is not true that there is no need to sort the array.',
+    'There is no need to sort an already sorted array.',
+    'I would sort any array first.',
+    'पहले ही sort किए गए array को फिर से सॉर्ट करने की ज़रूरत नहीं है।',
+    'आधीच चढत्या क्रमाने मांडलेल्या array ला परत सॉर्ट करण्याची गरज नाही.',
+    'जर array चढत्या क्रमात असेल तर परत सॉर्ट करण्याची गरज नाही.',
+    'सरासरी काढण्याची गरज नाही. array चढत्या क्रमात हवा.',
+    'अलग variable जरूरी नहीं है।',
+    'Kisi bhi array pe yeh kaam nahi karta. Sorted input chahiye.',
+    'Kisi bhi array par ye rule nahi chalega. Input sorted hona chahiye.',
+  ])
+    assert.equal(deniesOrder(claim), false, claim)
 })

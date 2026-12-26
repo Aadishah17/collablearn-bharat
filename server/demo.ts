@@ -2,11 +2,9 @@ import type { Concept, Lang } from '../shared/course.ts'
 import { tr } from '../shared/course.ts'
 import { lesson, movementExample, sampleClaim } from '../shared/lessons.ts'
 import { feedback } from '../shared/contracts.ts'
-import { deniesOrder } from './checks.ts'
+import { deniesOrder, ordered } from './checks.ts'
 
 // These are deliberately limited, visible demo rules. Only the separate check awards mastery.
-const ordered =
-  /\bsort(ed|ing)?\b|ascending|चढत्या|क्रमबद्ध|बढ़ते|सॉर्ट|चढता|ஏறுவரிசை|ఆరోహణ|সাজানো|ঊর্ধ্বক্রম|ચડતા ક્રમ|ಏರಿಕೆ ಕ್ರಮ|ആരോഹണ|ਵਧਦੇ ਕ੍ਰਮ|ਚੜ੍ਹਦੇ ਕ੍ਰਮ|ବଢ଼ୁଥିବା କ୍ରମ|ସାନରୁ ବଡ଼/
 const extreme =
   /largest|smallest|maximum|minimum|बड़ा|छोटा|मोठ|लहान|सबसे|bada|மீதமுள்ள பெரிய|மிகப்பெரி|மிகச்சிறி|మిగిలిన వాటిలో పెద్ద|అతి పెద్ద|అతి చిన్న|সবচেয়ে|સૌથી|ಅತಿ ದೊಡ್ಡ|ಅತಿ ಚಿಕ್ಕ|ഏറ്റവും|ਸਭ ਤੋਂ|ସବୁଠୁ|ସବୁଠାରୁ/
 const before = /before|पहले|आधी|முன்|ముంద|আগে|પહેલ|ಮೊದಲ|മുമ്പ|ਪਹਿਲ|ପୂର୍ବ/

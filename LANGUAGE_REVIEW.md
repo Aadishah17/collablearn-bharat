@@ -21,6 +21,20 @@ The GitHub and local builds offer eleven languages. The [hosted classroom](https
 | [Browser checks](e2e/languages.spec.ts) | Each language has a phone-to-desktop journey covering an edited transcript, lab, speech playback, a native-digit answer, challenge language switching and a return to the original profile. See [the test record](TESTING.md). | Simulated devices and controlled transports cannot verify a physical microphone or pronunciation. |
 | [Sarvam language options](tests/languages.test.ts) | Mock transports verified the requested parameters for all eleven languages. The app uses `or` for Odia and sends `od-IN` on speech and document requests. | The [live benchmark](EVALUATION.md) covers English, Hindi, Marathi and code-mixed text only. |
 
+## Checking what the learner actually said
+
+A learner can say “I use this rule on any array **after sorting it**.” The earlier guard sometimes read “any array” as an unconditional claim. That assigned the wrong follow-up even when the model credited the prerequisite. The [server guard](server/checks.ts) now checks for conditions and negations. It also looks for direct denials of sorting, such as “क्रमाची गरज नाही.” These are bounded language rules. A quotation or unusual phrasing can still fool them.
+
+We compared the [previous revision](https://github.com/Aadishah17/collablearn-bharat/tree/10761f0939d0336242e5e5a79d7f6389fc7bd460) and the updated **offline** tutor on 36 newly written pair-sum statements. Each group includes eleven languages and one additional mixed-language example. Cases and intended labels are in [the regression suite](tests/languages.test.ts).
+
+| Meaning | Intended assessment | Earlier matches | Updated matches |
+| --- | --- | --- | --- |
+| Apply the rule after sorting | Partial, since movement is still unexplained | 2/12 | 12/12 |
+| Reject the idea that any array works and name the prerequisite | Partial | 10/12 | 12/12 |
+| Say sorting is optional | Incorrect | 2/12 | 12/12 |
+
+These examples were used to develop the fix. They measure regression behavior on known strings. We also tested both pair sum and binary search against a synthetic transport that credited the order criterion on every input. The guard preserves valid credit and overrides explicit denials on these examples. No additional provider requests were made. The [24-case evaluation](EVALUATION.md) remains separate.
+
 ## Fluent-speaker review is open
 
 Independent review remains pending for each language. Keep the distinction between an engineering check and a speaker's assessment. Use synthetic input and keep reviewer names and contact details private.

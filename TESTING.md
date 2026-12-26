@@ -1,6 +1,6 @@
 # Verification record
 
-**The 11-language build passed 52 Node tests and 36 Chromium browser journeys on Windows.** The Firefox and WebKit runs each passed 34 tests. Live product checks and two 48-request benchmarks are reported separately below.
+**The 11-language build passed 54 Node tests and 36 Chromium browser journeys on Windows.** The Firefox and WebKit runs each passed 34 tests. Live product checks and two 48-request benchmarks are reported separately below.
 
 ## Reproduce the checks
 
@@ -38,17 +38,19 @@ npm run e2e -- --browser webkit --grep-invert "media recorder|speech clips" --tr
 | Check | Observed result |
 | --- | --- |
 | TypeScript, ESLint, Prettier, production and hosted builds | Passed. No TypeScript errors or lint warnings. |
-| `npm run coverage` | 52/52 passed. 98.70% lines, 92.29% branches, 94.81% functions across the loaded server and shared modules. |
-| Playwright | Chromium 36/36 in 1.6 min. Firefox 34/34 in 2.3 min and WebKit 34/34 in 2.4 min with the two microphone tests excluded. |
+| `npm run coverage` | 54/54 passed. 98.72% lines, 93.12% branches, 94.84% functions across the loaded server and shared modules. |
+| Playwright | Chromium 36/36, Firefox 34/34 and WebKit 34/34 with the two microphone tests excluded. |
 | New languages | [Eleven end-to-end journeys](e2e/languages.spec.ts) from a 320-pixel viewport through native-digit answers, audio and challenge creation at 1440 pixels. [Language tests](tests/languages.test.ts) exercise 11 sets of teaching content, digit conversion and mocked product codes. |
 | Media | FFmpeg decoded 198 MP3s and one WAV to non-silent PCM, from 3.33 to 26.24 seconds. Eleven WebVTT tracks and corresponding SRT files each have 44 cues with identical timestamps. |
-| Hosted build | 359.54 kB app JS and two locale chunks of 234.44 and 236.34 kB before compression. Worker bundle 415.75 kB gzip. Local Miniflare with D1 migrations passed two-guest checks, replay rejection, consent, deletion, cross-origin rejection, 206 seeking and 416 invalid ranges. |
+| Hosted build | 359.54 kB app JS and two locale chunks of 234.44 and 236.34 kB before compression. Worker bundle 416.60 kB gzip. Local Miniflare with D1 migrations passed two-guest checks, replay rejection, consent, deletion, cross-origin rejection, 206 seeking and 416 invalid ranges. |
 | Public HTTPS, original English, Hindi and Marathi deployment | Guest isolation, persistence across releases, editable Marathi example, counterexample, audio, correct check and a Hindi peer in a separate browser. The public Worker is pinned to demo mode. The 11-language build was verified locally. |
 | Security | `npm audit` reported zero known vulnerabilities. The release scan covers tracked content, built assets, walkthrough and graph, with redacted Gitleaks scans of Git history and the unpacked source. |
 
 The [language review](LANGUAGE_REVIEW.md) added checks for all 356 strings, caption timing, 99 lesson explanations and 99 sample misconceptions. The isolated 320-pixel journeys now check the custom list label and the document language on selection, after switching the peer language and on return to the profile. A [source-link regression](e2e/notes.spec.ts) first selected position 1 instead of 13 in `अयोग्य क्रम, योग्य क्रम`. The fix selects the complete phrase at position 13. The API tests also rejected partial words and a trailing space in the answer. A separate axe rehearsal found zero violations under the selected rules on the 11-choice picker, Malayalam phone view, Marathi classroom and Hindi peer view.
 
 Thirty-five translated cues were revised after the first video release. The playback timestamps and both audio and video streams are unchanged. The browser loads the WebVTT files, while the release MP4 contains the matching subtitles. A signed-out check of the existing three-language site returned HTTP 200 for the classroom, player, demo health and three caption files, and 206 for byte ranges on the walkthrough and sample WAV.
+
+After the ordering fix, a further 375-pixel Chromium check submitted all 36 new statements through the running classroom. Each returned the expected label, showed the learner's exact text and selected an ordering or pointer-movement check as intended. Revisions alone awarded no mastery. The [comparison with the previous revision](LANGUAGE_REVIEW.md#checking-what-the-learner-actually-said) uses offline fixtures. These 36 inputs are separate from the 36 Chromium test scenarios.
 
 During expansion, a stale browser mock still supplied the old assessment envelope. Its failure led to a stricter check that the quoted explanation matches the exact edited text. A Chromium run also missed a progress refresh while multiple simulated learners shared one IP quota. That failure was intermittent. After isolating the language journeys, a traced run completed 32 tests with zero HTTP 429 responses from the shared server. Production quotas stayed unchanged.
 
