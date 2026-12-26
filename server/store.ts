@@ -1,10 +1,13 @@
+import { Campus } from './campus.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { LearningStore, guestLifetime } from './repository.ts'
 
 export class Store extends LearningStore {
   database: DatabaseSync
-  constructor(filename: string) {
+  override campus: Campus
+  constructor(filename: string, options: { sandbox?: boolean; googleClient?: string } = {}) {
+    if (options.sandbox && filename !== ':memory:') throw Error('Practice roles need an isolated store')
     const database = new DatabaseSync(filename)
     super(async (sql, ...args) => database.prepare(sql).all(...args))
     this.database = database
@@ -29,6 +32,7 @@ export class Store extends LearningStore {
     }
     database.exec(readFileSync(new URL('../drizzle/0001_guest_expiry.sql', import.meta.url), 'utf8'))
     database.prepare('DELETE FROM guests WHERE expires<=?').run(Date.now())
+    this.campus = new Campus(database, options)
   }
   close() {
     this.database.close()

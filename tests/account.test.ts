@@ -14,7 +14,7 @@ test('guest upgrade rotates the session and preserves private history across dev
   const raw = client()
   const original = (await raw('state')).headers.get('set-cookie')!.split(';')[0]
   await join(raw, 'Second')
-  assert.equal((await raw('hub/mine', undefined, { Cookie: original })).status, 401)
+  assert.equal((await raw('hub/mine', undefined, { cookie: original })).status, 401)
   const { id, name, email, password } = await join(request)
   const state = await ok(request, 'state')
   assert.equal(state.campus.me.name, name)

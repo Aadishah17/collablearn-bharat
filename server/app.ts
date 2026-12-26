@@ -123,14 +123,23 @@ export function createApp({
     next()
   })
   api.use(express.json({ limit: '32kb', inflate: false }))
+  const campus = edge ? undefined : db.campus
   api.use(async (req, res, next) => {
     await db.purge()
     let token = /(?:^|; *)bharat=([a-f0-9-]{36})(?:;|$)/.exec(req.get('cookie') ?? '')?.[1]
     const hash = (raw: string) => createHash('sha256').update(raw).digest('hex')
-    if (!token || !(await db.has(hash(token)))) {
+    let owner = token
+      ? campus
+        ? campus.session(hash(token))
+        : (await db.has(hash(token)))
+          ? hash(token)
+          : null
+      : null
+    if (!token || !owner) {
       if (req.path !== '/state' || req.method !== 'GET') throw new Fault(401, 'session')
       token = randomUUID()
-      await db.add(hash(token))
+      owner = hash(token)
+      await db.add(owner)
       res.cookie('bharat', token, {
         httpOnly: true,
         secure: edge || origin?.startsWith('https://'),
@@ -139,13 +148,15 @@ export function createApp({
         path: '/',
       })
     }
-    res.locals.guest = hash(token)
+    res.locals.digest = hash(token)
+    res.locals.guest = owner
     next()
   })
+  campus?.install(api, { mode, origin, ai, store: db })
   api.get('/state', async (_req, res) => {
     const guest = res.locals.guest
     const [profile, history] = await Promise.all([db.profile(guest), db.history(guest)])
-    res.json({ mode, profile, history })
+    res.json({ mode, profile, history, campus: campus?.info(guest) })
   })
   api.post('/profile', async (req, res) => {
     const p = profile.parse(req.body)
@@ -153,6 +164,12 @@ export function createApp({
     res.json(p)
   })
   api.delete('/state', async (_req, res) => {
+    if (campus && res.locals.member) {
+      campus.clearLearning(res.locals.guest)
+      playback.remove(res.locals.guest)
+      res.json({ deleted: true })
+      return
+    }
     await db.remove(res.locals.guest)
     playback.remove(res.locals.guest)
     res.clearCookie('bharat', { path: '/' }).json({ deleted: true })

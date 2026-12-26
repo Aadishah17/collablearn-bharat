@@ -46,6 +46,7 @@ export interface Solution {
   work: string
 }
 export interface State {
+  campus?: import('./campus.ts').CampusInfo
   mode: 'demo' | 'live'
   profile: Profile | null
   history: Attempt[]

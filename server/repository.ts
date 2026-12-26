@@ -9,6 +9,7 @@ type Query = (sql: string, ...values: (string | number | null)[]) => Promise<Row
 
 // SQLite and D1 return rows for reads and for writes with RETURNING.
 export class LearningStore {
+  declare campus?: import('./campus.ts').Campus
   private query: Query
   constructor(query: Query) {
     this.query = query
