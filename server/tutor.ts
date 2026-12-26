@@ -93,5 +93,5 @@ export function demoHint(id: Concept, p: Profile, text: string) {
   if (/why|assum|order|sort|क्यों|क्रम|का\?|kyu|कशा|ஏன்|ఎందుకు|কেন|કેમ|શા માટે|ಏಕೆ|ಯಾಕೆ|എന്തുകൊണ്ട്|കാരണ|ਕਿਉਂ|କାହିଁକି/i.test(text))
     return unit.failure
   if (/how|step|कसे|कैसे|kaise|எப்படி|ఎలా|কীভাবে|কিভাবে|કેવી રીતે|ಹೇಗೆ|എങ്ങനെ|ਕਿਵੇਂ|କିପରି/i.test(text)) return unit.body
-  return t('Practice hint · ') + unit.nextQuestion
+  return t('Practice hint · {question}').replace('{question}', unit.nextQuestion)
 }

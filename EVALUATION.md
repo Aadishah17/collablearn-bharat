@@ -29,6 +29,8 @@ The revised rubric used 12,233 of the 18,817 reported tokens. It selected ten or
 
 A [server rule](server/checks.ts) now marks the order criterion wrong for explicit claims that the search works on any array. We [replayed the 24 stored decisions](tests/benchmark.test.ts) through that rule. Only cases 4 and 14 changed, both from partial to incorrect. That yields **16/24 on replay**. No new model call was made, the saved results still show 14 matches and the rule does not rewrite the generated prose. This was developed against known examples. Quotation, negation and novel phrasing can still cause mistakes.
 
+The later [language review](LANGUAGE_REVIEW.md) changed the trusted lesson text used in some prompts. The two live observations remain historical snapshots. The refreshed demo run below uses the reviewed lesson text. All 48 offline classifications matched the prior demo run.
+
 ## Initial live run on 26 December 2026
 
 The [initial provider observations](docs/benchmark-live-initial.json) were captured at 07:50 UTC. Each arm made one call per case to `sarvam-105b` on `/v2/chat/completions` with temperature 0.15, a 2,048-token ceiling, strict JSON Schema and no retries. Cases alternate which arm runs first. Both arms receive the same student response. The references and scripted check answers remain outside the API requests.
@@ -73,7 +75,7 @@ We ask when eliminating an endpoint is safe in the ascending two-pointer pair-su
 
 ### Observed demo run
 
-Captured 26 December 2026 at 08:28 UTC on Windows with Node 26.3.1. The rubric and baseline are development implementations. The cases were used while improving them, so these are regression results, with no held-out test set.
+Captured 26 December 2026 at 11:36 UTC on Windows with Node 26.3.1. The rubric and baseline are development implementations. The cases were used while improving them, so these are regression results, with no held-out test set.
 
 | Input group | Cases | One shot matched | Guided matched |
 | --- | ---: | ---: | ---: |
@@ -87,7 +89,7 @@ Captured 26 December 2026 at 08:28 UTC on Windows with Node 26.3.1. The rubric a
 | --- | ---: | ---: |
 | False “correct” labels | 7 | 0 |
 | Execution errors | 0 | 0 |
-| Median local evaluation | 0.00070 ms | 0.00515 ms |
+| Median local evaluation | 0.00125 ms | 0.01105 ms |
 | Tokens | N/A | N/A |
 
 The script alternates the order of the two arms. For offline timing, each case runs 51 times per arm and the table reports the median of those per-case medians. This is a local microbenchmark with timer and runtime noise. It excludes HTTP, UI, rendering and speech. Live mode uses one observation per arm per example, records elapsed wall time and saves provider-reported usage when present. Missing usage stays `null`. Failed calls receive a separate error label and count against agreement.

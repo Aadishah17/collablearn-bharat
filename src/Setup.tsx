@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Braces, Check, CirclePlay, Code2, Globe2, Laptop, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { languages, names, tr, type Lang, type Profile, type Skill, type State } from '../shared/course'
 import { api, Status, useAction } from './api'
 
 export const skillIcons = { dsa: Braces, python: Code2, web: Laptop }
+export function usePageLanguage(l?: Lang) {
+  useEffect(() => {
+    if (l) document.documentElement.lang = l
+  }, [l])
+}
 export function preferredLanguage(): Lang {
   const lang = new URLSearchParams(location.search).get('lang')
   return languages.find((l) => l === lang) ?? 'en'
@@ -63,6 +68,7 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
   const task = useAction()
   const [confirm, setConfirm] = useState(false)
   const l = p.language
+  usePageLanguage(l)
   const t = tr(l)
   const skills = skillTitles(l)
   return (

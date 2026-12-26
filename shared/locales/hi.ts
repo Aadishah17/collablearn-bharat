@@ -1,9 +1,10 @@
 export default {
+  Array: 'संख्याओं की सूची',
   Target: 'लक्ष्य',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
-    'दोनों सिरों से शुरू करें। पहले कौन सा पॉइंटर बदलेगा? एक कदम के बाद का योग लिखें।',
+    'दोनों सिरों से शुरू करें। पहले कौन सा पॉइंटर खिसकेगा? एक चाल के बाद नया योग लिखें।',
   'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.':
-    'जोड़ी खोजने का नियम लगाने से पहले क्या करें? सही जोड़ी का छोटा मान लिखें।',
+    'जोड़ी खोजने का नियम लगाने से पहले क्या करना होगा? सही जोड़ी की छोटी संख्या लिखें।',
   'Keep the original order': 'मूल क्रम रखें',
   'Sort in ascending order': 'बढ़ते क्रम में लगाएँ',
   'Remove the last value': 'आखिरी मान हटाएँ',
@@ -27,10 +28,10 @@ export default {
   'What is added to the content width? Enter the outside width in px.':
     'सामग्री की चौड़ाई में क्या जोड़ेंगे? बाहरी चौड़ाई px में लिखें।',
   'Which listener argument runs add once per click? Enter the final n.':
-    'किस लिसनर से हर क्लिक पर add एक बार चलेगा? अंतिम n लिखें।',
+    'हर क्लिक पर add एक बार चलाने के लिए कौन सा आर्ग्युमेंट देंगे? अंत में n का मान लिखें।',
   'The rule works for every array.': 'यह नियम हर array पर काम करता है।',
   'Discarding the wrong endpoint can hide a valid pair.': 'गलत सिरा हटाने से सही जोड़ी छूट सकती है।',
-  'Practice hint · ': 'अभ्यास संकेत · ',
+  'Practice hint · {question}': 'अभ्यास संकेत · {question}',
   'Two pointers': 'दो पॉइंटर',
   'Binary search': 'बाइनरी सर्च',
   'Bubble sort': 'बबल सॉर्ट',
@@ -42,7 +43,7 @@ export default {
   'Find two values that add up to a target without checking every pair.':
     'हर जोड़ी जाँचे बिना लक्ष्य के बराबर योग वाली जोड़ी खोजें।',
   'Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.':
-    'बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।',
+    'बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग लक्ष्य से कम हो तो बाईं संख्या के साथ सबसे बड़ी बची संख्या जोड़कर भी लक्ष्य नहीं मिलेगा। इसलिए L को दाएँ बढ़ाएँ। योग लक्ष्य से अधिक हो तो R को बाएँ खिसकाएँ।',
   'When is it safe to discard one end? Why?': 'किस स्थिति में एक सिरा हटाना सही है और क्यों?',
   'Order of values': 'मानों का क्रम',
   'Choice of pointer': 'पॉइंटर का चुनाव',
@@ -50,7 +51,7 @@ export default {
   'The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.':
     'इस नियम के लिए array बढ़ते क्रम में होना चाहिए। क्रम न हो तो पॉइंटर सही जोड़ी छोड़ सकता है।',
   'In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.':
-    '[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।',
+    '[4, 1, 5, 3] में 6 का योग खोजते समय 1 और 5 की जोड़ी जाँचने से पहले ही 5 छूट जाता है।',
   'How could you put the values in an order where each move is safe?': 'मानों को किस क्रम में रखें ताकि हर चाल सही हो?',
   'In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.':
     '[1, 3, 6] में 9 के लिए 1 + 6 पर 6 हटाने से 3 + 6 छूटता है।',
@@ -66,10 +67,10 @@ export default {
   'I pass add() as the click listener.': 'मैं add() को क्लिक लिसनर बनाता हूँ।',
   'Find a target by halving the search interval.': 'खोज का दायरा आधा करते हुए लक्ष्य खोजें।',
   'In an ascending array, compare the middle value with the target. If it is smaller, everything to its left is too small too. Set L to mid + 1. For a larger value set R to mid − 1. Stop on a match or when L > R.':
-    'बढ़ते क्रम में बीच के मान से लक्ष्य की तुलना करें। बीच का मान छोटा हो तो उसके बाएँ के सभी मान भी छोटे होंगे। L को mid + 1 करें। मान बड़ा हो तो R को mid − 1 करें। मेल मिले या L > R हो तो रुकें।',
+    'बढ़ते क्रम वाले array में बीच के मान की तुलना लक्ष्य से करें। अगर वह छोटा है तो उसके बाएँ के सभी मान भी लक्ष्य से छोटे होंगे। L को mid + 1 पर रखें। अगर वह बड़ा है तो R को mid − 1 पर रखें। लक्ष्य मिल जाए या L > R हो जाए तो रुकें।',
   'Sorted input': 'क्रमबद्ध इनपुट',
   'Middle comparison': 'बीच के मान की तुलना',
-  'Exclude mid on a mismatch': 'गलत mid हटाना',
+  'Exclude mid on a mismatch': 'मान न मिलने पर mid को खोज से बाहर रखना',
   'When can you discard the entire left half, including mid?': 'mid सहित बायाँ आधा भाग कब हटा सकते हैं?',
   'Without sorted values, comparing the middle cannot rule out a half. Move past mid on a mismatch.':
     'क्रम न हो तो बीच का मान देखकर आधा भाग नहीं हटा सकते। मेल न हो तो mid को छोड़ें।',
@@ -79,7 +80,7 @@ export default {
   'Trace one pass of bubble sort and predict what it fixes.':
     'बबल सॉर्ट का एक दौर देखकर पहचानें कि कौन सा मान तय होता है।',
   'Compare neighbours from left to right. Swap only if the left value is larger. Each pass moves the largest remaining value to the right end of the unsorted region. A full pass without swaps means the array is sorted.':
-    'बाएँ से दाएँ पास के दो मान जाँचें। बायाँ बड़ा हो तभी जगह बदलें। हर दौर में सबसे बड़ा बचा मान दाएँ सिरे पर पहुँचता है। पूरा दौर बिना बदलाव पूरा हो तो क्रम सही है।',
+    'बाएँ से दाएँ पास के दो मानों की तुलना करें। बायाँ मान बड़ा हो तभी उनकी जगह बदलें। हर दौर में सबसे बड़ा बचा मान उस हिस्से के दाएँ सिरे पर पहुँचता है जो अभी क्रम में नहीं है। अगर पूरे दौर में कोई अदला-बदली नहीं हुई तो array क्रम में है।',
   'Adjacent comparison': 'पड़ोसी मानों की तुलना',
   'Conditional swap': 'शर्त पर अदला-बदली',
   'Fixed maximum': 'सबसे बड़ा मान तय',
@@ -93,14 +94,14 @@ export default {
   'range(start, stop) begins at start and takes steps of 1. It stops before stop. range(n) starts at zero. A loop visits each produced value once.':
     'range(start, stop) में गिनती start से एक-एक बढ़ती है और stop से पहले रुकती है। range(n) शून्य से शुरू होता है। लूप हर मान पर एक बार जाता है।',
   'Starting value': 'शुरुआत',
-  'Exclusive stop': 'अंतिम सीमा बाहर',
+  'Exclusive stop': 'stop को शामिल न करना',
   'Step size': 'कदम का आकार',
   'How do you know which value the loop visits last?': 'लूप का आखिरी मान कैसे पहचानते हैं?',
   'The stop value is excluded. With a step of one, the last value in a nonempty range is stop − 1.':
-    'stop शामिल नहीं होता। एक की बढ़त वाले गैर-खाली range का आखिरी मान stop − 1 है।',
+    'stop शामिल नहीं होता। जब कदम 1 का हो और range खाली न हो, तो आखिरी मान stop − 1 होता है।',
   'range(3, 3) visits nothing, even though the bounds match.': 'range(3, 3) में एक भी मान नहीं है।',
   'Write down the values before counting them. Where do you stop?': 'मान लिखकर गिनें। कहाँ रुकेंगे?',
-  'Read a list from either end using Python indices.': 'Python इंडेक्स से लिस्ट के दोनों सिरों के मान पढ़ें।',
+  'Read a list from either end using Python indices.': 'Python के इंडेक्स से लिस्ट के किसी भी सिरे से मान पढ़ें।',
   'For a list of length n, forward indices run from 0 to n − 1. A negative index counts backward from the end. Add n to it once to get its forward position, then check bounds.':
     'n लंबी लिस्ट में इंडेक्स 0 से n − 1 तक हैं। ऋणात्मक इंडेक्स अंत से गिनता है। उसमें एक बार n जोड़ें और सीमा जाँचें।',
   'Zero-based start': 'शुरुआत शून्य से',
@@ -128,7 +129,7 @@ export default {
     'क्रिया के लिए <button type="button"> चुनें। सक्रिय बटन पर Tab से जा सकते हैं और Enter या Space से चला सकते हैं। साधारण <div> में यह सुविधा नहीं है।',
   'Native control': 'मूल कंट्रोल',
   'Keyboard focus': 'कीबोर्ड फ़ोकस',
-  'Key activation': 'कुंजी से चलाना',
+  'Key activation': 'कुंजी से सक्रिय करना',
   'Why choose a button over a clickable div?': 'क्लिक करने वाले div की जगह button क्यों?',
   'Styling a div like a button does not add keyboard behavior. Use a real button for an action.':
     'div को बटन जैसा दिखाने से कीबोर्ड काम नहीं करता। बटन का उपयोग करें।',
@@ -157,7 +158,8 @@ export default {
     'इवेंट आने पर लिसनर चलना चाहिए। फ़ंक्शन का नाम बिना कोष्ठक दें।',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment से undefined मिले तो increment() देने पर कोई हैंडलर नहीं जुड़ता।',
-  'How many times will a single registered handler run?': 'एक लिसनर कितनी बार चलेगा?',
+  'How many times does a handler registered once run per click?':
+    'एक बार दर्ज किया गया हैंडलर हर क्लिक पर कितनी बार चलेगा?',
   'Trace each step.': 'हर कदम जाँचें।',
   'Predict the next step before running.': 'चलाने से पहले अगला कदम सोचें।',
   'Find a boundary case.': 'सीमा का एक उदाहरण खोजें।',
@@ -196,7 +198,7 @@ export default {
   'Start lesson': 'पाठ शुरू करें',
   Review: 'दोहराएँ',
   'Your roadmap': 'आपकी योजना',
-  'After ': 'के बाद · ',
+  'After {lesson}': '{lesson} के बाद',
   'Recent practice': 'हाल का अभ्यास',
   'Answer a lesson check to start your timeline.': 'समयरेखा शुरू करने के लिए पाठ के प्रश्न को हल करें।',
   'Pointer move': 'पॉइंटर की चाल',
@@ -223,10 +225,10 @@ export default {
   'In your words': 'आपके शब्दों में',
   'On track': 'सही तर्क',
   Misconception: 'गलतफ़हमी',
-  Missing: 'ज़रूरी बात',
+  Missing: 'क्या छूटा',
   'Run in lab': 'प्रयोगशाला में चलाएँ',
   'Mastery confirmed': 'कौशल सिद्ध हुआ',
-  'Try a new check': 'फिर कोशिश करें',
+  'Try a new check': 'नया सवाल आज़माएँ',
   'Both the method and value are correct.': 'तरीका और मान दोनों सही हैं।',
   'Your method is right. Trace the values once more.': 'तरीका सही है। मान फिर जाँचें।',
   'Try another check': 'दूसरा प्रश्न हल करें',
@@ -236,7 +238,7 @@ export default {
   'Change input': 'इनपुट बदलें',
   'Sorted. Every adjacent pair is in order.': 'पूरा हुआ। हर जोड़ी सही क्रम में है।',
   'The search ended. No match exists.': 'खोज पूरी हुई। कोई मेल नहीं मिला।',
-  'Search failed. It missed ': 'खोज असफल रही। यह छूट गया — ',
+  'Search failed. It missed {match}.': 'खोज में यह उत्तर छूट गया — {match}।',
   'Swap this pair': 'जोड़ी बदलें',
   'Keep this pair': 'क्रम रखें',
   'Match found': 'मिल गया',
@@ -253,11 +255,11 @@ export default {
   Restart: 'फिर शुरू करें',
   'Unsorted input. Eliminating values can hide a solution.': 'क्रम गलत है। मान हटाने से हल छूट सकता है।',
   'Show counterexample': 'प्रतिउदाहरण देखें',
-  'Sort & restart': 'क्रम में लगाएँ',
+  'Sort & restart': 'क्रम में लगाकर फिर शुरू करें',
   'Custom input': 'इनपुट बदलें',
   Apply: 'लागू करें',
   'Enter 2–10 integers from −999 to 999 separated by commas.': '−999 से 999 तक के 2–10 पूर्णांक कॉमा से अलग करके लिखें।',
-  ' Target range −1998 to 1998.': ' लक्ष्य −1998 से 1998 तक रखें।',
+  'Target range −1998 to 1998.': 'लक्ष्य −1998 से 1998 तक रखें।',
   'Complete the sentence': 'वाक्य पूरा करें',
   'Missing term': 'छूटा हुआ शब्द',
   'Check recall': 'याददाश्त जाँचें',
@@ -315,9 +317,9 @@ export default {
   'Reasoning rubric': 'तर्क के मानदंड',
   'Your reasoning': 'आपका तर्क',
   'Share my reasoning and answers with anyone who attempts this link.':
-    'मेरे तर्क और उत्तर इस लिंक का प्रयास करने वालों को दिखाएँ।',
+    'इस लिंक पर सवाल हल करने की कोशिश करने वाले सभी लोगों को मेरा तर्क और उत्तर दिखाएँ।',
   'Use synthetic examples only. Unshared reasoning stays in this tab until you leave or reload.':
-    'केवल काल्पनिक उदाहरण दें। बिना साझा किया तर्क पृष्ठ छोड़ने या दोबारा खोलने तक इसी टैब में रहता है।',
+    'सिर्फ़ काल्पनिक उदाहरण दें। अगर आप अपना तर्क साझा नहीं करते हैं, तो वह पेज छोड़ने या दोबारा लोड करने तक इसी टैब में रहता है।',
   'Invite a friend': 'दोस्त को बुलाएँ',
   'Challenge link': 'चुनौती लिंक',
   'Link copied': 'लिंक कॉपी हुई',
@@ -350,7 +352,7 @@ export default {
   Beginner: 'शुरुआती',
   Intermediate: 'मध्यम',
   Advanced: 'उन्नत',
-  'Study goal': 'लक्ष्य',
+  'Study goal': 'सीखने का लक्ष्य',
   'Build foundations': 'बुनियाद बनाएँ',
   'Interview prep': 'इंटरव्यू की तैयारी',
   'Daily practice': 'रोज़ अभ्यास',
@@ -360,7 +362,7 @@ export default {
   'Watch demo': 'डेमो वीडियो देखें',
   'Delete this guest’s history and shared challenges? This cannot be undone.':
     'इस अतिथि की प्रगति और साझा चुनौतियाँ हटाएँ? यह वापस नहीं हो सकता।',
-  Keep: 'रखें',
+  Keep: 'प्रगति रखें',
   'Delete permanently': 'हमेशा के लिए हटाएँ',
   'Delete progress': 'प्रगति हटाएँ',
   'Use voice': 'बोलकर लिखें',
@@ -369,7 +371,7 @@ export default {
   'Demo uses a fixed sample transcript regardless of the recording. No upload to Sarvam.':
     'डेमो में हर रिकॉर्डिंग के लिए एक ही नमूना पाठ दिखेगा। Sarvam को ऑडियो नहीं भेजा जाएगा।',
   'Saaras transcribes this clip. The app does not save your recording.':
-    'Saaras ऑडियो को लिखता है। ऐप रिकॉर्डिंग नहीं रखता।',
+    'Saaras इस क्लिप को लिखित रूप में बदलेगा। यह ऐप आपकी रिकॉर्डिंग सेव नहीं करता।',
   'Allow local audio processing': 'स्थानीय ऑडियो प्रोसेसिंग की अनुमति दें',
   'Send this audio to Sarvam for transcription': 'लिप्यंतरण के लिए ऑडियो Sarvam को भेजें',
   'Stop recording': 'रिकॉर्डिंग रोकें',
@@ -384,8 +386,8 @@ export default {
   'Pause audio': 'ऑडियो रोकें',
   Replay: 'फिर सुनें',
   'Demo voice': 'डेमो आवाज़',
-  'Sends text to Bulbul': 'पाठ Bulbul को भेजता है',
-  'Sends text to Bulbul · Audio link lasts 2 minutes': 'पाठ Bulbul को भेजता है · ऑडियो लिंक 2 मिनट के लिए',
+  'Sends text to Bulbul': 'लिखा हुआ पाठ Bulbul को भेजा जाता है',
+  'Sends text to Bulbul · Audio link lasts 2 minutes': 'पाठ Bulbul को भेजा जाता है · ऑडियो लिंक 2 मिनट तक चलेगा',
   'Audio unavailable. Retry or read the text.': 'ऑडियो उपलब्ध नहीं है। फिर कोशिश करें या पढ़ें।',
   'Two pointers, explained in Marathi': 'दो पॉइंटर्स का मराठी में डेमो',
   '2:42 · Synthetic examples and demo feedback. English narration with captions in 11 languages.':

@@ -1,9 +1,10 @@
 export default {
+  Array: 'எண்களின் பட்டியல்',
   Target: 'இலக்கு',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'இரு முனைகளிலும் தொடங்குங்கள். எந்தச் சுட்டி முதலில் நகரும்? ஒரு நகர்வுக்குப் பின் வரும் கூட்டுத்தொகையை எழுதுங்கள்.',
   'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.':
-    'ஜோடியின் கூட்டுத்தொகை விதியைப் பயன்படுத்தும் முன் என்ன செய்ய வேண்டும்? பொருந்தும் ஜோடியில் சிறிய எண்ணை எழுதுங்கள்.',
+    'இந்த விதியைப் பயன்படுத்துவதற்கு முன் என்ன செய்ய வேண்டும்? சரியான ஜோடியில் உள்ள சிறிய எண்ணை எழுதுங்கள்.',
   'Keep the original order': 'அதே வரிசையில் வைக்கவும்',
   'Sort in ascending order': 'ஏறுவரிசையில் அடுக்கவும்',
   'Remove the last value': 'கடைசி மதிப்பை நீக்கவும்',
@@ -32,7 +33,7 @@ export default {
     'ஒவ்வொரு கிளிக்கிலும் add ஒருமுறை இயங்க எந்த listener மதிப்பைத் தர வேண்டும்? இறுதி n மதிப்பை எழுதுங்கள்.',
   'The rule works for every array.': 'இந்த விதி எந்த array க்கும் பொருந்தும்.',
   'Discarding the wrong endpoint can hide a valid pair.': 'தவறான முனையை நீக்கினால் சரியான ஜோடி தவறிவிடலாம்.',
-  'Practice hint · ': 'பயிற்சிக் குறிப்பு · ',
+  'Practice hint · {question}': 'பயிற்சிக் குறிப்பு · {question}',
   'Two pointers': 'இரண்டு சுட்டிகள்',
   'Binary search': 'இருமத் தேடல்',
   'Bubble sort': 'குமிழி வரிசையாக்கம்',
@@ -171,7 +172,8 @@ export default {
     'நிகழ்வு வரும்போது listener ஐ அழைக்க முடிய வேண்டும். அடைப்புக்குறிகள் இல்லாமல் செயலியையே கொடுங்கள்.',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment தருவது undefined என்றால் increment() ஐப் பதிவு செய்வதால் செயல்படும் handler சேராது.',
-  'How many times will a single registered handler run?': 'ஒருமுறை பதிவு செய்த handler எத்தனை முறை இயங்கும்?',
+  'How many times does a handler registered once run per click?':
+    'ஒரு முறை பதிவு செய்த handler ஒவ்வொரு கிளிக்கிற்கும் எத்தனை முறை இயங்கும்?',
   'Trace each step.': 'ஒவ்வொரு படியையும் கவனியுங்கள்.',
   'Predict the next step before running.': 'இயக்குவதற்கு முன் அடுத்த படியைக் கணியுங்கள்.',
   'Find a boundary case.': 'ஓர் எல்லை நிலையைக் கண்டறியுங்கள்.',
@@ -211,7 +213,7 @@ export default {
   'Start lesson': 'பாடத்தைத் தொடங்கு',
   Review: 'மீளாய்வு',
   'Your roadmap': 'உங்கள் கற்றல் பாதை',
-  'After ': 'இதற்குப் பின் · ',
+  'After {lesson}': '{lesson} பாடத்திற்குப் பிறகு',
   'Recent practice': 'சமீபத்திய பயிற்சி',
   'Answer a lesson check to start your timeline.': 'உங்கள் பயிற்சி வரலாற்றைத் தொடங்க ஒரு பாடச் சோதனைக்கு விடையளியுங்கள்.',
   'Pointer move': 'சுட்டி நகர்வு',
@@ -251,7 +253,7 @@ export default {
   'Change input': 'உள்ளீட்டை மாற்று',
   'Sorted. Every adjacent pair is in order.': 'வரிசைப்படுத்தப்பட்டது. அடுத்தடுத்த ஜோடிகள் அனைத்தும் சரியான வரிசையில் உள்ளன.',
   'The search ended. No match exists.': 'தேடல் முடிந்தது. பொருத்தம் இல்லை.',
-  'Search failed. It missed ': 'தேடல் தோல்வி. தவறிய விடை · ',
+  'Search failed. It missed {match}.': 'தேடலில் {match} என்ற விடை தவறிவிட்டது.',
   'Swap this pair': 'இடம் மாற்று',
   'Keep this pair': 'இதே வரிசையில் வை',
   'Match found': 'பொருத்தம் கிடைத்தது',
@@ -274,7 +276,7 @@ export default {
   Apply: 'பயன்படுத்து',
   'Enter 2–10 integers from −999 to 999 separated by commas.':
     '−999 முதல் 999 வரை 2–10 முழு எண்களைக் காற்புள்ளியால் பிரித்து எழுதவும்.',
-  ' Target range −1998 to 1998.': ' இலக்கு வரம்பு −1998 முதல் 1998 வரை.',
+  'Target range −1998 to 1998.': 'இலக்கு வரம்பு −1998 முதல் 1998 வரை.',
   'Complete the sentence': 'வாக்கியத்தை நிரப்புங்கள்',
   'Missing term': 'விடுபட்ட சொல்',
   'Check recall': 'நினைவைச் சோதி',
@@ -332,7 +334,7 @@ export default {
   'Reasoning rubric': 'காரண மதிப்பீட்டு அளவுகோல்கள்',
   'Your reasoning': 'உங்கள் காரணம்',
   'Share my reasoning and answers with anyone who attempts this link.':
-    'இந்த இணைப்பில் முயல்பவர்கள் அனைவருடனும் என் காரணத்தையும் பதில்களையும் பகிர்க.',
+    'இந்த இணைப்பில் கேள்வியை முயற்சிக்கும் அனைவரிடமும் என் விளக்கத்தையும் விடைகளையும் பகிருங்கள்.',
   'Use synthetic examples only. Unshared reasoning stays in this tab until you leave or reload.':
     'கற்பனை உதாரணங்களை மட்டும் பயன்படுத்தவும். பகிராத காரணம் இந்தத் தாவலை விட்டு வெளியேறும் வரை அல்லது மீண்டும் ஏற்றும் வரை இங்கேயே இருக்கும்.',
   'Invite a friend': 'நண்பரை அழை',

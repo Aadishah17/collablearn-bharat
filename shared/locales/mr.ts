@@ -1,4 +1,5 @@
 export default {
+  Array: 'संख्यांची यादी',
   Target: 'लक्ष्य',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'दोन्ही टोकांपासून सुरुवात करा. प्रथम कोणता पॉइंटर सरकेल? एका पावलानंतरची बेरीज लिहा.',
@@ -27,10 +28,10 @@ export default {
   'What is added to the content width? Enter the outside width in px.':
     'मजकुराच्या रुंदीत काय मिळवाल? बाहेरची रुंदी px मध्ये लिहा.',
   'Which listener argument runs add once per click? Enter the final n.':
-    'कोणत्या लिसनरमुळे प्रत्येक क्लिकवर add एकदा चालेल? अंतिम n लिहा.',
+    'प्रत्येक क्लिकवर add एकदाच चालण्यासाठी कोणता आर्ग्युमेंट द्याल? शेवटी n चे मूल्य लिहा.',
   'The rule works for every array.': 'हा नियम कोणत्याही array वर चालतो.',
   'Discarding the wrong endpoint can hide a valid pair.': 'चुकीचे टोक वगळल्यास योग्य जोडी चुकू शकते.',
-  'Practice hint · ': 'सरावासाठी सूचना · ',
+  'Practice hint · {question}': 'सरावासाठी सूचना · {question}',
   'Two pointers': 'दोन पॉइंटर्स',
   'Binary search': 'बायनरी सर्च',
   'Bubble sort': 'बबल सॉर्ट',
@@ -40,9 +41,9 @@ export default {
   'The CSS box model': 'CSS बॉक्स मॉडेल',
   'Click events': 'क्लिक इव्हेंट',
   'Find two values that add up to a target without checking every pair.':
-    'प्रत्येक जोडी न तपासता हवी ती बेरीज देणारी जोडी शोधा.',
+    'प्रत्येक जोडी न तपासता दिलेली बेरीज मिळवून देणाऱ्या दोन संख्या शोधा.',
   'Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.':
-    'चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.',
+    'चढत्या क्रमाने मांडलेल्या array च्या दोन्ही टोकांपासून सुरुवात करा. बेरीज लक्ष्यापेक्षा कमी असल्यास डाव्या संख्येत उरलेली सर्वात मोठी संख्या जोडूनही लक्ष्य गाठता येत नाही. म्हणून L उजवीकडे सरकवा. बेरीज लक्ष्यापेक्षा जास्त असल्यास R डावीकडे सरकवा.',
   'When is it safe to discard one end? Why?': 'एक टोक कधी वगळता येते? का?',
   'Order of values': 'संख्यांचा क्रम',
   'Choice of pointer': 'पॉइंटरची निवड',
@@ -50,7 +51,7 @@ export default {
   'The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.':
     'या नियमासाठी array चढत्या क्रमाने मांडलेला हवा. क्रम चुकला तर पॉइंटर योग्य जोडी वगळू शकतो.',
   'In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.':
-    '[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.',
+    '[4, 1, 5, 3] मध्ये 6 ही बेरीज शोधताना 1 आणि 5 ही जोडी तपासण्यापूर्वीच 5 वगळला जातो.',
   'How could you put the values in an order where each move is safe?': 'प्रत्येक पाऊल योग्य ठरावे म्हणून संख्या कशा मांडाल?',
   'In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.':
     '[1, 3, 6] मध्ये 9 साठी 1 + 6 नंतर 6 वगळल्यास 3 + 6 चुकते.',
@@ -66,13 +67,13 @@ export default {
   'I pass add() as the click listener.': 'मी add() हा क्लिक लिसनर देतो.',
   'Find a target by halving the search interval.': 'शोधाची व्याप्ती निम्मी करत लक्ष्य शोधा.',
   'In an ascending array, compare the middle value with the target. If it is smaller, everything to its left is too small too. Set L to mid + 1. For a larger value set R to mid − 1. Stop on a match or when L > R.':
-    'चढत्या क्रमात मधली संख्या लक्ष्याशी तुलना करा. ती लहान असल्यास तिच्या डावीकडच्या संख्याही लहान असतात. L ला mid + 1 करा. ती मोठी असल्यास R ला mid − 1 करा. उत्तर मिळाले किंवा L > R झाले की थांबा.',
+    'चढत्या क्रमाने मांडलेल्या array मधील मधल्या संख्येची लक्ष्याशी तुलना करा. ती लहान असल्यास तिच्या डावीकडील सर्व संख्याही लक्ष्यापेक्षा लहान असतात. L चे मूल्य mid + 1 करा. मधली संख्या मोठी असल्यास R चे मूल्य mid − 1 करा. लक्ष्य सापडले किंवा L > R झाले की थांबा.',
   'Sorted input': 'क्रमबद्ध इनपुट',
   'Middle comparison': 'मधल्या संख्येची तुलना',
-  'Exclude mid on a mismatch': 'चुकीचा mid वगळणे',
+  'Exclude mid on a mismatch': 'संख्या जुळली नाही तर mid वगळणे',
   'When can you discard the entire left half, including mid?': 'mid सह डावा अर्धा भाग कधी वगळता येतो?',
   'Without sorted values, comparing the middle cannot rule out a half. Move past mid on a mismatch.':
-    'क्रम नसेल तर मधल्या संख्येवरून अर्धा भाग वगळता येत नाही. उत्तर चुकले तर mid वगळा.',
+    'संख्या क्रमाने नसतील तर मधली संख्या पाहून अर्धा भाग वगळता येत नाही. संख्या लक्ष्याशी जुळली नाही तर पुढच्या शोधातून mid वगळा.',
   'In [9, 2, 5], searching for 9 skips index 0 after comparing 2.':
     '[9, 2, 5] मध्ये 9 शोधताना 2 शी तुलना केल्यावर इंडेक्स 0 सुटतो.',
   'Which boundary changes, and which index becomes the new edge?': 'कोणती सीमा बदलेल आणि तिचा नवा इंडेक्स काय असेल?',
@@ -90,47 +91,49 @@ export default {
   'Can you predict the final position after just one pass?': 'एका फेरीनंतर शेवटच्या जागी काय असेल?',
   'Predict the integers Python visits in a loop.': 'Python च्या लूपमध्ये कोणते पूर्णांक येतील ते ठरवा.',
   'range(start, stop) begins at start and takes steps of 1. It stops before stop. range(n) starts at zero. A loop visits each produced value once.':
-    'range(start, stop) मध्ये start पासून एकेक वाढ होते आणि stop च्या आधी ती थांबते. range(n) शून्यापासून सुरू होते. लूप प्रत्येक संख्येला एकदा भेट देतो.',
+    'range(start, stop) मध्ये start पासून प्रत्येक वेळी 1 ने वाढ होते. stop च्या आधीच ही वाढ थांबते. range(n) शून्यापासून सुरू होते. लूपमध्ये प्रत्येक संख्येवर एकदा प्रक्रिया होते.',
   'Starting value': 'सुरुवात',
-  'Exclusive stop': 'शेवटची मर्यादा वगळली',
+  'Exclusive stop': 'stop वगळणे',
   'Step size': 'वाढीचे अंतर',
   'How do you know which value the loop visits last?': 'लूपमधील शेवटची संख्या कशी ओळखाल?',
   'The stop value is excluded. With a step of one, the last value in a nonempty range is stop − 1.':
-    'stop समाविष्ट नसतो. एकेक वाढणाऱ्या रिकाम्या नसलेल्या range मधील शेवटची संख्या stop − 1 असते.',
+    'stop ही संख्या समाविष्ट नसते. प्रत्येक वेळी 1 ने वाढ होत असेल आणि range रिकामी नसेल तर शेवटची संख्या stop − 1 असते.',
   'range(3, 3) visits nothing, even though the bounds match.': 'range(3, 3) मध्ये एकही संख्या येत नाही.',
   'Write down the values before counting them. Where do you stop?': 'संख्या लिहून मोजा. कुठे थांबाल?',
-  'Read a list from either end using Python indices.': 'Python इंडेक्स वापरून लिस्टच्या दोन्ही टोकांवरील संख्या वाचा.',
+  'Read a list from either end using Python indices.':
+    'Python मधील इंडेक्स वापरून लिस्टच्या सुरुवातीपासून किंवा शेवटापासून घटक शोधा.',
   'For a list of length n, forward indices run from 0 to n − 1. A negative index counts backward from the end. Add n to it once to get its forward position, then check bounds.':
-    'n लांबीच्या लिस्टचे इंडेक्स 0 ते n − 1 असतात. ऋण इंडेक्स शेवटापासून मोजतो. त्यात एकदा n मिळवा आणि मर्यादा तपासा.',
+    'n लांबीच्या लिस्टमध्ये सुरुवातीपासून मोजताना इंडेक्स 0 ते n − 1 असतात. ऋण इंडेक्स शेवटापासून मोजला जातो. त्यात एकदाच n जोडा आणि मिळालेला इंडेक्स मर्यादेत आहे का ते तपासा.',
   'Zero-based start': 'शून्यापासून सुरुवात',
   'Count from the end': 'शेवटापासून मोजणे',
   'Bounds check': 'मर्यादा तपासणी',
   'How can you express a negative index as a nonnegative index?': 'ऋण इंडेक्सचे शून्य किंवा धन इंडेक्समध्ये रूपांतर कसे कराल?',
   'The last valid forward index is one less than the length. Index −1 selects the final item.':
-    'शेवटचा इंडेक्स लांबीपेक्षा एक कमी असतो. −1 शेवटची संख्या निवडतो.',
+    'सुरुवातीपासून मोजल्यास शेवटचा इंडेक्स लिस्टच्या लांबीपेक्षा एकाने कमी असतो. −1 हा इंडेक्स शेवटचा घटक निवडतो.',
   'For a = [4, 9], a[2] raises IndexError while a[-1] is 9.':
     'a = [4, 9] साठी a[2] ला IndexError येतो आणि a[-1] म्हणजे 9.',
   'Which item is two places from the end?': 'शेवटून दुसरी संख्या कोणती?',
   'Track an accumulator as it processes a list.': 'लिस्टमधून जाताना एकूण बेरजेचा मागोवा घ्या.',
   'Set total = 0 once before the loop. For each x, total += x keeps the previous sum and adds x. After k iterations, total is the sum of the first k items.':
-    'लूपच्या आधी एकदाच total = 0 ठेवा. प्रत्येक x साठी total += x आधीच्या बेरजेत x मिळवते. k फेऱ्यांनंतर total ही पहिल्या k संख्यांची बेरीज असते.',
+    'लूपच्या आधी एकदाच total = 0 ठेवा. प्रत्येक x साठी total += x ही ओळ आधीच्या बेरजेत x जोडते. k फेऱ्यांनंतर total ही पहिल्या k संख्यांची बेरीज असते.',
   'Initialize once': 'एकदाच सुरुवात',
-  'Add each item': 'प्रत्येक संख्या मिळवणे',
+  'Add each item': 'प्रत्येक संख्या जोडणे',
   'Running sum': 'आतापर्यंतची बेरीज',
   'What goes wrong if you reset total inside the loop?': 'लूपमध्येच total पुन्हा शून्य केले तर काय चुकते?',
   'Resetting inside the loop discards previous additions. Initialize once outside.':
     'लूपमध्ये पुन्हा शून्य केल्यास आधीची बेरीज जाते. बाहेर एकदाच सुरुवात करा.',
   'With [2, 7], a reset each time leaves 7 instead of 9.': '[2, 7] साठी दरवेळी शून्य केल्यास 9 ऐवजी 7 येते.',
-  'Where should initialization happen to keep every contribution?': 'सर्व संख्या मिळवण्यासाठी सुरुवात कुठे कराल?',
+  'Where should initialization happen to keep every contribution?':
+    'सर्व संख्यांची बेरीज होण्यासाठी total ला सुरुवातीचे मूल्य कुठे द्याल?',
   'Choose HTML that supports keyboard users by default.': 'कीबोर्डने वापरता येणारे HTML निवडा.',
   'Use <button type="button"> for an action. An enabled button receives focus with Tab and works with Enter or Space. A plain <div> has no built-in button behavior.':
     'कृतीसाठी <button type="button"> निवडा. सक्रिय बटणावर Tab ने जा आणि Enter किंवा Space ने कृती करा. साध्या <div> मध्ये हे वर्तन नसते.',
   'Native control': 'मूळ नियंत्रण',
   'Keyboard focus': 'कीबोर्ड फोकस',
-  'Key activation': 'कळीने कृती',
+  'Key activation': 'की दाबून कृती करणे',
   'Why choose a button over a clickable div?': 'क्लिक करता येणाऱ्या div ऐवजी button का निवडाल?',
   'Styling a div like a button does not add keyboard behavior. Use a real button for an action.':
-    'div ला बटणासारखा रंग दिल्याने कीबोर्डची सोय मिळत नाही. कृतीसाठी बटण वापरा.',
+    'div दिसायला बटणासारखा केला तरी तो कीबोर्डने चालत नाही. कृतीसाठी button वापरा.',
   'Tab skips a plain div even if it has a click listener.': 'क्लिक लिसनर असलेला साधा div देखील Tab वगळतो.',
   'How many actions can you reach using Tab alone?': 'फक्त Tab ने किती कृतींपर्यंत पोहोचाल?',
   'Predict a box’s rendered width before adding margin.': 'मार्जिनपूर्वी बॉक्सची रुंदी मोजा.',
@@ -156,7 +159,7 @@ export default {
     'इव्हेंट आल्यावर लिसनर चालायला हवा. कंस न लावता फंक्शन द्या.',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment ने undefined दिले तर increment() नोंदवल्यास हँडलर जोडला जात नाही.',
-  'How many times will a single registered handler run?': 'एक नोंदवलेला हँडलर किती वेळा चालेल?',
+  'How many times does a handler registered once run per click?': 'एकदाच नोंदवलेला हँडलर प्रत्येक क्लिकवर किती वेळा चालेल?',
   'Trace each step.': 'प्रत्येक पाऊल तपासा.',
   'Predict the next step before running.': 'चालवण्याआधी पुढचे पाऊल ओळखा.',
   'Find a boundary case.': 'सीमेवरचे उदाहरण शोधा.',
@@ -195,7 +198,7 @@ export default {
   'Start lesson': 'धडा सुरू करा',
   Review: 'उजळणी करा',
   'Your roadmap': 'तुमची योजना',
-  'After ': 'पूर्वअट · ',
+  'After {lesson}': '{lesson} या धड्यानंतर',
   'Recent practice': 'अलीकडचा सराव',
   'Answer a lesson check to start your timeline.': 'तुमची प्रगती पाहण्यासाठी धड्यातील प्रश्न सोडवा.',
   'Pointer move': 'पॉइंटरची चाल',
@@ -222,10 +225,10 @@ export default {
   'In your words': 'तुमच्या शब्दांत',
   'On track': 'योग्य विचार',
   Misconception: 'गैरसमज',
-  Missing: 'राहिलेला मुद्दा',
+  Missing: 'काय राहिले',
   'Run in lab': 'प्रयोगशाळेत चालवा',
   'Mastery confirmed': 'कौशल्य सिद्ध झाले',
-  'Try a new check': 'पुन्हा प्रयत्न करा',
+  'Try a new check': 'नवा प्रश्न सोडवा',
   'Both the method and value are correct.': 'पद्धत आणि संख्या दोन्ही योग्य आहेत.',
   'Your method is right. Trace the values once more.': 'पद्धत बरोबर आहे. संख्या पुन्हा तपासा.',
   'Try another check': 'पुढचा प्रश्न सोडवा',
@@ -235,7 +238,7 @@ export default {
   'Change input': 'इनपुट बदला',
   'Sorted. Every adjacent pair is in order.': 'पूर्ण झाले. शेजारच्या सर्व जोड्या योग्य क्रमात आहेत.',
   'The search ended. No match exists.': 'शोध संपला. उत्तर सापडले नाही.',
-  'Search failed. It missed ': 'शोध अयशस्वी झाला. हे उत्तर सुटले — ',
+  'Search failed. It missed {match}.': 'शोधात हे उत्तर निसटले — {match}.',
   'Swap this pair': 'जागा बदला',
   'Keep this pair': 'क्रम ठेवा',
   'Match found': 'उत्तर सापडले',
@@ -256,10 +259,10 @@ export default {
   'Custom input': 'इनपुट बदला',
   Apply: 'लागू करा',
   'Enter 2–10 integers from −999 to 999 separated by commas.': '−999 ते 999 मधील 2–10 पूर्णांक स्वल्पविरामाने वेगळे करा.',
-  ' Target range −1998 to 1998.': ' लक्ष्य −1998 ते 1998 दरम्यान ठेवा.',
+  'Target range −1998 to 1998.': 'लक्ष्य −1998 ते 1998 दरम्यान ठेवा.',
   'Complete the sentence': 'वाक्य पूर्ण करा',
   'Missing term': 'गाळलेला शब्द',
-  'Check recall': 'उत्तर तपासा',
+  'Check recall': 'आठवलेले उत्तर तपासा',
   'Exact match': 'अचूक उत्तर',
   'Review the source': 'मूळ मजकूर वाचा',
   Passage: 'उतारा',
@@ -313,7 +316,7 @@ export default {
   'Reasoning rubric': 'तर्काचे निकष',
   'Your reasoning': 'तुमचा तर्क',
   'Share my reasoning and answers with anyone who attempts this link.':
-    'या लिंकवर प्रयत्न करणाऱ्या सर्वांना माझा तर्क आणि उत्तरे दाखवा.',
+    'या लिंकवरील प्रश्न सोडवून पाहणाऱ्या सर्वांना माझा तर्क आणि उत्तरे दाखवा.',
   'Use synthetic examples only. Unshared reasoning stays in this tab until you leave or reload.':
     'फक्त काल्पनिक उदाहरणे वापरा. शेअर न केलेला तर्क पान सोडेपर्यंत किंवा पुन्हा उघडेपर्यंत याच टॅबमध्ये राहतो.',
   'Invite a friend': 'मित्राला आमंत्रित करा',
@@ -358,7 +361,7 @@ export default {
   'Watch demo': 'डेमो व्हिडिओ पाहा',
   'Delete this guest’s history and shared challenges? This cannot be undone.':
     'या अतिथीची प्रगती आणि शेअर केलेली आव्हाने हटवायची? हे पूर्ववत करता येणार नाही.',
-  Keep: 'ठेवा',
+  Keep: 'प्रगती कायम ठेवा',
   'Delete permanently': 'कायमचे हटवा',
   'Delete progress': 'प्रगती हटवा',
   'Use voice': 'आवाज वापरा',
@@ -367,7 +370,7 @@ export default {
   'Demo uses a fixed sample transcript regardless of the recording. No upload to Sarvam.':
     'डेमोमध्ये प्रत्येक ध्वनिमुद्रणासाठी ठरलेला नमुना मजकूर दिसेल. आवाज Sarvam ला पाठवला जात नाही.',
   'Saaras transcribes this clip. The app does not save your recording.':
-    'Saaras आवाजाचे लिप्यंतरण करते. ॲप रेकॉर्डिंग जतन करत नाही.',
+    'Saaras या ध्वनिफितीतले बोलणे मजकुरात रूपांतरित करते. हे ॲप तुमचे रेकॉर्डिंग जतन करत नाही.',
   'Allow local audio processing': 'आवाजावर स्थानिक प्रक्रिया करण्यास परवानगी द्या',
   'Send this audio to Sarvam for transcription': 'लिप्यंतरणासाठी आवाज Sarvam ला पाठवा',
   'Stop recording': 'रेकॉर्डिंग थांबवा',
@@ -382,8 +385,8 @@ export default {
   'Pause audio': 'आवाज थांबवा',
   Replay: 'पुन्हा ऐका',
   'Demo voice': 'नमुना आवाज',
-  'Sends text to Bulbul': 'मजकूर Bulbul ला पाठवतो',
-  'Sends text to Bulbul · Audio link lasts 2 minutes': 'मजकूर Bulbul ला पाठवतो · आवाजाची लिंक 2 मिनिटांसाठी',
+  'Sends text to Bulbul': 'मजकूर Bulbul कडे पाठवला जातो',
+  'Sends text to Bulbul · Audio link lasts 2 minutes': 'मजकूर Bulbul कडे पाठवला जातो · ऑडिओ लिंक 2 मिनिटे चालेल',
   'Audio unavailable. Retry or read the text.': 'आवाज उपलब्ध नाही. पुन्हा प्रयत्न करा किंवा वाचा.',
   'Two pointers, explained in Marathi': 'दोन पॉइंटर्सचा मराठीतला धडा',
   '2:42 · Synthetic examples and demo feedback. English narration with captions in 11 languages.':

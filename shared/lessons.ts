@@ -141,7 +141,7 @@ export function lesson(id: Concept, l: Lang): Lesson {
           'A listener must be callable when the event arrives. Pass the function itself, without parentheses.',
         ),
         counterexample: t('If increment returns undefined, registering increment() adds no working handler.'),
-        nextQuestion: t('How many times will a single registered handler run?'),
+        nextQuestion: t('How many times does a handler registered once run per click?'),
       }
   }
 }

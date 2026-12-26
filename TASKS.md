@@ -39,8 +39,10 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 - [x] Complete eight diagnostic requests and [one live rerun](docs/benchmark-live.json). Of 24 cases, 14 matched the reference with the revised rubric and 10 with one-shot feedback. All 48 replies passed validation.
 - [x] [Replay saved decisions](tests/benchmark.test.ts) against an explicit denial of the order requirement. Keep the two corrected cases separate from live results.
 - [x] Prepare the 11-language source and captioned recording for GitHub and the local kit. Keep the original three-language site unchanged.
+- [x] Complete the [technical language review](LANGUAGE_REVIEW.md), including catalog checks, speech clips, captions, source links, native digits and language switching.
+- [ ] Ask fluent speakers to check wording, teaching clarity and pronunciation. Record only genuine reviews.
 - [ ] **Participant verification.** Confirm final team, contributor disclosures and current Discord rules, including the final submission procedure.
 - [x] Confirm approval to create and maintain a new public repository for this project.
 - [x] Publish the [source](https://github.com/Aadishah17/collablearn-bharat), reproduce the build from an anonymous clone and verify [Windows and Ubuntu CI](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml).
-- [x] Publish the approved [demo classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/), [online player](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) and [video release](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26).
+- [x] Publish the approved [demo classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/), [online player](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) and [video release](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review).
 - [ ] **Participant only.** Submit the final entry before the deadline. Leaderboard updates and social posts are separate.

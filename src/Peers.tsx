@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Copy, RefreshCw, UsersRound } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, Status, useAction } from './api'
-import { Brand, Mode, Theme } from './Setup'
+import { Brand, Mode, Theme, usePageLanguage } from './Setup'
 import { Question } from './Question'
 import { lesson } from '../shared/lessons'
 import {
@@ -152,7 +152,8 @@ export function ChallengePage({ state }: { state: State }) {
     gcTime: 0,
   })
   const c = query.data
-  const l = c?.language ?? state.profile?.language ?? 'en'
+  const l = c?.language ?? language ?? 'en'
+  usePageLanguage(l)
   const t = tr(l)
   const back = state.profile ? '/peers' : '/'
   const url = window.location.origin + '/challenge/' + id

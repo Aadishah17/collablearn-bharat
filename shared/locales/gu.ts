@@ -1,4 +1,5 @@
 export default {
+  Array: 'સંખ્યાઓની યાદી',
   Target: 'લક્ષ્ય',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'બંને છેડાથી શરૂ કરો. પહેલાં કયો પોઇન્ટર ખસશે? એક પગલા પછીનો સરવાળો લખો.',
@@ -31,7 +32,7 @@ export default {
     'દરેક ક્લિકે add એકવાર ચાલે તે માટે listener માં કઈ દલીલ આપશો? છેલ્લે n નું મૂલ્ય લખો.',
   'The rule works for every array.': 'આ નિયમ દરેક array પર ચાલે છે.',
   'Discarding the wrong endpoint can hide a valid pair.': 'ખોટો છેડો કાઢવાથી સાચી જોડી ચૂકી જવાય.',
-  'Practice hint · ': 'અભ્યાસનો સંકેત · ',
+  'Practice hint · {question}': 'અભ્યાસનો સંકેત · {question}',
   'Two pointers': 'બે પોઇન્ટર',
   'Binary search': 'બાઇનરી સર્ચ',
   'Bubble sort': 'બબલ સૉર્ટ',
@@ -51,7 +52,7 @@ export default {
   'The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.':
     'જોડીના આ નિયમ માટે array ચડતા ક્રમમાં ગોઠવેલો હોવો જોઈએ. ક્રમ વગર પોઇન્ટર સાચી જોડી ચૂકી શકે છે.',
   'In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.':
-    '[4, 1, 5, 3] માં 6 શોધતાં 1 સાથે જોડાય તે પહેલાં 5 નીકળી જાય છે.',
+    '[4, 1, 5, 3] માં 6 નો સરવાળો શોધતી વખતે 1 અને 5 ની જોડી ચકાસતાં પહેલાં જ 5 બાકાત થઈ જાય છે.',
   'How could you put the values in an order where each move is safe?':
     'દરેક પગલું સલામત હોય તે માટે મૂલ્યો કેવી રીતે ગોઠવશો?',
   'In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.':
@@ -159,7 +160,8 @@ export default {
     'ઇવેન્ટ આવે ત્યારે listener ને બોલાવી શકાય તેવું હોવું જોઈએ. કૌંસ વગર ફંક્શન જ આપો.',
   'If increment returns undefined, registering increment() adds no working handler.':
     'જો increment પરત undefined આપે તો increment() નોંધવાથી કામ કરતું handler ઉમેરાતું નથી.',
-  'How many times will a single registered handler run?': 'એકવાર નોંધેલું handler કેટલી વાર ચાલશે?',
+  'How many times does a handler registered once run per click?':
+    'એક વાર નોંધાયેલું handler દરેક ક્લિક પર કેટલી વાર ચાલશે?',
   'Trace each step.': 'દરેક પગલું જુઓ.',
   'Predict the next step before running.': 'ચલાવતાં પહેલાં આગળનું પગલું વિચારો.',
   'Find a boundary case.': 'સીમાનું ઉદાહરણ શોધો.',
@@ -198,7 +200,7 @@ export default {
   'Start lesson': 'પાઠ શરૂ કરો',
   Review: 'પુનરાવર્તન',
   'Your roadmap': 'તમારો અભ્યાસપથ',
-  'After ': 'આ પછી · ',
+  'After {lesson}': '{lesson} પાઠ પછી',
   'Recent practice': 'તાજેતરનો અભ્યાસ',
   'Answer a lesson check to start your timeline.': 'અભ્યાસનો ઇતિહાસ શરૂ કરવા પાઠના પ્રશ્નનો જવાબ આપો.',
   'Pointer move': 'પોઇન્ટરની હિલચાલ',
@@ -238,7 +240,7 @@ export default {
   'Change input': 'ઇનપુટ બદલો',
   'Sorted. Every adjacent pair is in order.': 'ગોઠવાઈ ગયું. દરેક પડોશી જોડી યોગ્ય ક્રમમાં છે.',
   'The search ended. No match exists.': 'શોધ પૂરી. કોઈ મેળ નથી.',
-  'Search failed. It missed ': 'શોધ નિષ્ફળ. રહી ગયું · ',
+  'Search failed. It missed {match}.': 'શોધમાં આ જવાબ ચૂકી ગયા — {match}.',
   'Swap this pair': 'જોડી બદલો',
   'Keep this pair': 'જોડી રાખો',
   'Match found': 'મેળ મળ્યો',
@@ -260,7 +262,7 @@ export default {
   Apply: 'લાગુ કરો',
   'Enter 2–10 integers from −999 to 999 separated by commas.':
     '−999 થી 999 વચ્ચેના 2–10 પૂર્ણાંક અલ્પવિરામથી અલગ કરીને લખો.',
-  ' Target range −1998 to 1998.': ' લક્ષ્યની સીમા −1998 થી 1998.',
+  'Target range −1998 to 1998.': 'લક્ષ્યની સીમા −1998 થી 1998.',
   'Complete the sentence': 'વાક્ય પૂરું કરો',
   'Missing term': 'ખૂટતો શબ્દ',
   'Check recall': 'યાદશક્તિ ચકાસો',

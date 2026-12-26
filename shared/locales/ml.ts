@@ -1,4 +1,5 @@
 export default {
+  Array: 'സംഖ്യകളുടെ പട്ടിക',
   Target: 'ലക്ഷ്യം',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'രണ്ടറ്റത്തുനിന്നും തുടങ്ങുക. ആദ്യം ഏത് പോയിന്റർ നീക്കും? ഒരു നീക്കത്തിനു ശേഷമുള്ള തുക എഴുതുക.',
@@ -31,7 +32,7 @@ export default {
     'ഓരോ ക്ലിക്കിലും add ഒരു തവണ പ്രവർത്തിക്കാൻ ലിസണറിന് എന്ത് നൽകണം? അവസാനത്തെ n എഴുതുക.',
   'The rule works for every array.': 'ഏത് അറേയിലും ഈ നിയമം പ്രവർത്തിക്കും.',
   'Discarding the wrong endpoint can hide a valid pair.': 'തെറ്റായ അറ്റം ഒഴിവാക്കിയാൽ ശരിയായ ജോഡി നഷ്ടപ്പെടാം.',
-  'Practice hint · ': 'പരിശീലനത്തിനൊരു സൂചന · ',
+  'Practice hint · {question}': 'പരിശീലനത്തിനൊരു സൂചന · {question}',
   'Two pointers': 'രണ്ട് പോയിന്ററുകൾ',
   'Binary search': 'ബൈനറി തിരച്ചിൽ',
   'Bubble sort': 'ബബിൾ സോർട്ട്',
@@ -51,7 +52,7 @@ export default {
   'The array must be sorted in ascending order for this pair-sum rule. Without that order, a pointer can skip a valid pair.':
     'ജോഡിയുടെ തുക കണ്ടെത്താൻ ഈ നിയമം ഉപയോഗിക്കുമ്പോൾ അറേ ആരോഹണക്രമത്തിൽ ആയിരിക്കണം. ക്രമമില്ലെങ്കിൽ പോയിന്റർ ശരിയായ ജോഡി വിട്ടുപോയേക്കാം.',
   'In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.':
-    '[4, 1, 5, 3] ൽ 6 അന്വേഷിക്കുമ്പോൾ 1 ൽ എത്തും മുമ്പേ 5 ഒഴിവാകും.',
+    '[4, 1, 5, 3] ൽ തുക 6 ആകുന്ന ജോഡി തിരയുമ്പോൾ 1 ഉം 5 ഉം ഒരുമിച്ച് പരിശോധിക്കും മുമ്പേ 5 ഒഴിവാക്കുന്നു.',
   'How could you put the values in an order where each move is safe?':
     'ഓരോ നീക്കവും സുരക്ഷിതമാകാൻ സംഖ്യകളെ എങ്ങനെ അടുക്കാം?',
   'In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.':
@@ -165,7 +166,8 @@ export default {
     'ഇവന്റ് വരുമ്പോൾ വിളിക്കാൻ കഴിയുന്നതാകണം ലിസണർ. വലയങ്ങൾ ചേർക്കാതെ ഫങ്ഷൻ തന്നെ കൈമാറുക.',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment മടക്കിനൽകുന്നത് undefined ആണെങ്കിൽ increment() രജിസ്റ്റർ ചെയ്താൽ പ്രവർത്തിക്കുന്ന ഹാൻഡ്ലർ ലഭിക്കില്ല.',
-  'How many times will a single registered handler run?': 'ഒരിക്കൽ രജിസ്റ്റർ ചെയ്ത ഹാൻഡ്ലർ എത്ര തവണ പ്രവർത്തിക്കും?',
+  'How many times does a handler registered once run per click?':
+    'ഒരു തവണ രജിസ്റ്റർ ചെയ്ത handler ഓരോ ക്ലിക്കിലും എത്ര തവണ പ്രവർത്തിക്കും?',
   'Trace each step.': 'ഓരോ ചുവടും പിന്തുടരുക.',
   'Predict the next step before running.': 'പ്രവർത്തിപ്പിക്കും മുമ്പ് അടുത്ത ചുവട് പ്രവചിക്കുക.',
   'Find a boundary case.': 'ഒരു അതിർത്തി സാഹചര്യം കണ്ടെത്തുക.',
@@ -205,7 +207,7 @@ export default {
   'Start lesson': 'പാഠം തുടങ്ങുക',
   Review: 'ആവർത്തിക്കുക',
   'Your roadmap': 'നിങ്ങളുടെ പഠനപാത',
-  'After ': 'ഇതിനുശേഷം · ',
+  'After {lesson}': '{lesson} എന്ന പാഠത്തിന് ശേഷം',
   'Recent practice': 'സമീപകാല പരിശീലനം',
   'Answer a lesson check to start your timeline.': 'പുരോഗതി കണ്ടുതുടങ്ങാൻ പാഠത്തിലെ ഒരു പരിശോധനാ ചോദ്യത്തിന് ഉത്തരം നൽകുക.',
   'Pointer move': 'പോയിന്ററിന്റെ നീക്കം',
@@ -245,7 +247,7 @@ export default {
   'Change input': 'ഇൻപുട്ട് മാറ്റുക',
   'Sorted. Every adjacent pair is in order.': 'ക്രമത്തിലായി. അടുത്തടുത്തുള്ള എല്ലാ ജോഡികളും ശരിയായ ക്രമത്തിലാണ്.',
   'The search ended. No match exists.': 'തിരച്ചിൽ തീർന്നു. പൊരുത്തം ഇല്ല.',
-  'Search failed. It missed ': 'തിരച്ചിൽ പരാജയപ്പെട്ടു. വിട്ടുപോയത് · ',
+  'Search failed. It missed {match}.': 'തിരച്ചിലിൽ ഈ ഉത്തരം വിട്ടുപോയി — {match}.',
   'Swap this pair': 'ഈ ജോഡിയുടെ സ്ഥാനം മാറ്റുക',
   'Keep this pair': 'ഈ ജോഡി അതുപോലെ വയ്ക്കുക',
   'Match found': 'പൊരുത്തം കിട്ടി',
@@ -269,7 +271,7 @@ export default {
   Apply: 'പ്രയോഗിക്കുക',
   'Enter 2–10 integers from −999 to 999 separated by commas.':
     '−999 മുതൽ 999 വരെയുള്ള 2–10 പൂർണ്ണസംഖ്യകൾ കോമ കൊണ്ട് വേർതിരിച്ച് നൽകുക.',
-  ' Target range −1998 to 1998.': ' ലക്ഷ്യത്തിന്റെ പരിധി −1998 മുതൽ 1998 വരെ.',
+  'Target range −1998 to 1998.': 'ലക്ഷ്യത്തിന്റെ പരിധി −1998 മുതൽ 1998 വരെ.',
   'Complete the sentence': 'വാക്യം പൂർത്തിയാക്കുക',
   'Missing term': 'വിട്ടുപോയ പദം',
   'Check recall': 'ഓർമ്മ പരിശോധിക്കുക',
@@ -327,7 +329,7 @@ export default {
   'Reasoning rubric': 'ചിന്താരീതിയുടെ മാനദണ്ഡങ്ങൾ',
   'Your reasoning': 'നിങ്ങളുടെ ന്യായം',
   'Share my reasoning and answers with anyone who attempts this link.':
-    'ഈ ലിങ്ക് വഴി ഉത്തരം നൽകുന്ന എല്ലാവരുമായും എന്റെ ന്യായവും ഉത്തരങ്ങളും പങ്കിടുക.',
+    'ഈ ലിങ്കിലൂടെ ചോദ്യം പരിഹരിക്കാൻ ശ്രമിക്കുന്ന എല്ലാവരുമായും എന്റെ വിശദീകരണവും ഉത്തരങ്ങളും പങ്കിടുക.',
   'Use synthetic examples only. Unshared reasoning stays in this tab until you leave or reload.':
     'കൃത്രിമമായി തയ്യാറാക്കിയ ഉദാഹരണങ്ങൾ മാത്രം ഉപയോഗിക്കുക. പങ്കിടാത്ത വിശദീകരണം പേജ് വിടുകയോ വീണ്ടും തുറക്കുകയോ ചെയ്യുന്നതുവരെ ഈ ടാബിൽ മാത്രം തുടരും.',
   'Invite a friend': 'കൂട്ടുകാരെ ക്ഷണിക്കുക',

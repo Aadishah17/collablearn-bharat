@@ -6,9 +6,9 @@ Built for **Learn a New Skill** at the [Sarvam AI Year-End Hackathon 2026](https
 
 [![Windows and Ubuntu classroom tests](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml)
 
-[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26)
+[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review)
 
-**For all 11 languages, [run this release locally](#run-locally).** The hosted classroom retains its three original languages. The [downloadable video](https://github.com/Aadishah17/collablearn-bharat/releases/download/demo-2026-12-26/CollabLearn-Bharat-11-languages.mp4) has captions in all 11.
+**For all 11 languages, [run this release locally](#run-locally).** The hosted classroom retains its three original languages. The [downloadable video](https://github.com/Aadishah17/collablearn-bharat/releases/download/classroom-language-review/CollabLearn-Bharat-11-languages.mp4) has captions in all 11. [Independent review by fluent speakers](LANGUAGE_REVIEW.md) remains open.
 
 The hosted classroom and video use **labeled demo mode**. Teacher feedback and speech use synthetic examples or local rules. The algorithms, check scoring, progress and cross-device peer challenges run on the server or in the browser. Use synthetic content only. For live inference, follow the [local setup](#enable-sarvam-on-the-server).
 
@@ -16,7 +16,7 @@ A learner says, “दोन पॉइंटर्स कोणत्याह�
 
 ![Marathi classroom showing the missed pair, the learner's claim, feedback and a separate check](docs/screenshots/countermr.png)
 
-[Run the judging demo](DEMO_SCRIPT.md) · [Architecture and API](ARCHITECTURE.md) · [Evaluation](EVALUATION.md) · [Test evidence](TESTING.md) · [Acceptance ledger](TASKS.md) · [Release checklist](DEPLOYMENT.md)
+[Run the judging demo](DEMO_SCRIPT.md) · [Architecture and API](ARCHITECTURE.md) · [Evaluation](EVALUATION.md) · [Test evidence](TESTING.md) · [Language review](LANGUAGE_REVIEW.md) · [Acceptance ledger](TASKS.md) · [Release checklist](DEPLOYMENT.md)
 
 ## Run locally
 

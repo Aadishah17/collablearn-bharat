@@ -1,6 +1,6 @@
 # Release and submission checklist
 
-[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26)
+[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review)
 
 [Public source](https://github.com/Aadishah17/collablearn-bharat) and hosting are approved. The 11-language version ships through GitHub and the local kit. The original English, Hindi and Marathi site stays in place. Its service is locked to demo mode and contains no live credentials. The participant retains control of submission.
 
@@ -14,6 +14,14 @@ Public rules checked again on 26 December 2026 against [Sarvam’s event page](h
 - [ ] Check the final list against each teammate’s Luma registration. Registration is closed. Solo work or up to four people is allowed, and each teammate needs prior registration. See the [registration and teams FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
 - [ ] Read the latest Discord `#rules` and the organizer’s final instructions. Check any conditions about prior ideas, AI-assisted work, licensing or team eligibility. The public FAQ directs participants to Discord for the final procedure.
 - [x] Record current contributions and [conceptual inspiration](README.md#origin-and-credits). Only the earlier project's README was consulted for the reference. Recheck disclosures if the team or organizer requirements change.
+
+### Final submission and leaderboard updates
+
+The [FAQ](https://www.sarvam.ai/year-end-hackathon/faq) says the final entry names **all teammates**, the **problem statement** and **one track**. It says a team form is expected one or two days before the end. Use one consistent team name for any progress updates. The [registration listing](https://luma.com/b6qvpfh5) and FAQ should be rechecked if the schedule changes.
+
+The [organizer's progress form](https://www.sarvam.ai/year-end-hackathon) asks for the Luma email, a public GitHub URL and at least one product. It gives leaderboard credit only. The leaderboard accounts for 10% of the score. Judges review every entry for the other 90%. A build checkpoint, a progress update and the final project are separate.
+
+The final destination, exact fields, length limits, video rules, file specifications and any required rights declarations await the organizer's instructions. The public materials reviewed on 26 December do not establish those details. Use only the official announcement from the server linked in the FAQ. Keep registration details, reviewer identities and access credentials private.
 
 ## Public repository
 
@@ -64,7 +72,7 @@ The local service uses one persistent SQLite file. Static hosting alone cannot s
 - [x] Complete the 48-request [live comparison](EVALUATION.md) with retries disabled. No credits were purchased.
 - [x] Record the eight diagnostics and the 48-request rerun separately from the initial run and subsequent offline replay. The revised rubric matched 14/24 labels, with no rejected responses. See [Evaluation](EVALUATION.md).
 - [x] Verify the 11-language video and standalone captions against all 484 source cues. Keep the hosted classroom and hosted player on their original three languages.
-- [ ] Verify voice quality and multilingual content with fluent speakers.
+- [ ] Verify voice quality and multilingual content with fluent speakers using the [review checklist](LANGUAGE_REVIEW.md).
 - [ ] Before any public live configuration, rotate any credential shared in a conversation, set billing limits and require protected access. Leave the public demo in demo mode.
 
 ## Final handoff for the participant

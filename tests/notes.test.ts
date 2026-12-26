@@ -2,11 +2,50 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { serve } from './http.ts'
+import { termParts } from '../shared/course.ts'
 
 const text = 'A sorted array keeps the smallest value on the left.\nBinary search compares the middle value.'
 const consent = { 'X-Consent': 'yes' }
 const plain = (body: string | Uint8Array<ArrayBuffer>) => new Blob([body], { type: 'text/plain' })
 const image = () => new Blob([readFileSync('public/sample-page.png')], { type: 'image/png' })
+test('Indic recall cards preserve joined words, paragraph references and complete word boundaries', async (t) => {
+  const { request } = await serve(t, { mode: 'demo' })
+  const joined = 'വിദ്യാര്‍ഥികള്‍'
+  const edge = 'का '.repeat(139) + 'प्रशिक्षणासाठी वेळ लागतो.'
+  const text = joined + ' പഠിക്കും.\n' + edge
+  const cards = await (await request('notes', { text }, consent)).json()
+  assert.equal(cards.length, 2)
+  assert.equal(cards[0].gap, joined)
+  assert.equal(cards[1].passage, 2)
+  assert.equal(cards[1].excerpt, 'का '.repeat(139).trim())
+  assert.equal(termParts('कमल कम और कमल', 'कम').join('_____'), 'कमल _____ और कमल')
+  assert.equal(termParts('this is his list', 'is').join('_____'), 'this _____ his list')
+  assert.equal(termParts('वचन न न न', 'न न').join('_____'), 'वचन _____ न')
+  assert.deepEqual(termParts('two words', ''), ['two words'])
+})
+
+test('a provider cannot blank just part of a joined word or a combining mark', async (t) => {
+  const excerpt = 'माझ्या  भाषेत शिकूया.'
+  let gap = 'माझ'
+  const { request } = await serve(t, {
+    transport: async () =>
+      Response.json({
+        choices: [
+          {
+            finish_reason: 'stop',
+            message: {
+              content: JSON.stringify({ cards: [{ passage: 1, excerpt, gap }] }),
+            },
+          },
+        ],
+      }),
+  })
+  assert.equal((await request('notes', { text: excerpt }, consent)).status, 502)
+  gap = 'माझ्या '
+  assert.equal((await request('notes', { text: excerpt }, consent)).status, 502)
+  gap = 'माझ्या'
+  assert.equal((await request('notes', { text: excerpt }, consent)).status, 200)
+})
 test('text import is editable and practice only quotes real passages', async (t) => {
   const { request } = await serve(t, { mode: 'demo' })
   assert.equal((await request('extract', plain(text))).status, 403)

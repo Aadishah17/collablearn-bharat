@@ -45,7 +45,7 @@ test('all nine lessons unlock in sequence, survive refresh and keep skill progre
       await expect(page.getByText('Misconception', { exact: true })).toBeVisible()
       if (skill === 'DSA' && i > 0) {
         await page.getByRole('button', { name: 'Run in lab' }).click()
-        if (i === 1) await expect(page.locator('.comparison')).toContainText('It missed 9')
+        if (i === 1) await expect(page.locator('.comparison')).toContainText('It missed A[0] = 9')
         else {
           await expect(page.locator('.array strong')).toHaveText(['2', '1', '3'])
           await expect(page.getByRole('button', { name: 'Step' })).toBeEnabled()

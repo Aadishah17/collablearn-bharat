@@ -2,7 +2,7 @@
 
 **2 minutes 42 seconds · Learn a New Skill · Marathi DSA**
 
-[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26)
+[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review)
 
 The key moment is a learner seeing exactly which decision lost a valid pair. Keep the comparison and the student's explanation visible together.
 
@@ -28,7 +28,7 @@ The key moment is a learner seeing exactly which decision lost a valid pair. Kee
 
 ### Presenter reference
 
-Answers accept either `1` or `१`. On the challenge page each learner can switch languages while keeping the same input and their draft. Try a Hindi question alongside the original Marathi explanation. The recording predates the challenge switcher and expanded onboarding. The hosted classroom and its player offer English, Hindi and Marathi. For all 11 languages, run the app locally and open `/demo` or [download the captioned MP4](https://github.com/Aadishah17/collablearn-bharat/releases/download/demo-2026-12-26/CollabLearn-Bharat-11-languages.mp4). Each SRT is available separately on GitHub.
+Answers accept either `1` or `१`. On the challenge page each learner can switch languages while keeping the same input and their draft. Try a Hindi question alongside the original Marathi explanation. The recording predates the challenge switcher, expanded onboarding and the language edits. The updated captions clarify the opening sum and why an unordered search can fail. The hosted classroom and its player offer English, Hindi and Marathi. For all 11 languages, run the app locally and open `/demo` or [download the captioned MP4](https://github.com/Aadishah17/collablearn-bharat/releases/download/classroom-language-review/CollabLearn-Bharat-11-languages.mp4). Each SRT is available separately on GitHub.
 
 The first ordering check in a fresh guest session is `[8, 1, 6, 7]`, target `7`. The verified solution is `[1, 6, 7, 8] → 1 + 6 = 7`. The worked answer appears after the attempt. If the learner already mentioned sortedness, the system may ask which pointer moves instead. Follow the displayed problem. For the first movement check, `[1, 2, 4, 6, 9]` with target `13`, the first move is `L + 1` and the next sum is `11`.
 

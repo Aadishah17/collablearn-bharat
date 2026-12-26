@@ -1,9 +1,10 @@
 export default {
+  Array: 'ಸಂಖ್ಯೆಗಳ ಪಟ್ಟಿ',
   Target: 'ಗುರಿ',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'ಎರಡೂ ತುದಿಗಳಿಂದ ಪ್ರಾರಂಭಿಸಿ. ಮೊದಲು ಯಾವ ಪಾಯಿಂಟರ್ ಚಲಿಸುತ್ತದೆ? ಒಂದು ಹೆಜ್ಜೆಯ ನಂತರದ ಮೊತ್ತ ಬರೆಯಿರಿ.',
   'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.':
-    'ಜೋಡಿಯ ಮೊತ್ತದ ನಿಯಮ ಬಳಸುವ ಮೊದಲು ಏನು ಮಾಡಬೇಕು? ಸರಿಯಾದ ಜೋಡಿಯಲ್ಲಿನ ಚಿಕ್ಕ ಸಂಖ್ಯೆ ಬರೆಯಿರಿ.',
+    'ಈ ನಿಯಮದಿಂದ ಜೋಡಿಯನ್ನು ಹುಡುಕುವ ಮೊದಲು ಏನು ಮಾಡಬೇಕು? ಸರಿಯಾದ ಜೋಡಿಯಲ್ಲಿನ ಚಿಕ್ಕ ಸಂಖ್ಯೆಯನ್ನು ಬರೆಯಿರಿ.',
   'Keep the original order': 'ಮೂಲ ಕ್ರಮ ಉಳಿಸಿ',
   'Sort in ascending order': 'ಏರಿಕೆ ಕ್ರಮದಲ್ಲಿ ಜೋಡಿಸಿ',
   'Remove the last value': 'ಕೊನೆಯ ಮೌಲ್ಯ ತೆಗೆದುಹಾಕಿ',
@@ -31,7 +32,7 @@ export default {
     'ಪ್ರತಿ ಕ್ಲಿಕ್‌ಗೆ add ಒಮ್ಮೆ ನಡೆಯಲು ಯಾವ listener ಮೌಲ್ಯ ನೀಡಬೇಕು? ಅಂತಿಮ n ಬರೆಯಿರಿ.',
   'The rule works for every array.': 'ಈ ನಿಯಮ ಎಲ್ಲ array ಗಳಿಗೂ ಅನ್ವಯಿಸುತ್ತದೆ.',
   'Discarding the wrong endpoint can hide a valid pair.': 'ತಪ್ಪು ತುದಿ ತೆಗೆದರೆ ಸರಿಯಾದ ಜೋಡಿ ತಪ್ಪಬಹುದು.',
-  'Practice hint · ': 'ಅಭ್ಯಾಸದ ಸುಳಿವು · ',
+  'Practice hint · {question}': 'ಅಭ್ಯಾಸದ ಸುಳಿವು · {question}',
   'Two pointers': 'ಎರಡು ಪಾಯಿಂಟರ್‌ಗಳು',
   'Binary search': 'ಬೈನರಿ ಹುಡುಕಾಟ',
   'Bubble sort': 'ಬಬಲ್ ಸೋರ್ಟ್',
@@ -161,7 +162,8 @@ export default {
     'ಘಟನೆ ಬಂದಾಗ listener ಅನ್ನು ಕರೆಯಲು ಸಾಧ್ಯವಾಗಬೇಕು. ಆವರಣ ಚಿಹ್ನೆ ಇಲ್ಲದೆ ಫಂಕ್ಷನ್ ಅನ್ನೇ ಕೊಡಿ.',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment ಮರಳಿಸುವುದು undefined ಆಗಿದ್ದರೆ increment() ನೋಂದಾಯಿಸುವುದರಿಂದ ಕೆಲಸ ಮಾಡುವ handler ಸೇರುವುದಿಲ್ಲ.',
-  'How many times will a single registered handler run?': 'ಒಮ್ಮೆ ನೋಂದಾಯಿಸಿದ handler ಎಷ್ಟು ಬಾರಿ ನಡೆಯುತ್ತದೆ?',
+  'How many times does a handler registered once run per click?':
+    'ಒಮ್ಮೆ ನೋಂದಾಯಿಸಿದ handler ಪ್ರತಿ ಕ್ಲಿಕ್‌ಗೆ ಎಷ್ಟು ಬಾರಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ?',
   'Trace each step.': 'ಪ್ರತಿ ಹೆಜ್ಜೆ ಗಮನಿಸಿ.',
   'Predict the next step before running.': 'ಚಲಾಯಿಸುವ ಮೊದಲು ಮುಂದಿನ ಹೆಜ್ಜೆ ಊಹಿಸಿ.',
   'Find a boundary case.': 'ಮಿತಿಯ ಉದಾಹರಣೆ ಹುಡುಕಿ.',
@@ -200,7 +202,7 @@ export default {
   'Start lesson': 'ಪಾಠ ಆರಂಭಿಸಿ',
   Review: 'ಮರುನೋಟ',
   'Your roadmap': 'ನಿಮ್ಮ ಕಲಿಕೆಯ ಹಾದಿ',
-  'After ': 'ಇದರ ನಂತರ · ',
+  'After {lesson}': '{lesson} ಪಾಠದ ನಂತರ',
   'Recent practice': 'ಇತ್ತೀಚಿನ ಅಭ್ಯಾಸ',
   'Answer a lesson check to start your timeline.': 'ಅಭ್ಯಾಸದ ಇತಿಹಾಸ ಪ್ರಾರಂಭಿಸಲು ಪಾಠದ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿ.',
   'Pointer move': 'ಪಾಯಿಂಟರ್ ಚಲನೆ',
@@ -240,7 +242,7 @@ export default {
   'Change input': 'ಇನ್‌ಪುಟ್ ಬದಲಿಸಿ',
   'Sorted. Every adjacent pair is in order.': 'ಕ್ರಮದಲ್ಲಿದೆ. ಅಕ್ಕಪಕ್ಕದ ಪ್ರತಿ ಜೋಡಿಯೂ ಸರಿಯಾದ ಕ್ರಮದಲ್ಲಿದೆ.',
   'The search ended. No match exists.': 'ಹುಡುಕಾಟ ಮುಗಿದಿದೆ. ಹೊಂದಾಣಿಕೆ ಇಲ್ಲ.',
-  'Search failed. It missed ': 'ಹುಡುಕಾಟ ವಿಫಲ. ತಪ್ಪಿದ ಉತ್ತರ · ',
+  'Search failed. It missed {match}.': 'ಹುಡುಕಾಟದಲ್ಲಿ {match} ಎಂಬ ಉತ್ತರ ತಪ್ಪಿಹೋಯಿತು.',
   'Swap this pair': 'ಸ್ಥಾನ ಬದಲಿಸಿ',
   'Keep this pair': 'ಹೀಗೆಯೇ ಇಡಿ',
   'Match found': 'ಹೊಂದಾಣಿಕೆ ಸಿಕ್ಕಿದೆ',
@@ -263,7 +265,7 @@ export default {
   Apply: 'ಅನ್ವಯಿಸಿ',
   'Enter 2–10 integers from −999 to 999 separated by commas.':
     '−999 ರಿಂದ 999 ವರೆಗಿನ 2–10 ಪೂರ್ಣಾಂಕಗಳನ್ನು ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿ ಬರೆಯಿರಿ.',
-  ' Target range −1998 to 1998.': ' ಗುರಿಯ ವ್ಯಾಪ್ತಿ −1998 ರಿಂದ 1998.',
+  'Target range −1998 to 1998.': 'ಗುರಿಯ ವ್ಯಾಪ್ತಿ −1998 ರಿಂದ 1998.',
   'Complete the sentence': 'ವಾಕ್ಯ ಪೂರ್ಣಗೊಳಿಸಿ',
   'Missing term': 'ತಪ್ಪಿದ ಪದ',
   'Check recall': 'ನೆನಪು ಪರೀಕ್ಷಿಸಿ',

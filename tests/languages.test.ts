@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { concepts, languages, names } from '../shared/course.ts'
+import { concepts, languages, names, tr } from '../shared/course.ts'
+import hi from '../shared/locales/hi.ts'
 import { lesson, sampleClaim } from '../shared/lessons.ts'
 import { language } from '../shared/contracts.ts'
 import { parseArray, parseInteger } from '../shared/trace.ts'
@@ -13,6 +14,29 @@ import { encodeWav } from '../shared/audio.ts'
 
 const supported = ['en', 'hi', 'mr', 'ta', 'te', 'bn', 'gu', 'kn', 'ml', 'pa', 'or']
 const zeros = [...'0००௦౦০૦೦൦੦୦']
+
+test('catalogs preserve placeholders, code, equations, limits and lesson examples', async () => {
+  const tokens = (s: string) =>
+    s
+      .match(
+        /\{\w+\}|\[[0-9, LR]+\]|a\[-?\d+\]|range\([^)]+\)|IndexError|<button type="button">|<div>|addEventListener\("click", increment\)|(?:add|increment)\(\)|total (?:\+= x|= 0)|mid [−+] 1|L > R|(?:stop|n) − 1|content-box|border-box|45|6,000|1,200|1998|Sarvam|Saaras|Bulbul|Document AI|\b(?:Tab|Space|HTML|API|Python|CSS|PNG|L|R|DSA)\b/g,
+      )
+      ?.sort() ?? []
+  const keys = Object.keys(hi).sort()
+  for (const l of languages.slice(1)) {
+    const catalog: Record<string, string> = (await import(`../shared/locales/${l}.ts`)).default
+    assert.deepEqual(Object.keys(catalog).sort(), keys)
+    for (const key of keys) {
+      const message = catalog[key]
+      assert.ok(message.trim() && !message.includes('�'), l + ' ' + key)
+      assert.equal(message.trim(), message, l + ' ' + key)
+      assert.deepEqual(tokens(message), tokens(key), l + ' ' + key)
+      if (key.includes('Enter or Space')) assert.match(message, /\bEnter\b/, l)
+    }
+    assert.notEqual(tr(l)('Array'), 'Array')
+    assert.ok(tr(l)('Search failed. It missed {match}.').includes('{match}'))
+  }
+})
 
 test('the offline tutor understands native paraphrases as well as its fixed recordings', () => {
   const trials = {
@@ -75,9 +99,15 @@ test('the offline tutor understands native paraphrases as well as its fixed reco
       demoHint('pair', { language: l, skill: 'dsa', level: 'beginner', goal: 'basics' }, why),
       lesson('pair', l).failure,
     )
+  }
+})
+
+test('the offline tutor distinguishes all lesson explanations from their sample misconceptions', () => {
+  for (const l of languages) {
     for (const id of concepts) {
-      const body = lesson(id, l).body
-      assert.equal(demoAssess(id, l, body).evidenceStatus, 'correct', l + ' ' + id)
+      const status = (claim: string) => demoAssess(id, l, claim).evidenceStatus
+      assert.equal(status(lesson(id, l).body), 'correct', l + ' ' + id)
+      assert.equal(status(sampleClaim(id, l)), 'incorrect', l + ' ' + id)
     }
   }
 })
@@ -109,8 +139,19 @@ test('all eleven languages have real lessons, checks, captions and offline audio
         assert.ok(readFileSync('public/spoken/' + l + '-' + id + '-' + part + '.mp3').length > 1000)
     }
     const captions = readFileSync('public/walkthrough/' + l + '.vtt', 'utf8')
+    const timing = (s: string) => s.match(/^.* --> .*$/gm)
+    assert.deepEqual(timing(captions), timing(readFileSync('public/walkthrough/en.vtt', 'utf8')))
     assert.equal(captions.match(/ --> /g)?.length, 44)
     assert.match(captions, script)
+    const cues = captions.trim().split(/\r?\n\r?\n/)
+    for (const [i, cue] of cues.slice(1).entries()) {
+      const [id, , ...lines] = cue.split(/\r?\n/)
+      assert.equal(Number(id), i + 1)
+      assert.ok(lines.length > 0 && lines.every((line) => line.trim() && !line.includes('�')))
+    }
+    if (l !== 'en') {
+      assert.ok(cues[9].includes('1 + 15 = 16') && cues[9].includes('10'), l)
+    }
   }
 })
 

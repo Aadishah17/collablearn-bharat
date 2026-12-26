@@ -1,10 +1,11 @@
 export default {
+  Array: 'ਸੰਖਿਆਵਾਂ ਦੀ ਸੂਚੀ',
   Target: 'ਟੀਚਾ',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'ਦੋਵੇਂ ਸਿਰਿਆਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪਹਿਲਾਂ ਕਿਹੜਾ ਪੁਆਇੰਟਰ ਹਿੱਲੇਗਾ? ਇੱਕ ਕਦਮ ਮਗਰੋਂ ਬਣਦਾ ਜੋੜ ਲਿਖੋ।',
   'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.':
-    'ਜੋੜੀ ਦੇ ਜੋੜ ਦਾ ਨਿਯਮ ਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਕੀ ਕਰਨਾ ਹੈ? ਸਹੀ ਜੋੜੀ ਦਾ ਛੋਟਾ ਅੰਕ ਲਿਖੋ।',
-  'Keep the original order': 'ਪਹਿਲਾ ਕ੍ਰਮ ਰੱਖੋ',
+    'ਇਸ ਨਿਯਮ ਨਾਲ ਜੋੜੀ ਲੱਭਣ ਤੋਂ ਪਹਿਲਾਂ ਕੀ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ? ਸਹੀ ਜੋੜੀ ਦੀ ਛੋਟੀ ਸੰਖਿਆ ਲਿਖੋ।',
+  'Keep the original order': 'ਮੂਲ ਕ੍ਰਮ ਰੱਖੋ',
   'Sort in ascending order': 'ਵਧਦੇ ਕ੍ਰਮ ਵਿੱਚ ਲਾਓ',
   'Remove the last value': 'ਆਖਰੀ ਮੁੱਲ ਹਟਾਓ',
   'With 0-based indices, which assignment follows the first comparison? Enter the new boundary index.':
@@ -29,8 +30,8 @@ export default {
   'Which listener argument runs add once per click? Enter the final n.':
     'ਹਰ ਕਲਿੱਕ ’ਤੇ add ਇੱਕ ਵਾਰ ਚਲਾਉਣ ਲਈ ਕਿਹੜਾ listener ਆਰਗੂਮੈਂਟ ਦੇਵੋਗੇ? ਅੰਤਿਮ n ਲਿਖੋ।',
   'The rule works for every array.': 'ਇਹ ਨਿਯਮ ਹਰ array ’ਤੇ ਚੱਲਦਾ ਹੈ।',
-  'Discarding the wrong endpoint can hide a valid pair.': 'ਗ਼ਲਤ ਸਿਰਾ ਹਟਾਉਣ ਨਾਲ ਸਹੀ ਜੋੜੀ ਰਹਿ ਸਕਦੀ ਹੈ।',
-  'Practice hint · ': 'ਅਭਿਆਸ ਲਈ ਇਸ਼ਾਰਾ · ',
+  'Discarding the wrong endpoint can hide a valid pair.': 'ਗ਼ਲਤ ਸਿਰਾ ਹਟਾਉਣ ਨਾਲ ਸਹੀ ਜੋੜੀ ਖੁੰਝ ਸਕਦੀ ਹੈ।',
+  'Practice hint · {question}': 'ਅਭਿਆਸ ਲਈ ਇਸ਼ਾਰਾ · {question}',
   'Two pointers': 'ਦੋ ਪੁਆਇੰਟਰ',
   'Binary search': 'ਬਾਈਨਰੀ ਖੋਜ',
   'Bubble sort': 'ਬਬਲ ਸੌਰਟ',
@@ -158,7 +159,8 @@ export default {
     'ਇਵੈਂਟ ਆਉਣ ’ਤੇ listener ਨੂੰ ਸੱਦ ਸਕਣਾ ਜ਼ਰੂਰੀ ਹੈ। ਬਰੈਕਟਾਂ ਤੋਂ ਬਿਨਾਂ ਫੰਕਸ਼ਨ ਆਪ ਦਿਓ।',
   'If increment returns undefined, registering increment() adds no working handler.':
     'ਜੇ increment ਦਾ ਨਤੀਜਾ undefined ਹੈ ਤਾਂ increment() ਦਰਜ ਕਰਕੇ ਕੋਈ ਚੱਲਦਾ handler ਨਹੀਂ ਜੁੜਦਾ।',
-  'How many times will a single registered handler run?': 'ਇੱਕ ਵਾਰ ਦਰਜ ਹੋਇਆ handler ਕਿੰਨੀ ਵਾਰ ਚੱਲੇਗਾ?',
+  'How many times does a handler registered once run per click?':
+    'ਇੱਕ ਵਾਰ ਦਰਜ ਕੀਤਾ handler ਹਰ ਕਲਿੱਕ ਉੱਤੇ ਕਿੰਨੀ ਵਾਰ ਚੱਲੇਗਾ?',
   'Trace each step.': 'ਹਰ ਕਦਮ ਦੇਖੋ।',
   'Predict the next step before running.': 'ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਅਗਲਾ ਕਦਮ ਦੱਸੋ।',
   'Find a boundary case.': 'ਹੱਦ ਦੀ ਮਿਸਾਲ ਲੱਭੋ।',
@@ -197,7 +199,7 @@ export default {
   'Start lesson': 'ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ',
   Review: 'ਦੁਹਰਾਓ',
   'Your roadmap': 'ਤੁਹਾਡਾ ਸਿੱਖਣ ਦਾ ਰਾਹ',
-  'After ': 'ਇਸ ਤੋਂ ਬਾਅਦ · ',
+  'After {lesson}': '{lesson} ਪਾਠ ਤੋਂ ਬਾਅਦ',
   'Recent practice': 'ਹਾਲੀਆ ਅਭਿਆਸ',
   'Answer a lesson check to start your timeline.': 'ਆਪਣੀ ਤਰੱਕੀ ਦਾ ਵੇਰਵਾ ਵੇਖਣ ਲਈ ਪਾਠ ਦਾ ਇੱਕ ਸਵਾਲ ਹੱਲ ਕਰੋ।',
   'Pointer move': 'ਪੁਆਇੰਟਰ ਦੀ ਚਾਲ',
@@ -237,7 +239,7 @@ export default {
   'Change input': 'ਇਨਪੁੱਟ ਬਦਲੋ',
   'Sorted. Every adjacent pair is in order.': 'ਲੜੀ ਕ੍ਰਮ ਵਿੱਚ ਹੈ। ਨਾਲ ਲੱਗਦੇ ਮੁੱਲਾਂ ਦੀ ਹਰ ਜੋੜੀ ਸਹੀ ਕ੍ਰਮ ਵਿੱਚ ਹੈ।',
   'The search ended. No match exists.': 'ਖੋਜ ਮੁੱਕ ਗਈ। ਕੋਈ ਮੇਲ ਨਹੀਂ ਹੈ।',
-  'Search failed. It missed ': 'ਖੋਜ ਅਸਫਲ ਰਹੀ। ਇਹ ਛੁੱਟ ਗਿਆ · ',
+  'Search failed. It missed {match}.': 'ਖੋਜ ਵਿੱਚ ਇਹ ਜਵਾਬ ਖੁੰਝ ਗਿਆ — {match}।',
   'Swap this pair': 'ਇਸ ਜੋੜੀ ਦੀਆਂ ਥਾਵਾਂ ਬਦਲੋ',
   'Keep this pair': 'ਜੋੜੀ ਇਵੇਂ ਹੀ ਰੱਖੋ',
   'Match found': 'ਮੇਲ ਮਿਲ ਗਿਆ',
@@ -259,7 +261,7 @@ export default {
   'Custom input': 'ਆਪਣੇ ਮੁੱਲ',
   Apply: 'ਲਾਗੂ ਕਰੋ',
   'Enter 2–10 integers from −999 to 999 separated by commas.': '−999 ਤੋਂ 999 ਤੱਕ ਦੇ 2–10 ਪੂਰਨ ਅੰਕ ਕਾਮਿਆਂ ਨਾਲ ਵੱਖ ਕਰਕੇ ਲਿਖੋ।',
-  ' Target range −1998 to 1998.': ' ਟੀਚਾ −1998 ਤੋਂ 1998 ਵਿਚਕਾਰ ਹੋਵੇ।',
+  'Target range −1998 to 1998.': 'ਟੀਚਾ −1998 ਤੋਂ 1998 ਵਿਚਕਾਰ ਹੋਵੇ।',
   'Complete the sentence': 'ਵਾਕ ਪੂਰਾ ਕਰੋ',
   'Missing term': 'ਛੁੱਟਿਆ ਸ਼ਬਦ',
   'Check recall': 'ਯਾਦਦਾਸ਼ਤ ਪਰਖੋ',

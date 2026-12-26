@@ -1,16 +1,16 @@
 import { useEffect } from 'react'
 import { Download } from 'lucide-react'
 import { languages, names, tr } from '../shared/course'
-import { Brand, Mode, preferredLanguage, Theme } from './Setup'
+import { Brand, Mode, preferredLanguage, Theme, usePageLanguage } from './Setup'
 
 export function Walkthrough() {
   const l = preferredLanguage()
   const t = tr(l)
   const title = t('Two pointers, explained in Marathi')
+  usePageLanguage(l)
   useEffect(() => {
-    document.documentElement.lang = l
     document.title = title + ' · CollabLearn Bharat'
-  }, [l, title])
+  }, [title])
   return (
     <main className="walkthrough">
       <header className="row spread">
@@ -40,7 +40,10 @@ export function Walkthrough() {
         <a className="primary" href={'/?lang=' + l}>
           {t('Start learning')}
         </a>
-        <a className="link" href="https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26">
+        <a
+          className="link"
+          href="https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review"
+        >
           <Download size={17} />
           {t('Download video and captions')}
         </a>

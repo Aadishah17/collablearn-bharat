@@ -1,9 +1,10 @@
 export default {
+  Array: 'সংখ্যার তালিকা',
   Target: 'লক্ষ্য',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'দুই প্রান্ত থেকে শুরু করুন। কোন পয়েন্টার আগে সরবে? এক ধাপ পরের যোগফল লিখুন।',
   'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.':
-    'জোড়ার যোগফলের নিয়ম প্রয়োগের আগে কী করতে হবে? সঠিক জোড়ার ছোট সংখ্যাটি লিখুন।',
+    'এই নিয়মে জোড়া খোঁজার আগে কী করতে হবে? সঠিক জোড়ার ছোট সংখ্যাটি লিখুন।',
   'Keep the original order': 'মূল ক্রম রাখুন',
   'Sort in ascending order': 'ছোট থেকে বড় ক্রমে সাজান',
   'Remove the last value': 'শেষ মানটি বাদ দিন',
@@ -31,7 +32,7 @@ export default {
     'প্রতি ক্লিকে একবার add চালাতে listener হিসেবে কোন আর্গুমেন্ট দেবেন? শেষে n-এর মান লিখুন।',
   'The rule works for every array.': 'নিয়মটি সব array-তে কাজ করে।',
   'Discarding the wrong endpoint can hide a valid pair.': 'ভুল প্রান্ত বাদ দিলে সঠিক জোড়া বাদ পড়তে পারে।',
-  'Practice hint · ': 'অনুশীলনের ইঙ্গিত · ',
+  'Practice hint · {question}': 'অনুশীলনের ইঙ্গিত · {question}',
   'Two pointers': 'দুই পয়েন্টার',
   'Binary search': 'বাইনারি সার্চ',
   'Bubble sort': 'বাবল সর্ট',
@@ -163,7 +164,7 @@ export default {
     'ইভেন্ট এলে listener-কে ডাকা সম্ভব হতে হবে। বন্ধনী ছাড়াই ফাংশনটি দিন।',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment যদি undefined ফেরত দেয়, তবে increment() নিবন্ধন করলে কার্যকর handler যোগ হয় না।',
-  'How many times will a single registered handler run?': 'একবার নিবন্ধিত handler কতবার চলবে?',
+  'How many times does a handler registered once run per click?': 'একবার নিবন্ধিত handler প্রতিটি ক্লিকে কতবার চলবে?',
   'Trace each step.': 'প্রতিটি ধাপ অনুসরণ করুন।',
   'Predict the next step before running.': 'চালানোর আগে পরের ধাপ অনুমান করুন।',
   'Find a boundary case.': 'সীমানার একটি উদাহরণ খুঁজুন।',
@@ -202,7 +203,7 @@ export default {
   'Start lesson': 'পাঠ শুরু করুন',
   Review: 'ঝালিয়ে নিন',
   'Your roadmap': 'আপনার শেখার পথ',
-  'After ': 'এর পরে · ',
+  'After {lesson}': '{lesson} পাঠের পরে',
   'Recent practice': 'সাম্প্রতিক অনুশীলন',
   'Answer a lesson check to start your timeline.': 'অনুশীলনের ইতিহাস শুরু করতে পাঠের একটি প্রশ্নের উত্তর দিন।',
   'Pointer move': 'পয়েন্টার সরানো',
@@ -242,7 +243,7 @@ export default {
   'Change input': 'ইনপুট বদলান',
   'Sorted. Every adjacent pair is in order.': 'সাজানো হয়েছে। প্রতিটি পাশাপাশি জোড়া সঠিক ক্রমে আছে।',
   'The search ended. No match exists.': 'খোঁজা শেষ। কোনো মিল নেই।',
-  'Search failed. It missed ': 'খোঁজা ব্যর্থ। বাদ পড়েছে · ',
+  'Search failed. It missed {match}.': 'খোঁজার সময় এই উত্তরটি বাদ পড়েছে — {match}।',
   'Swap this pair': 'জোড়ার স্থান বদলান',
   'Keep this pair': 'এই ক্রম রাখুন',
   'Match found': 'মিল পাওয়া গেছে',
@@ -265,7 +266,7 @@ export default {
   Apply: 'প্রয়োগ',
   'Enter 2–10 integers from −999 to 999 separated by commas.':
     '−999 থেকে 999-এর মধ্যে 2–10টি পূর্ণসংখ্যা কমা দিয়ে আলাদা করে লিখুন।',
-  ' Target range −1998 to 1998.': ' লক্ষ্যের সীমা −1998 থেকে 1998।',
+  'Target range −1998 to 1998.': 'লক্ষ্যের সীমা −1998 থেকে 1998।',
   'Complete the sentence': 'বাক্যটি সম্পূর্ণ করুন',
   'Missing term': 'বাদ পড়া শব্দ',
   'Check recall': 'মনে আছে কি না দেখুন',

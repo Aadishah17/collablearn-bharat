@@ -24,7 +24,7 @@ test('Hindi lab accepts local digits, validates the target and blocks invalid ev
   await page.getByRole('button', { name: 'सीखना शुरू करें' }).click()
   await page.getByRole('link', { name: 'पाठ शुरू करें' }).click()
   await page.getByText('इनपुट बदलें').click()
-  await page.getByLabel('Array', { exact: true }).fill('−३, ०, २, ५')
+  await page.getByLabel('संख्याओं की सूची', { exact: true }).fill('−३, ०, २, ५')
   await page.getByLabel('लक्ष्य', { exact: true }).fill('२०००')
   await page.getByRole('button', { name: 'लागू करें' }).click()
   await expect(page.getByRole('alert')).toContainText('1998')

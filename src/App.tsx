@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { Link, NavLink, Route, Routes, Navigate, useLocation, useNavigate } from 'react-router'
 import { api } from './api'
-import { Brand, Mode, Setup, Theme, preferredLanguage, skillTitles } from './Setup'
+import { Brand, Mode, Setup, Theme, preferredLanguage, skillTitles, usePageLanguage } from './Setup'
 import { Classroom } from './Classroom'
 import { ChallengePage, Peers } from './Peers'
 import { Notes } from './Notes'
@@ -29,9 +29,8 @@ export function App() {
   const p = state.data?.profile
   const l = p?.language ?? preferredLanguage()
   const t = tr(l)
-  useEffect(() => {
-    document.documentElement.lang = l
-  }, [l])
+  const localChoice = !p || pathname === '/setup' || pathname.startsWith('/challenge/')
+  usePageLanguage(state.data && localChoice ? undefined : l)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname, p?.skill])
@@ -239,12 +238,7 @@ function Dashboard({
                   <div>
                     <Link to={'/class/' + id}>{title[id]}</Link>
                     {done && <small>{mastery}</small>}
-                    {status === 'locked' && (
-                      <small>
-                        {t('After ')}
-                        {title[after]}
-                      </small>
-                    )}
+                    {status === 'locked' && <small>{t('After {lesson}').replace('{lesson}', title[after])}</small>}
                     {(detail || (!retry && id === next)) && <small>{activity}</small>}
                   </div>
                 </li>

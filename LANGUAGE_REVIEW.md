@@ -1,0 +1,49 @@
+# Language review · 26 December 2026
+
+The GitHub and local builds offer eleven languages. The [hosted classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) retains English, Hindi and Marathi. Both demo builds identify their fixed transcripts, synthetic playback and rule-based feedback. Sarvam calls require a separately configured server.
+
+## What changed
+
+- The lab now labels the custom list in the selected language. A failed binary search shows the missed index and value, such as `A[0] = 9`. The pair-sum lab still identifies both numbers, such as `1 + 5 = 6`.
+- Roadmap prerequisites, hints and missed matches have movable placeholders. The language of the page follows the learner during setup and a peer's temporary choice, then returns to the learner's language on exit.
+- The Hindi and Marathi lessons explain which numbers can safely be discarded. The pointer rule assumes ascending order. Without it the rule **can** skip a valid pair. Some unordered inputs will still yield a match.
+- A recall card now keeps combining marks and joiners with the word. Its source link selects `योग्य क्रम` even if `अयोग्य क्रम` appears first. A provider response that splits a word or adds an unanswerable space to the gap is rejected.
+- We refreshed 32 synthetic clips, including spoken operators in English, Hindi and Marathi. We revised 35 translated captions to clarify the arithmetic, what is shared after an attempt and the difference between a possible and a guaranteed failure. The underlying walkthrough still shows the original three-language interface.
+
+## What was checked
+
+| Material | Observed result | Limit |
+| --- | --- | --- |
+| [Catalogs](shared/locales) | 356 English messages and 356 entries in each of ten translations. All keys and tracked placeholders, programming tokens, limits and array examples match. | The source scanner also flagged the unchanged CollabLearn brand, the Sarvam 105B name, a translated button and the lab's math expression. Each was inspected. Key parity cannot establish idiomatic phrasing. |
+| [Offline tutor](tests/languages.test.ts) | All 99 reference lesson texts were classified as correct and all 99 scripted misconceptions as incorrect. Additional paraphrases exercise the new languages. | The examples come from the same lessons and rules. Results on independent students are unknown. |
+| [Audio](public/spoken) | 198 MP3s and the synthetic Marathi WAV decoded to non-silent PCM. Spot checks included Marathi pair sum, Hindi and Marathi binary search, and English event listeners. | Checking duration and playback cannot establish naturalness or comprehension. |
+| [Captions](public/walkthrough) | Eleven timed tracks with 44 cues each. WebVTT, SRT and extracted MP4 captions agree on cue timing and content. The original and revised video and audio stream hashes match. | The narration is English with a Marathi example. Caption languages do not represent eleven dubbed soundtracks. |
+| [Browser checks](e2e/languages.spec.ts) | Each language has a phone-to-desktop journey covering an edited transcript, lab, speech playback, a native-digit answer, challenge language switching and a return to the original profile. See [the test record](TESTING.md). | Simulated devices and controlled transports cannot verify a physical microphone or pronunciation. |
+| [Sarvam language options](tests/languages.test.ts) | Mock transports verified the requested parameters for all eleven languages. The app uses `or` for Odia and sends `od-IN` on speech and document requests. | The [live benchmark](EVALUATION.md) covers English, Hindi, Marathi and code-mixed text only. |
+
+## Fluent-speaker review is open
+
+Independent review remains pending for each language. Keep the distinction between an engineering check and a speaker's assessment. Use synthetic input and keep reviewer names and contact details private.
+
+| Language | Local start | Pair-sum answer digit | Independent review |
+| --- | --- | --- | --- |
+| English | `/?lang=en` | 1 | Pending |
+| हिन्दी · Hindi | `/?lang=hi` | १ | Pending |
+| मराठी · Marathi | `/?lang=mr` | १ | Pending |
+| தமிழ் · Tamil | `/?lang=ta` | ௧ | Pending |
+| తెలుగు · Telugu | `/?lang=te` | ౧ | Pending |
+| বাংলা · Bengali | `/?lang=bn` | ১ | Pending |
+| ગુજરાતી · Gujarati | `/?lang=gu` | ૧ | Pending |
+| ಕನ್ನಡ · Kannada | `/?lang=kn` | ೧ | Pending |
+| മലയാളം · Malayalam | `/?lang=ml` | ൧ | Pending |
+| ਪੰਜਾਬੀ · Punjabi | `/?lang=pa` | ੧ | Pending |
+| ଓଡ଼ିଆ · Odia | `/?lang=or` | ୧ | Pending |
+
+For each language, have a fluent reviewer try the following on a phone and a desktop.
+
+1. Explain why moving the left pointer is safe when even the largest remaining partner gives too small a sum. Check that sorting is described as a prerequisite for this elimination rule, without implying every unsorted example must fail.
+2. Listen to the nine lesson and nine feedback clips. Check the direction of L and R, comparison signs, `mid + 1` and `mid − 1`, a negative index and the contrast between `increment` and `increment()`.
+3. Check the difference between optional sharing and private progress. Verify wording for audio consent, document processing, deletion, retry and revocation in both themes.
+4. Check the 44 captions against the walkthrough and flag wording that takes longer to read than the cue permits. Record the language, message or cue, issue, proposed revision and a second reading after changes.
+
+Run `npm test` and `npm run e2e` after an edit. Recheck any matching speech files and caption tracks before redistributing the kit.

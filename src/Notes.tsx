@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { BookOpenCheck, FileText, ScanLine, Upload } from 'lucide-react'
-import { tr, passages, type Lang, type RecallCard } from '../shared/course'
+import { tr, passages, termParts, type Lang, type RecallCard } from '../shared/course'
 import { api, Status, useAction } from './api'
 
 function Recall({ card, l, locate }: { card: RecallCard; l: Lang; locate: () => void }) {
@@ -16,7 +16,7 @@ function Recall({ card, l, locate }: { card: RecallCard; l: Lang; locate: () => 
       }}
     >
       <h3>{t('Complete the sentence')}</h3>
-      <p>{card.excerpt.replaceAll(card.gap, '_____')}</p>
+      <p>{termParts(card.excerpt, card.gap).join('_____')}</p>
       <label>
         {t('Missing term')}
         <input
@@ -64,7 +64,7 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
     for (const [i, line] of passages(text).entries()) {
       const start = text.indexOf(line, offset)
       if (card.passage === i + 1) {
-        const at = start + line.indexOf(card.excerpt)
+        const at = start + termParts(line, card.excerpt)[0].length
         const field = ref.current!
         field.focus()
         field.setSelectionRange(at, at + card.excerpt.length)
@@ -199,7 +199,7 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
               <summary>{t('Study the key terms')}</summary>
               <p>{t('Explain each highlighted term in context. Close the guide and recall it from memory.')}</p>
               {cards.map((card, i) => {
-                const at = card.excerpt.indexOf(card.gap)
+                const at = termParts(card.excerpt, card.gap)[0].length
                 return (
                   <div key={i}>
                     <p>

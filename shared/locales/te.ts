@@ -1,9 +1,10 @@
 export default {
+  Array: 'సంఖ్యల జాబితా',
   Target: 'లక్ష్యం',
   'Start at the two ends. Which pointer moves first? Enter the next sum after one move.':
     'రెండు చివర్ల నుంచి మొదలుపెట్టండి. ఏ పాయింటర్ మొదట కదులుతుంది? ఒక అడుగు తర్వాత వచ్చే మొత్తాన్ని రాయండి.',
   'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.':
-    'జత మొత్తాన్ని కనుగొనే నియమాన్ని వాడే ముందు ఏం చేయాలి? సరైన జతలో చిన్న సంఖ్యను రాయండి.',
+    'ఈ నియమంతో జతను వెతికే ముందు ఏం చేయాలి? సరైన జతలోని చిన్న సంఖ్యను రాయండి.',
   'Keep the original order': 'అసలు క్రమంలో ఉంచండి',
   'Sort in ascending order': 'ఆరోహణ క్రమంలో అమర్చండి',
   'Remove the last value': 'చివరి విలువను తీసేయండి',
@@ -30,7 +31,7 @@ export default {
     'ప్రతి క్లిక్‌కు add ఒక్కసారి నడవాలంటే ఏ listener ఆర్గ్యుమెంట్ ఇవ్వాలి? చివరి n విలువ రాయండి.',
   'The rule works for every array.': 'ఈ నియమం ప్రతి array పై పనిచేస్తుంది.',
   'Discarding the wrong endpoint can hide a valid pair.': 'తప్పు చివరను తొలగిస్తే సరైన జతను కోల్పోవచ్చు.',
-  'Practice hint · ': 'అభ్యాస సూచన · ',
+  'Practice hint · {question}': 'అభ్యాస సూచన · {question}',
   'Two pointers': 'రెండు పాయింటర్లు',
   'Binary search': 'బైనరీ సెర్చ్',
   'Bubble sort': 'బబుల్ సార్ట్',
@@ -157,7 +158,8 @@ export default {
     'ఈవెంట్ వచ్చినప్పుడు listener ను పిలవగలగాలి. బ్రాకెట్లు లేకుండా ఫంక్షన్‌నే ఇవ్వండి.',
   'If increment returns undefined, registering increment() adds no working handler.':
     'increment ఇచ్చేది undefined అయితే increment() నమోదు చేసినా పనిచేసే handler చేరదు.',
-  'How many times will a single registered handler run?': 'ఒక్కసారి నమోదు చేసిన handler ఎన్నిసార్లు నడుస్తుంది?',
+  'How many times does a handler registered once run per click?':
+    'ఒకసారి నమోదు చేసిన handler ఒక్కో క్లిక్‌కి ఎన్నిసార్లు నడుస్తుంది?',
   'Trace each step.': 'ప్రతి అడుగు గమనించండి.',
   'Predict the next step before running.': 'నడిపే ముందు తర్వాతి అడుగు ఊహించండి.',
   'Find a boundary case.': 'ఒక హద్దు ఉదాహరణను కనుగొనండి.',
@@ -196,7 +198,7 @@ export default {
   'Start lesson': 'పాఠం ప్రారంభించు',
   Review: 'సమీక్ష',
   'Your roadmap': 'మీ అభ్యాస మార్గం',
-  'After ': 'దీని తర్వాత · ',
+  'After {lesson}': '{lesson} పాఠం తర్వాత',
   'Recent practice': 'ఇటీవలి సాధన',
   'Answer a lesson check to start your timeline.': 'మీ అభ్యాస చరిత్రను మొదలుపెట్టడానికి పాఠంలోని ప్రశ్నకు జవాబివ్వండి.',
   'Pointer move': 'పాయింటర్ కదలిక',
@@ -236,7 +238,7 @@ export default {
   'Change input': 'ఇన్‌పుట్ మార్చండి',
   'Sorted. Every adjacent pair is in order.': 'క్రమంలో ఉంది. పక్కపక్కన ఉన్న ప్రతి జత సరైన క్రమంలో ఉంది.',
   'The search ended. No match exists.': 'వెతకడం ముగిసింది. సరిపోలే విలువ లేదు.',
-  'Search failed. It missed ': 'శోధన విఫలమైంది. తప్పిన జవాబు · ',
+  'Search failed. It missed {match}.': 'శోధనలో {match} అనే సమాధానం తప్పిపోయింది.',
   'Swap this pair': 'స్థానాలు మార్చు',
   'Keep this pair': 'ఇదే క్రమంలో ఉంచు',
   'Match found': 'సరిపోలింది',
@@ -259,7 +261,7 @@ export default {
   Apply: 'వర్తింపజేయి',
   'Enter 2–10 integers from −999 to 999 separated by commas.':
     '−999 నుంచి 999 లోపు 2–10 పూర్ణ సంఖ్యలను కామాలతో వేరు చేసి రాయండి.',
-  ' Target range −1998 to 1998.': ' లక్ష్య పరిధి −1998 నుంచి 1998.',
+  'Target range −1998 to 1998.': 'లక్ష్య పరిధి −1998 నుంచి 1998.',
   'Complete the sentence': 'వాక్యం పూర్తి చేయండి',
   'Missing term': 'తప్పిన పదం',
   'Check recall': 'గుర్తుందో చూడండి',

@@ -18,8 +18,11 @@ function describe(f: Frame, algorithm: Algorithm, target: number, l: Lang) {
   if (action === 'done') return t('Sorted. Every adjacent pair is in order.')
   if (action === 'miss') {
     if (!witness) return t('The search ended. No match exists.')
-    const missed = witness.map((i) => v[i]).join(' + ') + ' = ' + target
-    return t('Search failed. It missed ') + missed
+    const missed =
+      algorithm === 'binary'
+        ? `A[${witness[0]}] = ${target}`
+        : witness.map((i) => v[i]).join(' + ') + ' = ' + target
+    return t('Search failed. It missed {match}.').replace('{match}', missed)
   }
   if (algorithm === 'sort')
     return (
@@ -182,7 +185,7 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
             }}
           >
             <label>
-              Array
+              {t('Array')}
               <input name="values" maxLength={70} required defaultValue={input.values.join(', ')} />
             </label>
             {algorithm !== 'sort' && (
@@ -195,7 +198,7 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
             {invalid && (
               <p role="alert">
                 {t('Enter 2–10 integers from −999 to 999 separated by commas.')}
-                {algorithm !== 'sort' && t(' Target range −1998 to 1998.')}
+                {algorithm !== 'sort' && <> {t('Target range −1998 to 1998.')}</>}
               </p>
             )}
           </form>

@@ -11,6 +11,18 @@ export interface RecallCard {
   excerpt: string
   gap: string
 }
+// Use the same boundaries for verifying, highlighting and hiding source terms.
+export function termParts(text: string, term: string) {
+  const word = /[\p{L}\p{N}\p{M}_\u200c\u200d]/u
+  const parts: string[] = []
+  let from = 0
+  for (let i = text.indexOf(term); term && i !== -1; i = text.indexOf(term, Math.max(from, i + 1))) {
+    if (word.test(text[i - 1] ?? '') || word.test(text[i + term.length] ?? '')) continue
+    parts.push(text.slice(from, i))
+    from = i + term.length
+  }
+  return [...parts, text.slice(from)]
+}
 export function passages(text: string) {
   return text
     .split(/\n+|(?<=[.!?।])\s+/u)

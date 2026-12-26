@@ -1,4 +1,27 @@
 import { test, expect } from '@playwright/test'
+import { withClassroom } from './server'
+
+test('a Marathi source link skips matching text inside another word', async ({ page }) => {
+  const excerpt = 'योग्य क्रम'
+  const text = 'अयोग्य क्रम, योग्य क्रम'
+  const content = JSON.stringify({ cards: [{ passage: 1, excerpt, gap: 'क्रम' }] })
+  await withClassroom(
+    async () => Response.json({ choices: [{ finish_reason: 'stop', message: { content } }] }),
+    async (origin) => {
+      await page.goto(origin)
+      await page.getByRole('button', { name: 'Start learning' }).click()
+      await page.getByRole('link', { name: 'Study notes' }).click()
+      const notes = page.getByRole('textbox', { name: 'Source text' })
+      await notes.fill(text)
+      await page.getByRole('checkbox').check()
+      await page.getByRole('button', { name: 'Make practice cards' }).click()
+      await expect(page.locator('.recall p')).toHaveText('योग्य _____')
+      await page.getByRole('button', { name: 'Passage 1' }).click()
+      await expect(notes).toHaveJSProperty('selectionStart', text.lastIndexOf(excerpt))
+      await expect(notes).toHaveJSProperty('selectionEnd', text.length)
+    },
+  )
+})
 
 test('upload, revise, practice and revisit an exact passage, with no stale cards after editing', async ({
   page,
