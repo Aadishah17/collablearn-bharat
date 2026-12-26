@@ -17,14 +17,14 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 
 ## 27 December · Languages, models and voice
 
-- [x] English, Hindi, Marathi, code-mixed text, Devanagari numeric input, typed Q&A, editable speech, pause/replay in demo.
+- [x] All 11 languages across the learning flow, including Tamil, Telugu, Bengali, Gujarati, Kannada, Malayalam, Punjabi and Odia. Code-mixed text, native digits, typed Q&A, editable speech and pause/replay.
 - [x] Validate public Sarvam 105B, Saaras v4 and Bulbul contracts with mocked HTTP and browser transports. Label demo output. Timeouts, aborts, error handling and bounded retries exercised.
 - [x] Short recording with final chunk handling, upload fallback, consent and server-side PCM validation. Generated speech has a text equivalent and independent playback controls.
 
 ## 28 December · Peers, source practice and polish
 
 - [x] Invite peers via challenge links, independent language selection, tab-only private reasoning, comparison with consent and revocation.
-- [x] Editable plain-text import, extractive lessons, exact source links and failure handling. Live-only single PNG Document AI path tested with mocks.
+- [x] Editable plain-text import, extractive lessons, exact source links and failure handling. Live-only single PNG Document AI path tested with mocks and a synthetic page.
 - [x] Light/dark responsive design, keyboard access, reduced motion, loading, failure and retry states.
 - [x] Same-origin checks, bounded uploads, rate limits, private sessions, no permanent raw audio and guest deletion.
 - [x] [Executed tests](TESTING.md) across Windows and Ubuntu. Chromium, Firefox and WebKit automation with keyboard and accessibility checks at phone, tablet and desktop widths.
@@ -34,9 +34,13 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 - [x] [Setup and screenshots](README.md), [architecture and contracts](ARCHITECTURE.md), [demo script](DEMO_SCRIPT.md), [CI](.github/workflows/ci.yml), test evidence, evaluation and [submission checklist](DEPLOYMENT.md).
 - [x] Prepare a local, captioned 2:42 walkthrough with synthetic audio. Explicit offline demonstration throughout.
 - [x] Check public event rules, inspect Git history, run a dependency audit and redacted secret scan.
-- [ ] **Blocked by missing `SARVAM_API_KEY`.** Verify successful requests per enabled product with authorized existing credits and record service evidence separately from the demo benchmark.
-- [ ] **Participant verification.** Confirm registration, contributors and current Discord rules, including the final submission procedure.
+- [x] Verify one JavaScript SDK chat, a structured assessment, Saaras, Bulbul and Document AI with existing credits. [Live and offline evidence](TESTING.md) is separate.
+- [x] Run the 48-request [paired comparison](EVALUATION.md). Preserve the results, including 14 rejected responses. Simplify the evidence schema and test all label outcomes with controlled transports.
+- [x] Complete eight diagnostic requests and [one live rerun](docs/benchmark-live.json). Of 24 cases, 14 matched the reference with the revised rubric and 10 with one-shot feedback. All 48 replies passed validation.
+- [x] [Replay saved decisions](tests/benchmark.test.ts) against an explicit denial of the order requirement. Keep the two corrected cases separate from live results.
+- [x] Prepare the 11-language source and captioned recording for GitHub and the local kit. Keep the original three-language site unchanged.
+- [ ] **Participant verification.** Confirm final team, contributor disclosures and current Discord rules, including the final submission procedure.
 - [x] Confirm approval to create and maintain a new public repository for this project.
-- [x] Publish the [source](https://github.com/Aadishah17/collablearn-bharat), reproduce the build from an anonymous clone and verify [Windows and Ubuntu CI](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180).
-- [ ] Provide an approved live link or hosted walkthrough. Deployment and video hosting each require separate authorization.
+- [x] Publish the [source](https://github.com/Aadishah17/collablearn-bharat), reproduce the build from an anonymous clone and verify [Windows and Ubuntu CI](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml).
+- [x] Publish the approved [demo classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/), [online player](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) and [video release](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26).
 - [ ] **Participant only.** Submit the final entry before the deadline. Leaderboard updates and social posts are separate.

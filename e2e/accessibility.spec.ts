@@ -12,7 +12,7 @@ async function checkPage(page: Page) {
 
 test.use({ reducedMotion: 'reduce' })
 
-test('the public walkthrough has three caption tracks and opens without creating a guest', async ({ page }) => {
+test('the public walkthrough has eleven caption tracks and opens without creating a guest', async ({ page }) => {
   const apiCalls: string[] = []
   page.on('request', (r) => {
     if (new URL(r.url()).pathname.startsWith('/api/')) apiCalls.push(r.url())
@@ -22,8 +22,8 @@ test('the public walkthrough has three caption tracks and opens without creating
   const film = page.locator('video[controls]')
   await expect(film).toBeVisible()
   await expect(film.locator('track[default]')).toHaveAttribute('srclang', 'mr')
-  await expect(film.locator('track[kind=captions]')).toHaveCount(3)
-  for (const lang of ['en', 'hi', 'mr']) {
+  await expect(film.locator('track[kind=captions]')).toHaveCount(11)
+  for (const lang of ['en', 'hi', 'mr', 'ta', 'te', 'bn', 'gu', 'kn', 'ml', 'pa', 'or']) {
     const path = await film.locator('track[srclang=' + lang + ']').getAttribute('src')
     const file = await page.request.get(path!)
     expect(file.headers()['content-type']).toContain('text/vtt')

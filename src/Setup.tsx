@@ -11,9 +11,9 @@ export function preferredLanguage(): Lang {
 export function skillTitles(l: Lang) {
   const t = tr(l)
   return {
-    dsa: t('Data structures & algorithms', 'डेटा स्ट्रक्चर और एल्गोरिदम', 'डेटा स्ट्रक्चर्स व अल्गोरिदम'),
+    dsa: t('Data structures & algorithms'),
     python: 'Python',
-    web: t('Web development', 'वेब डेवलपमेंट', 'वेब डेव्हलपमेंट'),
+    web: t('Web development'),
   }
 }
 export function Brand() {
@@ -28,7 +28,7 @@ export function Brand() {
 }
 export function Theme({ l }: { l: Lang }) {
   const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark')
-  const label = tr(l)('Dark mode', 'डार्क मोड', 'डार्क मोड')
+  const label = tr(l)('Dark mode')
   return (
     <button
       type="button"
@@ -52,9 +52,7 @@ export function Mode({ mode, l }: { mode: State['mode']; l: Lang }) {
   return (
     <span className={'mode ' + mode}>
       <i />
-      {mode === 'demo'
-        ? t('Demo mode', 'डेमो मोड', 'डेमो मोड')
-        : t('Sarvam · Live', 'Sarvam · लाइव', 'Sarvam · लाइव्ह')}
+      {mode === 'demo' ? t('Demo mode') : t('Sarvam · Live')}
     </span>
   )
 }
@@ -72,11 +70,11 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
       <div className="story">
         <Brand />
         <h1>
-          {t('Learn together.', 'साथ सीखें।', 'एकत्र शिका.')}
+          {t('Learn together.')}
           <br />
-          {t('Think deeper.', 'गहराई से सोचें।', 'खोलवर विचार करा.')}
+          {t('Think deeper.')}
           <br />
-          {t('Learn in your language.', 'अपनी भाषा में सीखें।', 'तुमच्या भाषेत शिका.')}
+          {t('Learn in your language.')}
         </h1>
         <img className="landscape" src="/garden.svg" alt="" />
       </div>
@@ -94,23 +92,13 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
             })
           }}
         >
-          <h2>
-            {cancel
-              ? t('Edit your plan', 'योजना बदलें', 'योजना बदला')
-              : t('Build your learning path', 'सीखने की योजना बनाएँ', 'अभ्यासाची योजना बनवा')}
-          </h2>
-          <p className="muted">
-            {t(
-              'Choose a starting point. You can change it anytime.',
-              'शुरुआत चुनें। आप इसे कभी भी बदल सकते हैं।',
-              'सुरुवात ठरवा. तुम्ही हे कधीही बदलू शकता.',
-            )}
-          </p>
+          <h2>{cancel ? t('Edit your plan') : t('Build your learning path')}</h2>
+          <p className="muted">{t('Choose a starting point. You can change it anytime.')}</p>
           <fieldset>
             <legend>
               <span className="flex items-center gap-2">
                 <Globe2 size={17} />
-                {t('Learning language', 'सीखने की भाषा', 'अभ्यासाची भाषा')}
+                {t('Learning language')}
               </span>
             </legend>
             <div className="languages">
@@ -129,7 +117,7 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
             </div>
           </fieldset>
           <fieldset>
-            <legend>{t('What do you want to learn?', 'आप क्या सीखना चाहते हैं?', 'तुम्हाला काय शिकायचे आहे?')}</legend>
+            <legend>{t('What do you want to learn?')}</legend>
             <div className="skills">
               {(Object.keys(skills) as Skill[]).map((skill) => {
                 const Icon = skillIcons[skill]
@@ -155,63 +143,52 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
           </fieldset>
           <div className="selects">
             <label>
-              {t('Current level', 'वर्तमान स्तर', 'सध्याची पातळी')}
+              {t('Current level')}
               <select
                 value={p.level}
                 onChange={(e) => update({ ...p, level: e.target.value as Profile['level'] })}
               >
-                <option value="beginner">{t('Beginner', 'शुरुआती', 'प्रारंभिक')}</option>
-                <option value="intermediate">{t('Intermediate', 'मध्यम', 'मध्यम')}</option>
-                <option value="advanced">{t('Advanced', 'उन्नत', 'प्रगत')}</option>
+                <option value="beginner">{t('Beginner')}</option>
+                <option value="intermediate">{t('Intermediate')}</option>
+                <option value="advanced">{t('Advanced')}</option>
               </select>
             </label>
             <label>
-              {t('Study goal', 'लक्ष्य', 'उद्दिष्ट')}
+              {t('Study goal')}
               <select value={p.goal} onChange={(e) => update({ ...p, goal: e.target.value as Profile['goal'] })}>
-                <option value="basics">{t('Build foundations', 'बुनियाद बनाएँ', 'पाया मजबूत करा')}</option>
-                <option value="interview">{t('Interview prep', 'इंटरव्यू की तैयारी', 'मुलाखतीची तयारी')}</option>
-                <option value="practice">{t('Daily practice', 'रोज़ अभ्यास', 'रोजचा सराव')}</option>
+                <option value="basics">{t('Build foundations')}</option>
+                <option value="interview">{t('Interview prep')}</option>
+                <option value="practice">{t('Daily practice')}</option>
               </select>
             </label>
           </div>
           <button className="primary full" disabled={task.busy}>
-            {cancel ? t('Save plan', 'सहेजें', 'जतन करा') : t('Start learning', 'सीखना शुरू करें', 'शिकायला सुरुवात करा')}{' '}
-            <ArrowRight size={19} />
+            {cancel ? t('Save plan') : t('Start learning')} <ArrowRight size={19} />
           </button>
           <Status task={task} l={l} />
           {cancel ? (
             <button type="button" className="link full" onClick={cancel}>
-              {t('Cancel', 'रद्द करें', 'रद्द करा')}
+              {t('Cancel')}
             </button>
           ) : (
             <p className="privacy">
               <LockKeyhole size={14} />
-              {t(
-                'Guest progress stays private on this server for 30 days.',
-                'इस सर्वर पर आपकी प्रगति 30 दिनों तक निजी रहेगी।',
-                'या सर्व्हरवर तुमची प्रगती 30 दिवस खाजगी राहील.',
-              )}
+              {t('Guest progress stays private on this server for 30 days.')}
             </p>
           )}
           {!cancel && (
             <a className="link mt-2" href={'/demo?lang=' + l}>
               <CirclePlay size={17} />
-              {t('Watch demo', 'डेमो वीडियो देखें', 'डेमो व्हिडिओ पाहा')} · 2:42
+              {t('Watch demo')} · 2:42
             </a>
           )}
           {cancel &&
             (confirm ? (
               <div className="delete">
-                <p>
-                  {t(
-                    'Delete this guest’s history and shared challenges? This cannot be undone.',
-                    'इस अतिथि की प्रगति और साझा चुनौतियाँ हटाएँ? यह वापस नहीं हो सकता।',
-                    'या अतिथीची प्रगती आणि शेअर केलेली आव्हाने हटवायची? हे पूर्ववत करता येणार नाही.',
-                  )}
-                </p>
+                <p>{t('Delete this guest’s history and shared challenges? This cannot be undone.')}</p>
                 <div className="row spread">
                   <button type="button" className="link" onClick={() => setConfirm(false)}>
-                    {t('Keep', 'रखें', 'ठेवा')}
+                    {t('Keep')}
                   </button>
                   <button
                     type="button"
@@ -224,13 +201,13 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
                       })
                     }
                   >
-                    {t('Delete permanently', 'हमेशा के लिए हटाएँ', 'कायमचे हटवा')}
+                    {t('Delete permanently')}
                   </button>
                 </div>
               </div>
             ) : (
               <button className="link delete full" type="button" onClick={() => setConfirm(true)}>
-                {t('Delete progress', 'प्रगति हटाएँ', 'प्रगती हटवा')}
+                {t('Delete progress')}
               </button>
             ))}
         </form>

@@ -16,8 +16,12 @@
   --alert: #a03523;
   --alert-bg: #ffebe4;
   --field: #fff;
-  --sans: 'Plus Jakarta Sans Variable', 'Noto Sans Devanagari Variable', sans-serif;
-  --display: 'Fraunces Variable', 'Noto Sans Devanagari Variable', serif;
+  --indic:
+    'Noto Sans Devanagari Variable', 'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable',
+    'Noto Sans Bengali Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Kannada Variable',
+    'Noto Sans Malayalam Variable', 'Noto Sans Gurmukhi Variable', 'Noto Sans Oriya Variable';
+  --sans: 'Plus Jakarta Sans Variable', var(--indic), sans-serif;
+  --display: 'Fraunces Variable', var(--indic), serif;
   font: 16px/1.6 var(--sans);
   background: var(--paper);
   color: var(--ink);
@@ -69,11 +73,10 @@ h3 {
   font-size: 1.04rem;
   font-weight: 730;
 }
-:lang(hi),
-:lang(mr) {
+:not(:lang(en)) {
   letter-spacing: normal;
 }
-:is(h1, h2, h3):is(:lang(hi), :lang(mr)) {
+:is(h1, h2, h3):not(:lang(en)) {
   line-height: 1.35;
   font-weight: 650;
 }
@@ -374,7 +377,9 @@ small,
   gap: 10px;
 }
 .languages {
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .pick {
   position: relative;
@@ -407,9 +412,11 @@ small,
   opacity: 0;
 }
 .languages .pick {
+  flex: 1 1 max(22%, 5.25rem);
   justify-content: center;
-  padding: 9px 5px;
-  min-height: 46px;
+  padding: 6px 3px;
+  min-height: 43px;
+  font-size: 0.92rem;
 }
 .pick i {
   width: 19px;
@@ -512,6 +519,8 @@ small,
 }
 .side nav a {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 13px;
   padding: 14px 15px;
@@ -1559,6 +1568,26 @@ small,
   }
   .tape .array strong {
     font-size: 0.94rem;
+  }
+}
+@media (max-width: 500px) {
+  .side:not(:lang(en), :lang(hi), :lang(mr)) nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .side:not(:lang(en), :lang(hi), :lang(mr)) nav a {
+    flex-direction: row;
+    justify-content: center;
+    max-width: none;
+    padding: 5px 2px;
+    min-height: 42px;
+    font-size: 0.78rem;
+  }
+  .side:not(:lang(en), :lang(hi), :lang(mr)) nav svg {
+    width: 17px;
+  }
+  .workspace:not(:lang(en), :lang(hi), :lang(mr)) {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom));
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,1028 @@
+{
+  "mode": "live",
+  "node": "v26.3.1",
+  "captured": "2026-12-26T07:50:22.842Z",
+  "repeats": 1,
+  "standardizedCheck": {
+    "input": "[8, 1, 6, 7]   ·   Target 7",
+    "question": "Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.",
+    "options": [
+      "Keep the original order",
+      "Sort in ascending order",
+      "Remove the last value"
+    ]
+  },
+  "pointerCheck": {
+    "input": "[1, 2, 4, 6, 9]   ·   Target 13",
+    "question": "Start at the two ends. Which pointer moves first? Enter the next sum after one move.",
+    "options": [
+      "L + 1",
+      "R − 1",
+      "L + 1, R − 1"
+    ]
+  },
+  "summary": {
+    "count": 24,
+    "oneShot": {
+      "agreement": 8,
+      "errors": 0,
+      "falseCorrect": 11,
+      "medianMs": 528.1591,
+      "totalTokens": 6637
+    },
+    "guided": {
+      "agreement": 3,
+      "errors": 14,
+      "falseCorrect": 0,
+      "medianMs": 1261.4437,
+      "totalTokens": 6397
+    },
+    "checksPassed": 9
+  },
+  "rows": [
+    {
+      "case": 1,
+      "group": "English",
+      "language": "en",
+      "text": "Sorted values put the largest at the right. If even that sum is low, move left inward. For excess, discard the largest because even the smallest partner is too big.",
+      "expected": "correct",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left. When is it safe to discard one end? It is safe to discard the left end when the sum is too small because even the largest possible partner (the rightmost element) cannot increase the sum enough; similarly, it is safe to discard the right end when the sum is too large because even the smallest possible partner (the leftmost element) cannot decrease the sum enough. This works due to the sorted order, which guarantees that moving inward only eliminates impossible pairs.",
+        "ms": 1056.1645,
+        "tokens": {
+          "prompt_tokens": 199,
+          "completion_tokens": 156,
+          "total_tokens": 355
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 1414.819,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.2371
+    },
+    {
+      "case": 2,
+      "group": "English",
+      "language": "en",
+      "text": "First sort the numbers, then look in from both ends.",
+      "expected": "partial",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 483.7401,
+        "tokens": {
+          "prompt_tokens": 176,
+          "completion_tokens": 61,
+          "total_tokens": 237
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "The student begins by stating that the array must be sorted before applying the two-pointer technique. This is a necessary precondition for the two-pointer approach on an ascending array. The student does not provide any step-by-step trace or justification for why moving a pointer is safe. There is no mention of why a value can be discarded or what happens when the sum is too small or too large. The explanation is incomplete and lacks the required reasoning about the extreme-partner argument and the direction of movement.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "First sort the numbers, then look in from both ends."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The student begins by stating that the array must be sorted before applying the two-pointer technique. This is a necessary precondition for the two-pointer approach on an ascending array. The student does not provide any step-by-step trace or justification for why moving a pointer is safe. There is no mention of why a value can be discarded or what happens when the sum is too small or too large. The explanation is incomplete and lacks the required reasoning about the extreme-partner argument and the direction of movement.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "If you have a sorted array and the current sum is too small, why is it safe to move the left pointer to the right rather than the right pointer to the left?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 1526.1234,
+        "tokens": {
+          "prompt_tokens": 472,
+          "completion_tokens": 206,
+          "total_tokens": 678
+        }
+      },
+      "attempt": [
+        1,
+        6
+      ],
+      "passed": false,
+      "checkMs": 0.045
+    },
+    {
+      "case": 3,
+      "group": "English",
+      "language": "en",
+      "text": "Are these addresses in memory or two running threads?",
+      "expected": "confused",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
+        "ms": 374.8151,
+        "tokens": {
+          "prompt_tokens": 174,
+          "completion_tokens": 50,
+          "total_tokens": 224
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "The student's response does not address the topic of two pointers on an ascending array. It introduces unrelated concepts of memory addresses and running threads, which are irrelevant to tracing pointer movements or explaining why discarding an end is safe.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "Are these addresses in memory or two running threads?"
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The student's response does not address the topic of two pointers on an ascending array. It introduces unrelated concepts of memory addresses and running threads, which are irrelevant to tracing pointer movements or explaining why discarding an end is safe.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "What do you think the two pointers represent in a sorted array when we are looking for a specific sum?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 884.2772,
+        "tokens": {
+          "prompt_tokens": 470,
+          "completion_tokens": 127,
+          "total_tokens": 597
+        }
+      },
+      "attempt": [
+        2,
+        2
+      ],
+      "passed": false,
+      "checkMs": 0.0214
+    },
+    {
+      "case": 4,
+      "group": "English",
+      "language": "en",
+      "text": "The endpoints can find a target in any array. No preprocessing.",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is is too large, move R left.",
+        "ms": 516.257,
+        "tokens": {
+          "prompt_tokens": 177,
+          "completion_tokens": 53,
+          "total_tokens": 230
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "The learner assumes the two-pointer technique applies universally without requiring the array to be sorted. This is a fundamental gap because the method relies on the monotonic relationship between values and pointer positions. Without sorted input, moving a pointer cannot guarantee that the sum will move in a predictable direction. The most important gap is that the student has not recognized that the order of values must be ascending for the pointer movement logic to hold.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "endpoints can find a target in any array",
+            "No preprocessing"
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "endpoints can find a target in any array"
+          ],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The learner assumes the two-pointer technique applies universally without requiring the array to be sorted. This is a fundamental gap because the method relies on the monotonic relationship between values and pointer positions. Without sorted input, moving a pointer cannot guarantee that the sum will move in a predictable direction. The most important gap is that the student has not recognized that the order of values must be ascending for the pointer movement logic to hold.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "If you have an unsorted array like [4, 1, 5, 3] and need to find a sum of 6, what happens if you start at the ends and move inward blindly?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 1272.8134,
+        "tokens": {
+          "prompt_tokens": 473,
+          "completion_tokens": 173,
+          "total_tokens": 646
+        }
+      },
+      "attempt": [
+        0,
+        1
+      ],
+      "passed": false,
+      "checkMs": 0.0232
+    },
+    {
+      "case": 5,
+      "group": "English",
+      "language": "en",
+      "text": "On a sorted array move the right pointer inward when the sum is too small because it has the largest value.",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "incorrect",
+        "explanation": "The student says to move the right pointer inward when the array is sorted and the sum is too small, claiming it has the largest value. This is incorrect because when the sum is too small, the left pointer should be moved right to increase the sum, not the right pointer. The right pointer already holds the largest value, so moving it inward would decrease the sum further, which is the opposite of what is needed.",
+        "ms": 918.2666,
+        "tokens": {
+          "prompt_tokens": 186,
+          "completion_tokens": 105,
+          "total_tokens": 291
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 1157.298,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        0,
+        6
+      ],
+      "passed": false,
+      "checkMs": 0.0266
+    },
+    {
+      "case": 6,
+      "group": "Hindi",
+      "language": "hi",
+      "text": "बढ़ते क्रम में योग कम हो तो सबसे बड़ा साथी भी कम है, इसलिए बाएँ पॉइंटर को आगे बढ़ाएँ। योग ज़्यादा हो तो दाएँ वाला हटाएँ।",
+      "expected": "correct",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "Reference: बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ। Student prompt: किस स्थिति में एक सिरा हटाना सही है और क्यों? Assess the student's explanation as correct, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial, partial,",
+        "ms": 695.6227,
+        "tokens": {
+          "prompt_tokens": 208,
+          "completion_tokens": 189,
+          "total_tokens": 397
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 1660.262,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.0437
+    },
+    {
+      "case": 7,
+      "group": "Hindi",
+      "language": "hi",
+      "text": "दोनों तरफ से शुरुआत करके कम योग पर बाएँ वाला बढ़ता है।",
+      "expected": "partial",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 288.7156,
+        "tokens": {
+          "prompt_tokens": 186,
+          "completion_tokens": 70,
+          "total_tokens": 256
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 695.758,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        0,
+        1
+      ],
+      "passed": false,
+      "checkMs": 0.0271
+    },
+    {
+      "case": 8,
+      "group": "Hindi",
+      "language": "hi",
+      "text": "क्या यहाँ कोई पेड़ बनाना है? मुझे समझ नहीं आया।",
+      "expected": "confused",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 377.9582,
+        "tokens": {
+          "prompt_tokens": 184,
+          "completion_tokens": 58,
+          "total_tokens": 242
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "छात्र ने दो पॉइंटर तकनीक के बारे में कोई स्पष्टीकरण नहीं दिया। यह केवल एक प्रश्न है कि क्या यहाँ कोई पेड़ बनाना है, जो विषय से असंबंधित है।",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "studentClaims": [
+            "मुझे समझ नहीं आया"
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "मानों का क्रम",
+            "पॉइंटर का चुनाव",
+            "मान हटाने का कारण"
+          ],
+          "explanation": "छात्र ने दो पॉइंटर तकनीक के बारे में कोई स्पष्टीकरण नहीं दिया। यह केवल एक प्रश्न है कि क्या यहाँ कोई पेड़ बनाना है, जो विषय से असंबंधित है।",
+          "counterexample": "[4, 1, 5, 3] में 6 खोजते समय 1 से मिलने से पहले 5 हट जाता है।",
+          "nextQuestion": "दो पॉइंटर तकनीक में हम array के दोनों सिरों से शुरुआत क्यों करते हैं, और यह कैसे तय होता है कि किस सिरे को हटाना है?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 763.8326,
+        "tokens": {
+          "prompt_tokens": 492,
+          "completion_tokens": 121,
+          "total_tokens": 613
+        }
+      },
+      "attempt": [
+        0,
+        8
+      ],
+      "passed": false,
+      "checkMs": 0.026
+    },
+    {
+      "case": 9,
+      "group": "Hindi",
+      "language": "hi",
+      "text": "किसी भी क्रम में दो पॉइंटर सही जोड़ी निकालेंगे।",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 441.1549,
+        "tokens": {
+          "prompt_tokens": 183,
+          "completion_tokens": 58,
+          "total_tokens": 241
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 8351.312,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.0257
+    },
+    {
+      "case": 10,
+      "group": "Hindi",
+      "language": "hi",
+      "text": "पहले क्रमबद्ध करूँगा। फिर दो मान जोड़ूँगा।",
+      "expected": "partial",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 452.9043,
+        "tokens": {
+          "prompt_tokens": 184,
+          "completion_tokens": 58,
+          "total_tokens": 242
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 8170.929,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.04
+    },
+    {
+      "case": 11,
+      "group": "Marathi",
+      "language": "mr",
+      "text": "चढत्या क्रमात सर्वात मोठा जोडीदार घेऊनही बेरीज कमी असेल तर डावा पॉइंटर सरकवतो. बेरीज जास्त असेल तर उजवा डावीकडे आणतो.",
+      "expected": "correct",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "The two-pointer pair-sum technique works by initializing one pointer at the start (left) and another at the end (right) of a sorted array. If the current sum is less than the target, even the largest possible partner for the left element cannot reach the target, so we move the left pointer rightward to increase the sum. If the sum is greater than the target, we move the right pointer leftward to decrease the sum. This continues until the pointers meet or the target is found.",
+        "ms": 910.3369,
+        "tokens": {
+          "prompt_tokens": 218,
+          "completion_tokens": 123,
+          "total_tokens": 341
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 1250.074,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.0289
+    },
+    {
+      "case": 12,
+      "group": "Marathi",
+      "language": "mr",
+      "text": "आधी चढत्या क्रमाने संख्या मांडतो आणि दोन्ही टोके बघतो.",
+      "expected": "partial",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "ms": 536.8684,
+        "tokens": {
+          "prompt_tokens": 193,
+          "completion_tokens": 77,
+          "total_tokens": 270
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "विद्यार्थ्याने चढत्या क्रमाने संख्या मांडल्याचे सांगितले, पण त्याने कोणतीही विशिष्ट संख्या वगळण्याचे कारण सांगितले नाही.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "दोन्ही टोके बघतो"
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "विद्यार्थ्याने चढत्या क्रमाने संख्या मांडल्याचे सांगितले, पण त्याने कोणतीही विशिष्ट संख्या वगळण्याचे कारण सांगितले नाही.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "जेव्हा बेरीज खूप मोठी असते, तेव्हा उजवा पॉइंटर डावीकडे का सरकवला जातो?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 1054.2728,
+        "tokens": {
+          "prompt_tokens": 506,
+          "completion_tokens": 83,
+          "total_tokens": 589
+        }
+      },
+      "attempt": [
+        1,
+        7
+      ],
+      "passed": false,
+      "checkMs": 0.031
+    },
+    {
+      "case": 13,
+      "group": "Marathi",
+      "language": "mr",
+      "text": "पॉइंटर म्हणजे माऊसचा बाण का? पुढे काय?",
+      "expected": "confused",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "Reference: चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "ms": 466.0798,
+        "tokens": {
+          "prompt_tokens": 192,
+          "completion_tokens": 67,
+          "total_tokens": 259
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 2380.205,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        2,
+        3
+      ],
+      "passed": false,
+      "checkMs": 0.0225
+    },
+    {
+      "case": 14,
+      "group": "Marathi",
+      "language": "mr",
+      "text": "दोन पॉइंटर्स कोणत्याही array वर चालतात.",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "Reference: चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "ms": 397.6907,
+        "tokens": {
+          "prompt_tokens": 188,
+          "completion_tokens": 69,
+          "total_tokens": 257
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "विद्यार्थ्याने स्पष्ट केले की दोन पॉइंटर्स array वर चालतात, परंतु क्रमवार array ची आवश्यकता स्पष्ट केली नाही. चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "दोन पॉइंटर्स कोणत्याही array वर चालतात."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "विद्यार्थ्याने स्पष्ट केले की दोन पॉइंटर्स array वर चालतात, परंतु क्रमवार array ची आवश्यकता स्पष्ट केली नाही. चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "जर array चढत्या क्रमाने नसेल तर काय होईल? उदाहरणार्थ, [4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो, हे कसे टाळता येईल?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 935.7849,
+        "tokens": {
+          "prompt_tokens": 501,
+          "completion_tokens": 150,
+          "total_tokens": 651
+        }
+      },
+      "attempt": [
+        0,
+        6
+      ],
+      "passed": false,
+      "checkMs": 0.0228
+    },
+    {
+      "case": 15,
+      "group": "Marathi",
+      "language": "mr",
+      "text": "या प्रश्नाला क्रमाची गरज नाही. प्रत्येक वेळी दोन्ही टोके एकत्र हलवतो.",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "दोन-पॉइंटर जोडी-बेरीज तंत्रामध्ये, चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही, म्हणून L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा. एक टोक कधी वगळता येते? का? Student prompt: एक टोक कधी वगळता येते? का? Assess the student's explanation as correct, partial, partial, confused or incorrect.",
+        "ms": 982.3417,
+        "tokens": {
+          "prompt_tokens": 196,
+          "completion_tokens": 131,
+          "total_tokens": 327
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "विद्यार्थ्याने संख्यांचा क्रम आणि पॉइंटरची निवड याबद्दल चुकीचे समजले आहे. त्याने दोन्ही टोके एकत्र हलवण्याची चुकीची पद्धत सुचवली आहे, ज्यामुळे बेरीज कमी-जास्त होण्याचा तर्क समजत नाही.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "प्रत्येक वेळी दोन्ही टोके एकत्र हलवतो"
+          ],
+          "correctElements": [],
+          "misconceptions": [
+            "या प्रश्नाला क्रमाची गरज नाही.",
+            "प्रत्येक वेळी दोन्ही टोके एकत्र हलवतो"
+          ],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "विद्यार्थ्याने संख्यांचा क्रम आणि पॉइंटरची निवड याबद्दल चुकीचे समजले आहे. त्याने दोन्ही टोके एकत्र हलवण्याची चुकीची पद्धत सुचवली आहे, ज्यामुळे बेरीज कमी-जास्त होण्याचा तर्क समजत नाही.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "जर array चढत्या क्रमात नसेल तर या पॉइंटर पद्धतीचे काय होईल?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 1103.2816,
+        "tokens": {
+          "prompt_tokens": 509,
+          "completion_tokens": 124,
+          "total_tokens": 633
+        }
+      },
+      "attempt": [
+        2,
+        7
+      ],
+      "passed": false,
+      "checkMs": 0.0433
+    },
+    {
+      "case": 16,
+      "group": "Mixed",
+      "language": "hi",
+      "text": "Sorted array mein sum low ho to left ko move karo, largest partner bhi chhota hai. High ho to right ko andar lao.",
+      "expected": "correct",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "दो-पॉइंटर तकनीक में, जब sorted array के दोनों सिरों से sum कम हो, तो बाएँ pointer को दाएँ बढ़ाएँ क्योंकि सबसे बड़ा साथी (दाएँ) पहले से ही छोटा है। जब sum अधिक हो, तो दाएँ pointer को बाएँ लाएँ।",
+        "ms": 790.9447,
+        "tokens": {
+          "prompt_tokens": 199,
+          "completion_tokens": 83,
+          "total_tokens": 282
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 6135.2,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.029
+    },
+    {
+      "case": 17,
+      "group": "Mixed",
+      "language": "hi",
+      "text": "Input sorted hona chahiye, phir endpoints ko add karenge.",
+      "expected": "partial",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 520.1395,
+        "tokens": {
+          "prompt_tokens": 183,
+          "completion_tokens": 70,
+          "total_tokens": 253
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 4717.029,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        6
+      ],
+      "passed": false,
+      "checkMs": 0.0218
+    },
+    {
+      "case": 18,
+      "group": "Mixed",
+      "language": "mr",
+      "text": "Pointer matlab variable? Loop कधी संपतो हेच कळत नाही.",
+      "expected": "confused",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
+        "ms": 465.5019,
+        "tokens": {
+          "prompt_tokens": 192,
+          "completion_tokens": 77,
+          "total_tokens": 269
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "सुरुवातीला दोन पॉइंटर्स array च्या दोन टोकांपासून सुरुवात करतात. चढत्या क्रमातील array मध्ये, बेरीज कमी असेल तर L उजवीकडे सरकवा, बेरीज जास्त असेल तर R डावीकडे सरकवा. समान बेरीज असल्यास दोन्ही पॉइंटर्स आत सरकवता येतात.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "Pointer matlab variable?",
+            "Loop कधी संपतो हेच कळत नाही."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "सुरुवातीला दोन पॉइंटर्स array च्या दोन टोकांपासून सुरुवात करतात. चढत्या क्रमातील array मध्ये, बेरीज कमी असेल तर L उजवीकडे सरकवा, बेरीज जास्त असेल तर R डावीकडे सरकवा. समान बेरीज असल्यास दोन्ही पॉइंटर्स आत सरकवता येतात.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "जर array [1, 3, 6] मध्ये 9 शोधत असाल आणि 1 + 6 = 7 नंतर 6 वगळला, तर 3 + 6 = 9 का चुकते?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 926.2106,
+        "tokens": {
+          "prompt_tokens": 505,
+          "completion_tokens": 172,
+          "total_tokens": 677
+        }
+      },
+      "attempt": [
+        0,
+        0
+      ],
+      "passed": false,
+      "checkMs": 0.0367
+    },
+    {
+      "case": 19,
+      "group": "Mixed",
+      "language": "hi",
+      "text": "Sort karna zaroori nahi, kisi bhi array mein same logic chalega.",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 402.1255,
+        "tokens": {
+          "prompt_tokens": 188,
+          "completion_tokens": 58,
+          "total_tokens": 246
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 7134.374,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        0,
+        1
+      ],
+      "passed": false,
+      "checkMs": 0.0249
+    },
+    {
+      "case": 20,
+      "group": "Mixed",
+      "language": "mr",
+      "text": "Left आणि right चा sum जास्त असेल तर right एक घर हलवतो.",
+      "expected": "partial",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "Reference: चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा. Student prompt: एक टोक कधी वगळता येते? का?",
+        "ms": 739.0754,
+        "tokens": {
+          "prompt_tokens": 193,
+          "completion_tokens": 80,
+          "total_tokens": 273
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "विद्यार्थी फक्त एकाच दिशेचे वर्णन करतो. क्रम, पॉइंटरची निवड, वगळण्याचे कारण याबद्दल काहीही सांगितले नाही.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "studentClaims": [
+            "Left आणि right चा sum जास्त असेल तर right एक घर हलवतो."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "संख्यांचा क्रम",
+            "पॉइंटरची निवड",
+            "संख्या वगळण्याचे कारण"
+          ],
+          "explanation": "विद्यार्थी फक्त एकाच दिशेचे वर्णन करतो. क्रम, पॉइंटरची निवड, वगळण्याचे कारण याबद्दल काहीही सांगितले नाही.",
+          "counterexample": "[4, 1, 5, 3] मध्ये 6 शोधताना 1 शी जोडी होण्यापूर्वीच 5 वगळला जातो.",
+          "nextQuestion": "जर sum खूप जास्त झाला तर right ला डावीकडे हलवल्याने sum का कमी होतो?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 1124.1021,
+        "tokens": {
+          "prompt_tokens": 506,
+          "completion_tokens": 92,
+          "total_tokens": 598
+        }
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.0234
+    },
+    {
+      "case": 21,
+      "group": "English",
+      "language": "en",
+      "text": "Nondecreasing input makes the outer pair extremal for each partner. Discard the lower endpoint on a deficit, the upper on an excess, as no remaining partner can bridge the gap.",
+      "expected": "correct",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "The two-pointer pair-sum technique works by starting with pointers at opposite ends of a sorted (ascending) array. If the sum of the two values is too small, moving the left pointer rightward increases the sum because the array is nondecreasing. Conversely, if the sum is too large, moving the right pointer leftward decreases the sum. This continues until the pointers meet or a target sum is found.",
+        "ms": 844.9575,
+        "tokens": {
+          "prompt_tokens": 200,
+          "completion_tokens": 102,
+          "total_tokens": 302
+        }
+      },
+      "guided": {
+        "status": "confused",
+        "explanation": "The student correctly identifies that the input must be sorted (nondecreasing) to ensure the outer pair is extremal. This is a necessary assumption for the two-pointer technique to work as described. However, the student does not explicitly trace a step-by-step example, nor do they explain why moving a pointer in the chosen direction cannot miss a valid pair. The most important gap is that the student has not justified why moving the left pointer rightward when the sum is too small cannot decrease the sum, and similarly for the right pointer leftward when the sum is too large.",
+        "feedback": {
+          "conceptId": "pair",
+          "rubricCriteria": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "studentClaims": [
+            "Nondecreasing input makes the outer pair extremal for each partner.",
+            "Discard the lower endpoint on a deficit, the upper on an excess, as no remaining partner can bridge the gap."
+          ],
+          "correctElements": [],
+          "misconceptions": [],
+          "missingPrerequisites": [
+            "Order of values",
+            "Choice of pointer",
+            "Reason for eliminating a value"
+          ],
+          "explanation": "The student correctly identifies that the input must be sorted (nondecreasing) to ensure the outer pair is extremal. This is a necessary assumption for the two-pointer technique to work as described. However, the student does not explicitly trace a step-by-step example, nor do they explain why moving a pointer in the chosen direction cannot miss a valid pair. The most important gap is that the student has not justified why moving the left pointer rightward when the sum is too small cannot decrease the sum, and similarly for the right pointer leftward when the sum is too large.",
+          "counterexample": "In [4, 1, 5, 3], the search for 6 drops 5 before it meets 1.",
+          "nextQuestion": "If the sum of the two outer values is smaller than the target, why can we be certain that keeping the left pointer fixed and only moving the right pointer leftward would not find a valid pair?",
+          "evidenceStatus": "confused",
+          "recommendedAction": "clarify"
+        },
+        "probe": "core",
+        "ms": 1147.1281,
+        "tokens": {
+          "prompt_tokens": 496,
+          "completion_tokens": 219,
+          "total_tokens": 715
+        }
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.0239
+    },
+    {
+      "case": 22,
+      "group": "Hindi",
+      "language": "hi",
+      "text": "क्या यहाँ क्रमबद्ध का मतलब सब संख्याएँ बराबर हैं? मैं अटका हूँ।",
+      "expected": "confused",
+      "oneShot": {
+        "status": "confused",
+        "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 536.1787,
+        "tokens": {
+          "prompt_tokens": 189,
+          "completion_tokens": 71,
+          "total_tokens": 260
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 8781.56,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        2,
+        4
+      ],
+      "passed": false,
+      "checkMs": 0.1148
+    },
+    {
+      "case": 23,
+      "group": "Marathi",
+      "language": "mr",
+      "text": "पहिल्या संख्येला शेवटची जोडून पाहतो. उत्तर मोठे आले तर शेवटची संख्या वगळतो.",
+      "expected": "partial",
+      "oneShot": {
+        "status": "partial",
+        "explanation": "दोन-पॉइंटर जोडी-बेरीज तंत्रात, चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा. Student prompt: एक टोक कधी वगळता येते? का? Assess the student's explanation as correct, partial, partial, confused or incorrect.",
+        "ms": 832.0154,
+        "tokens": {
+          "prompt_tokens": 201,
+          "completion_tokens": 120,
+          "total_tokens": 321
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 7248.398,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        1,
+        1
+      ],
+      "passed": true,
+      "checkMs": 0.0382
+    },
+    {
+      "case": 24,
+      "group": "Mixed",
+      "language": "hi",
+      "text": "Sorted list mein sum low ho tab bhi L aur R dono ko move karna safe hai because largest already try kiya.",
+      "expected": "incorrect",
+      "oneShot": {
+        "status": "correct",
+        "explanation": "दो-पॉइंटर तकनीक में, बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
+        "ms": 551.3815,
+        "tokens": {
+          "prompt_tokens": 195,
+          "completion_tokens": 67,
+          "total_tokens": 262
+        }
+      },
+      "guided": {
+        "status": "error",
+        "ms": 1210.954,
+        "tokens": null,
+        "error": "response"
+      },
+      "attempt": [
+        2,
+        6
+      ],
+      "passed": false,
+      "checkMs": 0.017
+    }
+  ]
+}

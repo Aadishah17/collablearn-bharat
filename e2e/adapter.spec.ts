@@ -1,27 +1,6 @@
 import { test, expect } from '@playwright/test'
-import express from 'express'
-import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
-import { createApp } from '../server/app'
-import { Sarvam, type Transport } from '../server/sarvam'
-import { Store } from '../server/store'
-
-async function withTransport(transport: Transport, run: (origin: string) => Promise<void>) {
-  const db = new Store(':memory:')
-  const app = createApp({ db, mode: 'live', ai: new Sarvam('synthetic-placeholder', transport) })
-  app.use(express.static('dist'))
-  const server = app.listen(0, '127.0.0.1')
-  try {
-    await once(server, 'listening')
-    const address = server.address()
-    if (!address || typeof address === 'string') throw Error('Missing TCP listener')
-    await run('http://127.0.0.1:' + address.port)
-  } finally {
-    server.closeAllConnections()
-    server.close()
-    db.close()
-  }
-}
+import { withClassroom } from './server'
 
 const chat = (value: unknown) =>
   Response.json({ choices: [{ message: { content: JSON.stringify(value) }, finish_reason: 'stop' }] })
@@ -34,7 +13,7 @@ test('mock provider through the live server · editable Marathi audio, rate reco
   const audio = 'public/spoken/mr-example.wav'
   const attempts: string[] = []
   let plays = 0
-  await withTransport(
+  await withClassroom(
     async (url, init) => {
       const path = new URL(url).pathname
       if (path === '/speech-to-text') return Response.json({ transcript })
@@ -48,12 +27,12 @@ test('mock provider through the live server · editable Marathi audio, rate reco
       attempts.push(JSON.parse(req.messages[1].content).studentExplanation)
       if (attempts.length === 1) return new Response(null, { status: 429 })
       return chat({
-        studentClaims: [quote],
-        met: [],
-        misconceptions: ['क्रम महत्त्वाचा नाही हा गैरसमज आहे.'],
+        // A live observation credited sortedness despite an explicit any-array claim.
+        first: 'met',
+        second: 'missing',
+        third: 'missing',
         explanation: 'या शोधासाठी चढता क्रम हवा.',
         nextQuestion: 'पहिल्या पावलात काय वगळता येईल?',
-        evidenceStatus: 'incorrect',
       })
     },
     async (origin) => {
@@ -78,7 +57,9 @@ test('mock provider through the live server · editable Marathi audio, rate reco
       await assess.click()
       await expect(page.getByText('या शोधासाठी चढता क्रम हवा.')).toBeVisible()
       expect(attempts).toEqual([edit, edit])
-      await expect(page.getByRole('blockquote')).toHaveText(quote)
+      await expect(page.getByRole('blockquote')).toHaveText(edit)
+      await expect(page.getByText('गैरसमज', { exact: true })).toBeVisible()
+      await expect(page.getByText('हा नियम कोणत्याही array वर चालतो.', { exact: true })).toBeVisible()
       await expect(page.getByText('0 / 3', { exact: true })).toBeVisible()
       await page.getByRole('button', { name: 'अभिप्राय ऐका' }).click()
       await page.getByRole('button', { name: 'आवाज थांबवा' }).click()
@@ -101,7 +82,7 @@ test('mock Document AI · specific consent, ordered extraction and grounded prac
   const excerpt = 'A pointer can move after comparison.'
   const job_id = 'synthetic-scan'
   const paths: string[] = []
-  await withTransport(
+  await withClassroom(
     async (url, init) => {
       const path = new URL(url).pathname
       paths.push(path)

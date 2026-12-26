@@ -114,7 +114,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
       }
     })
   }
-  const voice = t('Use voice', 'बोलकर लिखें', 'आवाज वापरा')
+  const voice = t('Use voice')
   return (
     <div className="voice">
       <div className="row spread">
@@ -128,24 +128,16 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
           }}
         >
           {open ? <X size={16} /> : <Mic size={17} />}
-          {open ? t('Close voice', 'बंद करें', 'आवाज बंद करा') : voice}
+          {open ? t('Close voice') : voice}
         </button>
-        <small>{t('Up to 30 sec', 'अधिकतम 30 सेकंड', 'कमाल 30 सेकंद')}</small>
+        <small>{t('Up to 30 sec')}</small>
       </div>
       {open && (
         <div className="voice-body">
           <p>
             {demo
-              ? t(
-                  'Demo uses a fixed sample transcript regardless of the recording. No upload to Sarvam.',
-                  'डेमो में हर रिकॉर्डिंग के लिए एक ही नमूना पाठ दिखेगा। Sarvam को ऑडियो नहीं भेजा जाएगा।',
-                  'डेमोमध्ये प्रत्येक ध्वनिमुद्रणासाठी ठरलेला नमुना मजकूर दिसेल. आवाज Sarvam ला पाठवला जात नाही.',
-                )
-              : t(
-                  'Saaras transcribes this clip. The app does not save your recording.',
-                  'Saaras ऑडियो को लिखता है। ऐप रिकॉर्डिंग नहीं रखता।',
-                  'Saaras आवाजाचे लिप्यंतरण करते. ॲप रेकॉर्डिंग जतन करत नाही.',
-                )}
+              ? t('Demo uses a fixed sample transcript regardless of the recording. No upload to Sarvam.')
+              : t('Saaras transcribes this clip. The app does not save your recording.')}
           </p>
           <label className="row consent">
             <input
@@ -154,24 +146,14 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
               disabled={task.busy}
               onChange={(e) => setAllowed(e.target.checked)}
             />
-            {demo
-              ? t(
-                  'Allow local audio processing',
-                  'स्थानीय ऑडियो प्रोसेसिंग की अनुमति दें',
-                  'आवाजावर स्थानिक प्रक्रिया करण्यास परवानगी द्या',
-                )
-              : t(
-                  'Send this audio to Sarvam for transcription',
-                  'लिप्यंतरण के लिए ऑडियो Sarvam को भेजें',
-                  'लिप्यंतरणासाठी आवाज Sarvam ला पाठवा',
-                )}
+            {demo ? t('Allow local audio processing') : t('Send this audio to Sarvam for transcription')}
           </label>
           <div className="row flex-wrap">
             {recording ? (
               <>
                 <button type="button" className="secondary" onClick={() => recorder.current?.stop()}>
                   <Square size={15} />
-                  {t('Stop recording', 'रिकॉर्डिंग रोकें', 'रेकॉर्डिंग थांबवा')}
+                  {t('Stop recording')}
                 </button>
                 <span>0:{String(elapsed).padStart(2, '0')}</span>
               </>
@@ -180,12 +162,12 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
                 {canRecord && (
                   <button type="button" className="secondary" disabled={!allowed || task.busy} onClick={start}>
                     <Mic size={17} />
-                    {t('Record', 'रिकॉर्ड करें', 'रेकॉर्ड करा')}
+                    {t('Record')}
                   </button>
                 )}
                 <label className="secondary file">
                   <Upload size={17} />
-                  {t('Upload audio', 'ऑडियो अपलोड करें', 'ऑडिओ अपलोड करा')}
+                  {t('Upload audio')}
                   <input
                     type="file"
                     disabled={!allowed || task.busy}
@@ -200,15 +182,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
               </>
             )}
           </div>
-          {!canRecord && (
-            <p>
-              {t(
-                'Microphone unavailable here. Use a file or type.',
-                'माइक उपलब्ध नहीं है। फ़ाइल दें या लिखें।',
-                'माइक उपलब्ध नाही. फाईल निवडा किंवा लिहा.',
-              )}
-            </p>
-          )}
+          {!canRecord && <p>{t('Microphone unavailable here. Use a file or type.')}</p>}
           <small>{canDecode ? 'WAV, MP3, WebM, Ogg, M4A · ≤ 4 MB' : 'WAV · 16 kHz · mono · PCM 16-bit'}</small>
           {demo && !task.busy && (
             <button
@@ -220,7 +194,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
                 })
               }
             >
-              {t('Load sample transcript', 'नमूना पाठ भरें', 'नमुना मजकूर वापरा')}
+              {t('Load sample transcript')}
             </button>
           )}
           {!recording && <Status l={l} task={task} />}
@@ -228,8 +202,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
       )}
       {source && !open && (
         <p role="status" className="transcript">
-          {source === 'fixture' ? t('Sample transcript', 'नमूना पाठ', 'नमुना मजकूर') : 'Saaras v4'} ·{' '}
-          {t('Edit above before sending.', 'भेजने से पहले ऊपर बदलाव करें।', 'पाठवण्यापूर्वी वर दुरुस्ती करा.')}
+          {source === 'fixture' ? t('Sample transcript') : 'Saaras v4'} · {t('Edit above before sending.')}
         </p>
       )}
     </div>
@@ -283,9 +256,7 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
       })
     })
   }
-  const listen = feedback
-    ? t('Listen to feedback', 'सुझाव सुनें', 'अभिप्राय ऐका')
-    : t('Listen to lesson', 'पाठ सुनें', 'धडा ऐका')
+  const listen = feedback ? t('Listen to feedback') : t('Listen to lesson')
   return (
     <div className="listen">
       <audio
@@ -307,7 +278,7 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
           {playing ? (
             <>
               <Pause size={17} />
-              {t('Pause audio', 'ऑडियो रोकें', 'आवाज थांबवा')}
+              {t('Pause audio')}
             </>
           ) : (
             <>
@@ -319,30 +290,18 @@ export function Listen({ l, demo, id, text, feedback = false }: Props & { text: 
         {ready && (
           <button type="button" className="link" onClick={() => play(true)}>
             <RotateCcw size={15} />
-            {t('Replay', 'फिर सुनें', 'पुन्हा ऐका')}
+            {t('Replay')}
           </button>
         )}
         <small>
           {demo
-            ? t('Demo voice', 'डेमो आवाज़', 'नमुना आवाज')
+            ? t('Demo voice')
             : canDecode
-              ? t('Sends text to Bulbul', 'पाठ Bulbul को भेजता है', 'मजकूर Bulbul ला पाठवतो')
-              : t(
-                  'Sends text to Bulbul · Audio link lasts 2 minutes',
-                  'पाठ Bulbul को भेजता है · ऑडियो लिंक 2 मिनट के लिए',
-                  'मजकूर Bulbul ला पाठवतो · आवाजाची लिंक 2 मिनिटांसाठी',
-                )}
+              ? t('Sends text to Bulbul')
+              : t('Sends text to Bulbul · Audio link lasts 2 minutes')}
         </small>
       </div>
-      {blocked && !task.error && (
-        <p role="alert">
-          {t(
-            'Audio unavailable. Retry or read the text.',
-            'ऑडियो उपलब्ध नहीं है। फिर कोशिश करें या पढ़ें।',
-            'आवाज उपलब्ध नाही. पुन्हा प्रयत्न करा किंवा वाचा.',
-          )}
-        </p>
-      )}
+      {blocked && !task.error && <p role="alert">{t('Audio unavailable. Retry or read the text.')}</p>}
       <Status l={l} task={task} />
     </div>
   )

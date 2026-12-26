@@ -15,17 +15,11 @@ import { tr, type Lang, type Probe } from '../shared/course'
 function describe(f: Frame, algorithm: Algorithm, target: number, l: Lang) {
   const t = tr(l)
   const { left, right, mid, values: v, action, witness } = f
-  if (action === 'done')
-    return t(
-      'Sorted. Every adjacent pair is in order.',
-      'पूरा हुआ। हर जोड़ी सही क्रम में है।',
-      'पूर्ण झाले. शेजारच्या सर्व जोड्या योग्य क्रमात आहेत.',
-    )
+  if (action === 'done') return t('Sorted. Every adjacent pair is in order.')
   if (action === 'miss') {
-    if (!witness)
-      return t('The search ended. No match exists.', 'खोज पूरी हुई। कोई मेल नहीं मिला।', 'शोध संपला. उत्तर सापडले नाही.')
+    if (!witness) return t('The search ended. No match exists.')
     const missed = witness.map((i) => v[i]).join(' + ') + ' = ' + target
-    return t('Search failed. It missed ', 'खोज असफल रही। यह छूट गया — ', 'शोध अयशस्वी झाला. हे उत्तर सुटले — ') + missed
+    return t('Search failed. It missed ') + missed
   }
   if (algorithm === 'sort')
     return (
@@ -33,11 +27,11 @@ function describe(f: Frame, algorithm: Algorithm, target: number, l: Lang) {
       (action === 'swap' ? ' > ' : ' ≤ ') +
       v[right] +
       ' · ' +
-      (action === 'swap' ? t('Swap this pair', 'जोड़ी बदलें', 'जागा बदला') : t('Keep this pair', 'क्रम रखें', 'क्रम ठेवा'))
+      (action === 'swap' ? t('Swap this pair') : t('Keep this pair'))
     )
   const value =
     mid === undefined ? v[left] + ' + ' + v[right] + ' = ' + (v[left] + v[right]) : 'A[' + mid + '] = ' + v[mid]
-  if (action === 'found') return value + ' · ' + t('Match found', 'मिल गया', 'उत्तर सापडले')
+  if (action === 'found') return value + ' · ' + t('Match found')
   const move = action === 'left' ? 'L → ' + ((mid ?? left) + 1) : 'R → ' + ((mid ?? right) - 1)
   return value + (action === 'left' ? ' < ' : ' > ') + target + ' · ' + move
 }
@@ -72,41 +66,24 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
   }
   const invariant =
     algorithm === 'sort'
-      ? t(
-          'After each pass, the largest remaining value is fixed at the right.',
-          'हर दौर में सबसे बड़ा बचा मान दाईं ओर तय होता है।',
-          'प्रत्येक फेरीनंतर उरलेली सर्वात मोठी संख्या उजवीकडे स्थिर होते.',
-        )
+      ? t('After each pass, the largest remaining value is fixed at the right.')
       : algorithm === 'pair'
-        ? t(
-            'If a pair exists, both values stay between L and R, inclusive.',
-            'जोड़ी मौजूद है तो दोनों मान L और R के बीच रहते हैं, सिरों सहित।',
-            'जोडी असल्यास दोन्ही संख्या L आणि R यांच्या दरम्यान किंवा टोकांवर राहतात.',
-          )
-        : t(
-            'If the target exists, it stays inside the closed interval [L, R].',
-            'लक्ष्य मौजूद है तो [L, R] में रहता है।',
-            'लक्ष्य अस्तित्वात असल्यास ते [L, R] मध्ये राहते.',
-          )
+        ? t('If a pair exists, both values stay between L and R, inclusive.')
+        : t('If the target exists, it stays inside the closed interval [L, R].')
   return (
-    <section className="lab" aria-label={t('Interactive lab', 'प्रयोगशाला', 'प्रयोगशाळा')}>
+    <section className="lab" aria-label={t('Interactive lab')}>
       <div className="row spread">
         <span className="row lab-title">
           <FlaskConical size={18} />
-          {t('Interactive lab', 'प्रयोगशाला', 'प्रयोगशाळा')}
+          {t('Interactive lab')}
         </span>
         {algorithm !== 'sort' && (
           <span className="target">
-            {t('Target', 'लक्ष्य', 'लक्ष्य')} <b>{input.target}</b>
+            {t('Target')} <b>{input.target}</b>
           </span>
         )}
       </div>
-      <div
-        className="tape"
-        tabIndex={0}
-        role="group"
-        aria-label={t('Array state', 'array की स्थिति', 'array ची स्थिती')}
-      >
+      <div className="tape" tabIndex={0} role="group" aria-label={t('Array state')}>
         <ol className={'array' + (f.values.some((n) => n < -99 || n > 99) ? ' wide-values' : '')}>
           {f.values.map((v, i) => {
             const pointers =
@@ -144,18 +121,13 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
           }}
         >
           {running ? <Pause /> : <Play />}
-          {running ? t('Pause', 'रोकें', 'थांबा') : t('Run', 'चलाएँ', 'चालवा')}
+          {running ? t('Pause') : t('Run')}
         </button>
         <button disabled={last || running} onClick={() => setIndex((i) => i + 1)}>
           <StepForward />
-          {t('Step', 'अगला', 'पुढे')}
+          {t('Step')}
         </button>
-        <button
-          className="icon"
-          aria-label={t('Restart', 'फिर शुरू करें', 'पुन्हा सुरू करा')}
-          title={t('Restart', 'फिर शुरू करें', 'पुन्हा सुरू करा')}
-          onClick={() => reset()}
-        >
+        <button className="icon" aria-label={t('Restart')} title={t('Restart')} onClick={() => reset()}>
           <RotateCcw />
         </button>
         <span className="step-count">
@@ -165,11 +137,7 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
       {unsorted ? (
         <p className="warning row">
           <TriangleAlert size={17} />
-          {t(
-            'Unsorted input. Eliminating values can hide a solution.',
-            'क्रम गलत है। मान हटाने से हल छूट सकता है।',
-            'क्रम चुकला आहे. संख्या वगळल्यास उत्तर सुटू शकते.',
-          )}
+          {t('Unsorted input. Eliminating values can hide a solution.')}
         </p>
       ) : (
         <p className="invariant">{invariant}</p>
@@ -183,7 +151,7 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
               setRunning(true)
             }}
           >
-            {t('Show counterexample', 'प्रतिउदाहरण देखें', 'प्रतिउदाहरण पहा')} <ChevronRight size={15} />
+            {t('Show counterexample')} <ChevronRight size={15} />
           </button>
         )}
         {unsorted && (
@@ -191,13 +159,13 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
             className="lab-link"
             onClick={() => reset({ ...input, values: [...input.values].sort((a, b) => a - b) })}
           >
-            {t('Sort & restart', 'क्रम में लगाएँ', 'क्रम लावून पुन्हा सुरू करा')}
+            {t('Sort & restart')}
           </button>
         )}
         <details key={JSON.stringify(input)}>
           <summary>
             <SlidersHorizontal size={15} />
-            {t('Custom input', 'इनपुट बदलें', 'इनपुट बदला')}
+            {t('Custom input')}
           </summary>
           <form
             onSubmit={(e) => {
@@ -219,20 +187,15 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
             </label>
             {algorithm !== 'sort' && (
               <label>
-                {t('Target', 'लक्ष्य', 'लक्ष्य')}
+                {t('Target')}
                 <input inputMode="numeric" name="target" required defaultValue={input.target} />
               </label>
             )}
-            <button className="play">{t('Apply', 'लागू करें', 'लागू करा')}</button>
+            <button className="play">{t('Apply')}</button>
             {invalid && (
               <p role="alert">
-                {t(
-                  'Enter 2–10 integers from −999 to 999 separated by commas.',
-                  '−999 से 999 तक के 2–10 पूर्णांक कॉमा से अलग करके लिखें।',
-                  '−999 ते 999 मधील 2–10 पूर्णांक स्वल्पविरामाने वेगळे करा.',
-                )}
-                {algorithm !== 'sort' &&
-                  t(' Target range −1998 to 1998.', ' लक्ष्य −1998 से 1998 तक रखें।', ' लक्ष्य −1998 ते 1998 दरम्यान ठेवा.')}
+                {t('Enter 2–10 integers from −999 to 999 separated by commas.')}
+                {algorithm !== 'sort' && t(' Target range −1998 to 1998.')}
               </p>
             )}
           </form>

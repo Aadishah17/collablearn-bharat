@@ -1,6 +1,6 @@
 # How the classroom works
 
-One Node process serves a React application and its Express API. One SQLite file holds guest data. The default deployment is a single computer listening on loopback.
+React and Express share an origin. A local Node process uses SQLite on loopback. The [public classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) runs the same API through a [Worker](worker/index.ts) and the [shared SQL repository](server/repository.ts) with D1. Its mode is fixed to demo. Only the separate Node server can opt in to Sarvam.
 
 ```mermaid
 flowchart LR
@@ -11,7 +11,7 @@ flowchart LR
   Demo["Rules, samples and local speech"]
   Sarvam["Sarvam 105B, Saaras, Bulbul and optional Document AI"]
   Check["Trusted problem generator and scorer"]
-  DB[("SQLite")]
+  DB[("SQLite locally or D1 on the hosted demo")]
   Browser --- Lab
   Browser -->|Same origin| API
   API --> Coach
@@ -43,8 +43,8 @@ sequenceDiagram
   A->>D: Confirm prerequisite evidence
   alt Live mode
     A->>S: Trusted rubric and untrusted JSON
-    S-->>A: Claims, criteria, explanation and follow-up
-    A->>A: Validate schema and exact quotes
+    S-->>A: Three criterion decisions, explanation and follow-up
+    A->>A: Validate decisions, quote learner text and derive feedback label
   else Demo mode
     A->>A: Apply local teaching rules
   end
@@ -63,11 +63,13 @@ sequenceDiagram
 
 [Classroom](src/Classroom.tsx) submits explanations and answers separately. The [feedback schema](shared/contracts.ts) requires `conceptId`, `rubricCriteria`, `studentClaims`, `correctElements`, `misconceptions`, `missingPrerequisites`, `explanation`, `counterexample`, `nextQuestion`, `evidenceStatus` and `recommendedAction`. The qualitative labels are correct, partial, confused and incorrect.
 
-- The [live tutor](server/tutor.ts) sends trusted context separately from JSON student data. The provider can propose exact quotes, criterion indices, mistakes, an explanation, a follow-up and a label. The server checks quote membership, unique valid indices and consistency of correct and incorrect labels. It derives the met and missing criteria, supplies the counterexample and decides the recommended action. Valid structure cannot guarantee semantic accuracy.
+- The [live tutor](server/tutor.ts) supplies trusted reference material and sends student JSON as untrusted data. A strict schema accepts one of `met`, `missing` or `wrong` for each of three criteria, a short explanation and a question. A [deterministic check](server/checks.ts) also flags direct claims that ordering is unnecessary for pair sum or binary search. It skips questions and selected negations. This narrow rule can miss paraphrases. A wrong claim takes precedence. Three supported criteria give `correct`, some give `partial` and no evidence gives `confused`. The server fills `studentClaims` from the learner's own text, chooses a verified counterexample and issues a separate practice check. A structurally valid response can still be wrong.
 - The [demo evaluator](server/demo.ts) uses explicit, limited language patterns. Both modes pass the same validated feedback shape to [selectProbe](server/checks.ts). A two-pointer student who has demonstrated the order prerequisite gets a pointer-movement check. Otherwise the check focuses on ordering. Each other lesson has a concept-specific task.
-- The [lab](src/Lab.tsx) selects a trusted input by concept and probe. It never parses model text into an algorithm state. The movement example and the graded movement check use different data. The bubble sort example pauses after its first pass. [Numeric parsing](shared/trace.ts) accepts ASCII and Devanagari digits and validates whole numbers before submission. The API separately checks integer bounds. Code, claims and passages retain their original characters.
+- The [lab](src/Lab.tsx) selects a trusted input by concept and probe. It never parses model text into an algorithm state. The movement example and the graded movement check use different data. The bubble sort example pauses after its first pass. [Numeric parsing](shared/trace.ts) accepts ASCII and native digits for all 11 languages and validates whole numbers before submission. The API separately checks integer bounds. Code, claims and passages retain their original characters.
 - The scorer sends only input, question and shuffled-by-rotation options before an attempt. It retains the expected method and number on the server. A guest-specific UUID ticket expires after one hour. A primary key and `INSERT OR IGNORE` enforce one recorded answer per ticket. A wrong answer returns the worked solution for that attempt and another variant. A stale or reused ticket returns 409.
 - The [plan](shared/lessons.ts) combines level and goal with the latest evidence. Every path has three milestones. Earlier passes are preserved when switching skills. An incorrect decision prompts method review. A correct decision with an incorrect number prompts another trace. [Progress](shared/course.ts) advances only if both are correct on the same check. This is a formative learning signal, with no claim of certification.
+
+[Typed messages](shared/i18n.ts) keep the code terms and the language of the UI independent of the guest's saved exercise. A peer can switch without changing someone else's plan. For speech and document requests the adapter maps the browser's Odia code `or` to `od-IN`. Demo playback uses one bundled lesson and one remedial clip per concept per language. There are 198 MP3s plus a synthetic Marathi WAV. The public MP4 supports byte ranges and WebVTT tracks without a guest cookie.
 
 ## Execution and examples
 
@@ -90,7 +92,7 @@ For unsorted input the lab warns that elimination is unsafe. If the search fails
 | GET `/health` | None | `ok` and configured mode. No upstream probe. |
 | GET `/state` | Guest cookie if present | Mode, profile or null and private attempt history |
 | DELETE `/state` | Current guest | Delete guest, dependent records and fallback speech clips, then expire cookie |
-| POST `/profile` | `language` en / hi / mr, `skill` dsa / python / web, `level` beginner / intermediate / advanced, `goal` basics / practice / interview | Validated profile |
+| POST `/profile` | `language` en / hi / mr / ta / te / bn / gu / kn / ml / pa / or, `skill` dsa / python / web, `level` beginner / intermediate / advanced, `goal` basics / practice / interview | Validated profile |
 | POST `/lesson` | `conceptId` | Objective and lesson body |
 | POST `/ask` | `conceptId` and `text` of 3–1,200 characters | Short hint |
 | POST `/assess` | Same as ask | `feedback`, `ticket`, `probe` (`core` or `pointer`) and `problem` |
@@ -102,7 +104,7 @@ For unsorted input the lab warns that elimination is unsafe. If the search fails
 | POST `/notes` | `text` of 12–6,000 characters | One to four source-linked excerpts, gaps and passage numbers |
 | GET `/challenges` | Current guest | Up to 50 owned or attempted challenges |
 | POST `/challenges` | `conceptId` | Random challenge ID |
-| GET `/challenges/:id` | Challenge ID and optional `?language=hi` (`en`, `hi` or `mr`) | Localized problem and rubric, own attempt and permitted comparisons |
+| GET `/challenges/:id` | Challenge ID and optional `?language=hi` (any supported language) | Localized problem and rubric, own attempt and permitted comparisons |
 | DELETE `/challenges/:id` | Owner session | Revoke invite and delete all responses |
 | POST `/challenges/:id/attempt` | `choice`, `value` and `share` boolean. Require `text` of 3–600 characters when sharing. | Updated challenge with independent check results |
 | DELETE `/challenges/:id/attempt` | Respondent session | Withdraw own attempt |
@@ -120,26 +122,26 @@ erDiagram
   CHALLENGE ||--o{ RESPONSE : collects
 ```
 
-[Store](server/store.ts) uses parameterized queries, foreign keys, cascade deletes and SQLite secure deletion. The server stores a SHA-256 digest of the random guest cookie, a fixed 30-day expiry and the chosen profile. It purges expired guests on startup and application access. The cookie uses `SameSite=Lax` and `HttpOnly`, plus `Secure` on an HTTPS origin. Whoever controls the browser profile can use its guest session. There is no account recovery.
+[LearningStore](server/repository.ts) uses parameterized queries and foreign-key cascades in both deployments. The [local driver](server/store.ts) enables secure deletion. Hosted D1 uses the versioned [schema](drizzle/0000_classroom.sql) and [guest expiry index](drizzle/0001_guest_expiry.sql). The server stores a SHA-256 digest of the random guest cookie, a fixed 30-day expiry and the chosen profile. It purges expired guests on startup and application access. The cookie uses `SameSite=Lax` and `HttpOnly`, plus `Secure` on an HTTPS origin. Whoever controls the browser profile can use its guest session. There is no account recovery.
 
 - **Check evidence** consists of concept, variant, probe, decision, calculation and time. No model judgment can write a pass. Unused expired tickets are removed on new issuance. Submitted tickets retain the evidence link.
 - **Peers** choose a display language without changing input, option indices, original quotes or anyone's study plan. A respondent must attempt a challenge before seeing up to 12 shared approaches. Method and value are stored privately by default. The UI keeps unshared explanations in React state and omits them from requests. Only an explicit opt-in stores the explanation or exposes that answer. Identities and histories stay out of the response. Withdrawing removes the stored response, without retracting copies already seen.
 - **Speech** waits for the final MediaRecorder chunk and stops tracks on completion or cancellation. Browser decoding produces mono PCM16 at 16 kHz. The [audio boundary](server/audio.ts) rejects malformed, empty, silent or over-30-second input. Recordings never enter SQLite. Normal speech playback uses a browser blob URL. Some native players cannot play blobs. They receive a random per-clip URL for at most two minutes. This bounded memory cache holds up to 12 generated WAVs. The URL grants playback to its holder and must stay out of logs.
 - **Material** is transient. [Extraction](server/notes.ts) rejects invalid UTF-8, binary control characters, PDF headers and oversized text. PNG validation checks framing, CRC, dimensions up to 4096 per side, 8 million pixels and 2 MiB. It removes ancillary text metadata and rejects animation. The provider must return one complete page. The app sorts blocks by reading order and validates every selected excerpt and gap against the edited source. A quote establishes provenance. The learner still needs to evaluate the source.
-- **Service isolation** keeps keys on the server. [Sarvam](server/sarvam.ts) uses a fixed HTTPS host, rejects redirects, bounds tokens and validates structured results. Quoted user data has no instruction authority. The model receives no tools, SQL access or check answers. React renders text, never arbitrary HTML.
+- **Service isolation** keeps keys on the server. [Sarvam](server/sarvam.ts) uses a fixed HTTPS host, rejects redirects, bounds tokens and validates structured results. The [JavaScript example](scripts/first-chat.mjs) and live benchmark use the [SDK transport](scripts/sdk.ts) with the same prompts and validation. They disable retries to keep credit usage bounded. Quoted user data has no instruction authority. The model receives no tools, SQL access or check answers. React renders text, never arbitrary HTML.
 
 ## Failure behavior
 
 Browser requests time out after 60 seconds. Cancel, unmount and HTTP disconnect propagate an abort signal. Provider operations normally share a 35-second deadline with at most one retry after 250 ms on transport failure or HTTP 502, 503 or 504. The document flow has a 48-second overall limit with at most 24 polls spaced two seconds apart. A chargeable document submission is never auto-retried. Cancellation can end local waiting after a provider job has already begun.
 
-The app limits API requests to 180 per minute per observed IP and shares a second allowance of 18 live or 90 demo calls across tutor, voice and import routes. Health is exempt. The production server sets a self-only content security policy, denies framing and uses same-origin checks. It deliberately runs as a single process. See [deployment](DEPLOYMENT.md) for persistence, reverse proxy and spend controls.
+The app limits API requests to 180 per minute per observed IP and shares a second allowance of 18 live or 90 demo calls across tutor, voice and import routes. Health is exempt. The production server sets a self-only content security policy, denies framing and uses same-origin checks. The Node deployment is single-process. Edge limits run in each Worker instance, so they are not global quotas. The hosted deployment has no billable provider access. See [deployment](DEPLOYMENT.md) for persistence, reverse proxy and spend controls.
 
 ## Code map
 
 A local Graphify scan of source and tests, with explicit route links checked against the code, was used to verify these independent paths.
 
 - `Classroom → POST /api/assess → assess → Sarvam.chat`
-- `Classroom → POST /api/check → Store.check → grade`
+- `Classroom → POST /api/check → LearningStore.check → grade`
 - `VoiceInput → POST /api/transcribe → wav → Sarvam.transcribe`
 - `Listen → POST /api/speak → Sarvam.speak`
 

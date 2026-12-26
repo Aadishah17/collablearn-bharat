@@ -2,11 +2,13 @@
 
 **2 minutes 42 seconds · Learn a New Skill · Marathi DSA**
 
+[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26)
+
 The key moment is a learner seeing exactly which decision lost a valid pair. Keep the comparison and the student's explanation visible together.
 
 ## Before showing the demo
 
-- Follow the [setup](README.md#run-locally). Open [the classroom](http://127.0.0.1:4173) in a fresh browser profile with the server running. Prepare a second independent private window for the peer. Two tabs in one profile share a guest.
+- Start a fresh profile at the [Marathi classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/?lang=mr), or follow the [setup](README.md#run-locally) and open [the local classroom](http://127.0.0.1:4173). Prepare a second independent private window for the peer. Two tabs in one profile share a guest.
 - Use the [synthetic Marathi WAV](public/spoken/mr-example.wav). Keep the browser audio audible. A desktop window around 1440 pixels wide fits both panels. Mobile stacks the tutor below the lab.
 - **Demo mode** uses local rules, recorded synthetic speech and a fixed sample transcript. Say this aloud and keep the orange badge visible. The screen recording uses this mode throughout. Never attribute its output to Sarvam.
 - **Live mode** requires a working key, prior smoke verification and approved credits. The badge identifies the configured mode. Use the live variant below. Expect response wording and timing to vary.
@@ -26,7 +28,7 @@ The key moment is a learner seeing exactly which decision lost a valid pair. Kee
 
 ### Presenter reference
 
-Answers accept either `1` or `१`. On the challenge page each learner can switch languages while keeping the same input and their draft. Try a Hindi question alongside the original Marathi explanation. The local video was recorded before this language switcher was added. It has selectable English, Hindi and Marathi captions.
+Answers accept either `1` or `१`. On the challenge page each learner can switch languages while keeping the same input and their draft. Try a Hindi question alongside the original Marathi explanation. The recording predates the challenge switcher and expanded onboarding. The hosted classroom and its player offer English, Hindi and Marathi. For all 11 languages, run the app locally and open `/demo` or [download the captioned MP4](https://github.com/Aadishah17/collablearn-bharat/releases/download/demo-2026-12-26/CollabLearn-Bharat-11-languages.mp4). Each SRT is available separately on GitHub.
 
 The first ordering check in a fresh guest session is `[8, 1, 6, 7]`, target `7`. The verified solution is `[1, 6, 7, 8] → 1 + 6 = 7`. The worked answer appears after the attempt. If the learner already mentioned sortedness, the system may ask which pointer moves instead. Follow the displayed problem. For the first movement check, `[1, 2, 4, 6, 9]` with target `13`, the first move is `L + 1` and the next sum is `11`.
 
@@ -42,6 +44,6 @@ The first new two-pointer challenge in a fresh session uses `[9, 2, 7, 8]` with 
 ## Live variant and recovery
 
 1. Verify [the public Sarvam integrations](README.md#enable-sarvam-on-the-server) before switching modes. Use a new guest. Consent to sending audio to Sarvam. Choose **रेकॉर्ड करा**, say `दोन पॉइंटर्स कोणत्याही array वर चालतात.` and press **रेकॉर्डिंग थांबवा** within 30 seconds. A synthetic upload is also supported.
-2. Check that **Saaras v4** returned an editable transcript. Correct any mistakes. Submit and let **Sarvam 105B** identify the unsupported assumption. Point to the quoted phrase. **Bulbul** reads the feedback on demand. The running lab and check use exactly the same code in both modes.
+2. Check that **Saaras v4** returned an editable transcript. Correct any mistakes. Submit and inspect **Sarvam 105B** feedback against the actual sortedness rule. The app quotes the learner directly. A live model can misread an answer. Show what actually happened and use the lab to verify it. **Bulbul** reads the feedback on demand. The running lab and check use exactly the same code in both modes.
 3. If a service fails, show the error and retry once if appropriate. Typing works without a microphone. In demo mode **नमुना मजकूर वापरा** loads the labeled example without recording. If switching back to demo, restart in demo mode and announce the change.
 4. A wrong check produces worked feedback and a new variant. Recalculate for the displayed input. To repeat the first problem, use a fresh browser profile. No database edits or administrative shortcuts are needed.

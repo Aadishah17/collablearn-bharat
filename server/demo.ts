@@ -2,22 +2,33 @@ import type { Concept, Lang } from '../shared/course.ts'
 import { tr } from '../shared/course.ts'
 import { lesson, movementExample, sampleClaim } from '../shared/lessons.ts'
 import { feedback } from '../shared/contracts.ts'
+import { deniesOrder } from './checks.ts'
 
 // These are deliberately limited, visible demo rules. Only the separate check awards mastery.
+const ordered =
+  /\bsort(ed|ing)?\b|ascending|चढत्या|क्रमबद्ध|बढ़ते|सॉर्ट|चढता|ஏறுவரிசை|ఆరోహణ|সাজানো|ঊর্ধ্বক্রম|ચડતા ક્રમ|ಏರಿಕೆ ಕ್ರಮ|ആരോഹണ|ਵਧਦੇ ਕ੍ਰਮ|ਚੜ੍ਹਦੇ ਕ੍ਰਮ|ବଢ଼ୁଥିବା କ୍ରମ|ସାନରୁ ବଡ଼/
+const extreme =
+  /largest|smallest|maximum|minimum|बड़ा|छोटा|मोठ|लहान|सबसे|bada|மீதமுள்ள பெரிய|மிகப்பெரி|மிகச்சிறி|మిగిలిన వాటిలో పెద్ద|అతి పెద్ద|అతి చిన్న|সবচেয়ে|સૌથી|ಅತಿ ದೊಡ್ಡ|ಅತಿ ಚಿಕ್ಕ|ഏറ്റവും|ਸਭ ਤੋਂ|ସବୁଠୁ|ସବୁଠାରୁ/
+const before = /before|पहले|आधी|முன்|ముంద|আগে|પહેલ|ಮೊದಲ|മുമ്പ|ਪਹਿਲ|ପୂର୍ବ/
+const movement = /move|shift|बढ़|हट|सरक|हलव|badha|increment|நகர|కదప|সরা|ખસેડ|ಸರಿಸ|നീക്ക|ਖਿਸਕ|ਹਿਲਾ|ਘੁਮਾ|ଘୁଞ୍ଚ/
 const patterns: Record<Concept, RegExp[]> = {
-  pair: [
-    /\bsort(ed|ing)?\b|ascending|चढत्या|क्रमबद्ध|बढ़ते|सॉर्ट|चढता/,
-    /move|shift|बढ़|हट|सरक|हलव|badha|increment/,
-    /largest|smallest|maximum|minimum|cannot|बड़ा|छोटा|मोठ|लहान|शक्य नाही|सबसे|अशक्य|bada/,
+  pair: [ordered, movement, extreme],
+  binary: [ordered, /mid|बीच|मध|நடு|మధ్య|মাঝ|મધ્ય|ಮಧ್ಯ|നടുവി|ਵਿਚਕਾਰ|ମଝି/, /mid *[+−-] *1|exclude|वगळ|हटा/],
+  sort: [
+    /adjacent|neighbo|पास|शेजार|அடுத்தடுத்த|పక్కపక్క|পাশাপাশি|પડોશી|ಅಕ್ಕಪಕ್ಕ|അടുത്തടുത്ത|ਨਾਲ-ਨਾਲ|ਨਾਲ ਲੱਗ|ପାଖାପାଖି/,
+    /swap|बदल|மாற்ற|మార్|বদল|બદલ|ಬದಲ|മാറ്റ|ਬਦਲ|ବଦଳ/,
+    extreme,
   ],
-  binary: [/\bsorted\b|ascending|क्रमबद्ध|चढत्या|बढ़ते|सॉर्ट/, /mid|बीच|मध/, /mid *[+-] *1|exclude|वगळ|हटा/],
-  sort: [/adjacent|neighbo|पास|शेजार/, /swap|बदल/, /largest|max|बड़|मोठ/],
-  range: [/start|शुरू|सुरुवात|zero|0/, /exclu|before|not includ|पहले|आधी|नहीं|नाही/, /step|one|एक|1/],
-  lists: [/zero|0|शून्य/, /end|last|आखिर|शेवट/, /bound|length|लंबाई|लांबी/],
-  loops: [/outside|before|once|पहले|बाहर|आधी|बाहेर/, /add|\+=|जोड|जोड़|मिळव/, /sum|total|योग|बेरीज/],
+  range: [/start|शुरू|सुरुवात|zero|0/, before, /step|one|एक|1/],
+  lists: [
+    /zero|0|शून्य/,
+    /end|last|अंत|आखिर|शेवट|இறுதி|கடைசி|முடிவ|చివర|শেষ|અંત|ಕೊನೆ|അവസാന|ਅੰਤ|ଶେଷ/,
+    /bound|length|सीमा|लंबी|लंबाई|लांबी|நீள|పొడవు|দৈর্ঘ্য|લંબાઈ|ಉದ್ದ|നീള|ਲੰਬਾਈ|ଲମ୍ବ/,
+  ],
+  loops: [before, /add|\+=|जोड|जोड़|मिळव/, /sum|total|योग|बेरीज/],
   html: [/button|बटन|बटण/, /tab|focus|फोकस/, /enter|space|कीबोर्ड|keyboard/],
   css: [/content-box|content|सामग्री|मजकूर/, /padding|पॅडिंग/, /border|बॉर्डर/],
-  events: [/reference|without|संदर्भ|कंस|बिना/, /click|क्लिक/, /count|increment|बढ़|वाढ/],
+  events: [/reference|without|संदर्भ|कंस|बिना|,\s*increment\s*\)/, /click|क्लिक/, /count|increment|बढ़|वाढ/],
 }
 
 const mistakes: Partial<Record<Concept, RegExp>> = {
@@ -33,16 +44,22 @@ const mistakes: Partial<Record<Concept, RegExp>> = {
 function reversedMove(s: string) {
   return s.split(/[.।;!?]|\b(?:but|whereas|otherwise)\b/).some((clause) => {
     if (/\b(?:don't|do not|never|avoid)\b|मत |नका/.test(clause)) return false
-    const low = /sum (?:is )?(?:too )?(?:low|small|below|kam)|योग कम|बेरीज कमी/.test(clause)
-    const high = /sum (?:is )?(?:too )?(?:high|large|above|zyada)|योग (?:ज़्यादा|अधिक)|बेरीज जास्त/.test(clause)
+    const low =
+      /sum (?:is )?(?:too )?(?:low|small|below|kam)|योग कम|बेरीज कमी|தொகை குறை|మొత్తం తక్కువ|যোগফল কম|સરવાળો ઓછ|ಮೊತ್ತ ಕಡಿಮೆ|തുക കുറ|ਜੋੜ ਘੱਟ|ଯୋଗଫଳ କମ/.test(
+        clause,
+      )
+    const high =
+      /sum (?:is )?(?:too )?(?:high|large|above|zyada)|योग (?:ज़्यादा|अधिक)|बेरीज जास्त|தொகை அதிக|మొత్తం ఎక్కువ|যোগফল বেশি|સરવાળો વધ|ಮೊತ್ತ ಹೆಚ್ಚ|തുക കൂടുതൽ|ਜੋੜ ਵੱਧ|ଯୋଗଫଳ ଅଧିକ/.test(
+        clause,
+      )
     if (low === high) return false
     const moveRight =
       /move (?:the )?(?:right|r)\b|right ko (?:move|andar)|दाए?[ँं] (?:वाला|पॉइंटर)|उजवा (?:पॉइंटर|हलव)/.test(clause)
     const moveLeft =
       /move (?:the )?(?:left|l)\b|left ko (?:move|andar)|बाए?[ँं] (?:वाला|पॉइंटर)|डावा (?:पॉइंटर|हलव)/.test(clause)
     return (
-      (low && moveRight) ||
-      (high && moveLeft) ||
+      (low && (moveRight || (movement.test(clause) && /\br\b/.test(clause) && !/\bl\b/.test(clause)))) ||
+      (high && (moveLeft || (movement.test(clause) && /\bl\b/.test(clause) && !/\br\b/.test(clause)))) ||
       /move both|dono ko move|दोन्ही टोके एकत्र|दोनों को एक साथ/.test(clause)
     )
   })
@@ -52,24 +69,23 @@ export function demoAssess(id: Concept, l: Lang, text: string) {
   const t = tr(l)
   const unit = lesson(id, l)
   const s = text.toLowerCase()
-  const exception =
-    /not (?:work|valid|safe|true|reliable).*any array|cannot.*any array|doesn.t work.*any array|कोणत्याही.*चालत नाही|हर.*नहीं चलता|unsorted.*(fails|miss|नाही|नहीं)|needs? (a )?sorted/.test(
-      s,
-    )
-  const rejectsOrder =
-    (id === 'pair' || id === 'binary') &&
-    !exception &&
-    /any array|every array|unsorted array (also )?works|works (?:on|for) (?:an? )?unsorted|without sorting|need not (?:be )?sort|doesn.t need (?:to be )?sort|sort\w* (?:is )?not (required|needed)|किसी भी|कोणत्याही|सभी array|हर array|kisi bhi|zaroori nahi|जरूरी नहीं|गरज नाही/.test(
-      s,
-    )
+  const sample = sampleClaim(id, l).toLowerCase().replace(/[।.]$/, '')
+  const matchesSample = s.trim().replace(/[।.!]$/, '') === sample
+  const rejectsOrder = (id === 'pair' || id === 'binary') && deniesOrder(s)
   const wrongMove = id === 'pair' && reversedMove(s)
-  const mistaken = mistakes[id]?.test(s) && !/\b(not|never|false)\b|नहीं|नाही/.test(s)
+  const mistaken = matchesSample || (mistakes[id]?.test(s) && !/\b(not|never|false)\b|नहीं|नाही/.test(s))
   const met = patterns[id].map((re) => re.test(s))
+  if (id === 'range') met[1] ||= /exclu|not includ|नहीं|नाही/.test(s)
+  if (id === 'loops') met[0] ||= /outside|once|बाहर|बाहेर/.test(s)
   if (mistaken) met.fill(false)
   if (rejectsOrder) met[0] = false
   if (id === 'pair') {
-    met[1] &&= !wrongMove && /left|right|दाए|बाए|डाव|उजव|\b[lr]\b/.test(s)
-    met[2] &&= met[0] && met[1]
+    met[1] &&=
+      !wrongMove &&
+      /left|right|दाए|बाए|डाव|उजव|\b[lr]\b|இடது|வலது|ఎడమ|కుడి|বাঁদিক|ডানদিক|ડાબ|જમણ|ಎಡ|ಬಲ|ഇടത്|വലത്|ਖੱਬ|ਸੱਜ|ବାମ|ଡାହାଣ/.test(
+        s,
+      )
+    met[2] = met[0] && met[1] && (met[2] || /cannot|शक्य नाही|अशक्य/.test(s))
   }
   const status =
     rejectsOrder || wrongMove || mistaken
@@ -80,19 +96,9 @@ export function demoAssess(id: Concept, l: Lang, text: string) {
           ? 'partial'
           : 'confused'
   const misconceptions = []
-  if (mistaken) misconceptions.push(sampleClaim(id, l))
-  if (rejectsOrder)
-    misconceptions.push(
-      t('The rule works for every array.', 'यह नियम हर array पर काम करता है।', 'हा नियम कोणत्याही array वर चालतो.'),
-    )
-  if (wrongMove)
-    misconceptions.push(
-      t(
-        'Discarding the wrong endpoint can hide a valid pair.',
-        'गलत सिरा हटाने से सही जोड़ी छूट सकती है।',
-        'चुकीचे टोक वगळल्यास योग्य जोडी चुकू शकते.',
-      ),
-    )
+  if (mistaken && !rejectsOrder) misconceptions.push(sampleClaim(id, l))
+  if (rejectsOrder) misconceptions.push(t('The rule works for every array.'))
+  if (wrongMove) misconceptions.push(t('Discarding the wrong endpoint can hide a valid pair.'))
   const followUp = id === 'pair' && met[0] ? movementExample(l) : unit
   return feedback.parse({
     conceptId: id,

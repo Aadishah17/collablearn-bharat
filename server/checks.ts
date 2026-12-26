@@ -1,6 +1,33 @@
 import { tr, type Check, type Lang, type Concept, type Probe, type Solution } from '../shared/course.ts'
 import type { Feedback } from '../shared/contracts.ts'
 
+const anyOrder =
+  /எந்த (?:array|வரிசை)|ஏதேனும் array|ఏ (?:array|క్రమం)|ఏదైనా array|যে\s?কো(নো|ন) (?:array|ক্রম)|કોઈ\s?પણ (?:array|ક્રમ)|ಯಾವುದೇ (?:array|ಕ್ರಮ)|ഏത് (?:അറേ|array|ക്രമ)|കൃത്യമായ ക്രമം വേണ്ട|ਕਿਸੇ ਵੀ (?:array|ਕ੍ਰਮ)|ଯେକୌଣସି (?:array|କ୍ରମ)/
+// Veto only explicit denials. A question or a counterclaim is not evidence against the learner.
+export function deniesOrder(text: string) {
+  const s = text.toLowerCase()
+  // Leave negated and conditional claims to the tutor, e.g. “any array after sorting”.
+  if (/(?:\bnot|n['’]t)\s+(?:\w+\s+){0,3}(?:work|find|solve|use|rely|valid|safe|true|reliable)/.test(s))
+    return false
+  if (
+    /\b(?:after|once|if|when|provided|already|first|before|as long as)\b|आधी|पहले|केल्यावर|करने पर/.test(s) &&
+    /\b(?:sort(?:ed|ing)?|ascending|ordered)\b|चढत|बढ़ते|क्रमबद्ध|सॉर्ट/.test(s)
+  )
+    return false
+  if (
+    /[?？“”"]|\b(?:false|incorrect|myth|wrong|but|unless|cannot|never|fails?|hash map|brute force)\b|needs? (?:a )?sorted|कोणत्याही.*नाही|किसी भी.*नहीं|हर.*नहीं|चुकीच|गलत|இல்லை|செய்யாது|కాదు|చేయవు|করে না|হয় না|નહીં|નથી|ಮಾಡುವುದಿಲ್ಲ|ಅಲ್ಲ|ഇല്ല|ക്കില്ല|ਨਹੀਂ|ନାହିଁ/.test(
+      s,
+    )
+  )
+    return false
+  return (
+    anyOrder.test(s) ||
+    /(?:work|works|valid|safe|find|solve|use)(?:\s+[a-z-]+){0,6}\s+(?:any|every) array|(?:any|every) array (?:works|is fine|is safe)|unsorted array (also )?works|works (?:on|for) (?:an? )?unsorted|without sorting|need not (?:be )?sort|doesn.t need (?:to be )?sort|sort\w* (?:is )?not (required|needed)|किसी भी (?:array|क्रम)|कोणत्याही (?:array|क्रम)|सभी array|हर array|kisi bhi array|zaroori nahi|जरूरी नहीं|गरज नाही/.test(
+      s,
+    )
+  )
+}
+
 export function selectProbe(f: Feedback): Probe {
   return f.conceptId === 'pair' && f.correctElements.includes(f.rubricCriteria[0]) ? 'pointer' : 'core'
 }
@@ -8,7 +35,7 @@ export function selectProbe(f: Feedback): Probe {
 function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
   const t = tr(l)
   const n = (variant % 6) + 1
-  const target = t('Target', 'लक्ष्य', 'लक्ष्य')
+  const target = t('Target')
   const make = (
     input: string,
     question: string,
@@ -37,11 +64,7 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
         const right = low ? n + 8 : n + 5
         return make(
           `[${values.join(', ')}]   ·   ${target} ${goal}`,
-          t(
-            'Start at the two ends. Which pointer moves first? Enter the next sum after one move.',
-            'दोनों सिरों से शुरू करें। पहले कौन सा पॉइंटर बदलेगा? एक कदम के बाद का योग लिखें।',
-            'दोन्ही टोकांपासून सुरुवात करा. प्रथम कोणता पॉइंटर सरकेल? एका पावलानंतरची बेरीज लिहा.',
-          ),
+          t('Start at the two ends. Which pointer moves first? Enter the next sum after one move.'),
           ['L + 1', 'R − 1', 'L + 1, R − 1'],
           low ? 0 : 1,
           left + right,
@@ -52,16 +75,8 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
       const values = [high + 2, n, high, high + 1]
       return make(
         `[${values.join(', ')}]   ·   ${target} ${n + high}`,
-        t(
-          'Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.',
-          'जोड़ी खोजने का नियम लगाने से पहले क्या करें? सही जोड़ी का छोटा मान लिखें।',
-          'जोडी शोधण्याचा नियम वापरण्यापूर्वी काय कराल? योग्य जोडीतील लहान संख्या लिहा.',
-        ),
-        [
-          t('Keep the original order', 'मूल क्रम रखें', 'मूळ क्रम ठेवा'),
-          t('Sort in ascending order', 'बढ़ते क्रम में लगाएँ', 'चढत्या क्रमाने मांडा'),
-          t('Remove the last value', 'आखिरी मान हटाएँ', 'शेवटची संख्या काढा'),
-        ],
+        t('Before applying the pair-sum rule, what must you do? Enter the smaller value of the matching pair.'),
+        [t('Keep the original order'), t('Sort in ascending order'), t('Remove the last value')],
         1,
         n,
         `[${[...values].sort((a, b) => a - b).join(', ')}] → ${n} + ${high} = ${n + high}`,
@@ -72,11 +87,7 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
       const index = variant % 2 === 0 ? 3 : 1
       return make(
         `[${values.join(', ')}] · ${target} ${values[index]}`,
-        t(
-          'With 0-based indices, which assignment follows the first comparison? Enter the new boundary index.',
-          'इंडेक्स 0 से शुरू हैं। पहली तुलना के बाद कौन सी सीमा बदलेंगे? उसका नया इंडेक्स लिखें।',
-          'इंडेक्स 0 पासून सुरू आहेत. पहिल्या तुलनेनंतर कोणती सीमा बदलाल? तिचा नवा इंडेक्स लिहा.',
-        ),
+        t('With 0-based indices, which assignment follows the first comparison? Enter the new boundary index.'),
         ['L = mid + 1', 'R = mid − 1', 'L = mid'],
         index === 3 ? 0 : 1,
         index,
@@ -87,12 +98,8 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
       const values = variant % 2 === 0 ? [n + 4, n + 1, n] : [n, n + 3, n + 2]
       return make(
         '[' + values.join(', ') + ']',
-        t(
-          'What happens to the first pair? Enter the last value after a full left-to-right pass.',
-          'पहली जोड़ी का क्या करेंगे? बाएँ से दाएँ पूरा दौर होने पर आखिरी मान लिखें।',
-          'पहिल्या जोडीचे काय कराल? डावीकडून उजवीकडे पूर्ण फेरी झाल्यावर शेवटची संख्या लिहा.',
-        ),
-        [t('Keep it', 'रखें', 'ठेवा'), t('Swap it', 'बदलें', 'जागा बदला'), t('Delete it', 'हटाएँ', 'काढून टाका')],
+        t('What happens to the first pair? Enter the last value after a full left-to-right pass.'),
+        [t('Keep it'), t('Swap it'), t('Delete it')],
         Number(values[0] > values[1]),
         Math.max(...values),
         `max(${values.join(', ')}) = ${Math.max(...values)}`,
@@ -101,12 +108,8 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
     case 'range':
       return make(
         `range(${n}, ${n + 4})`,
-        t(
-          'Which boundary is excluded? Enter the last value visited.',
-          'कौन सी सीमा शामिल नहीं है? आखिरी मान लिखें।',
-          'कोणती मर्यादा वगळली आहे? शेवटची संख्या लिहा.',
-        ),
-        ['start', 'stop', t('Neither', 'कोई नहीं', 'एकही नाही')],
+        t('Which boundary is excluded? Enter the last value visited.'),
+        ['start', 'stop', t('Neither')],
         1,
         n + 3,
         `stop − 1 = ${n + 4} − 1 = ${n + 3}`,
@@ -114,11 +117,7 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
     case 'lists':
       return make(
         `a = [${n + 2}, ${n + 6}, ${n + 1}, ${n}]\na[-2]`,
-        t(
-          'Which forward index is equivalent? Enter the value read.',
-          'कौन सा इंडेक्स समान है? मिलने वाला मान लिखें।',
-          'कोणता इंडेक्स समान आहे? मिळणारी संख्या लिहा.',
-        ),
+        t('Which forward index is equivalent? Enter the value read.'),
         ['a[3]', 'a[1]', 'a[2]'],
         2,
         n + 1,
@@ -127,16 +126,8 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
     case 'loops':
       return make(
         `for x in [${n}, 3, ${n + 1}]:\n    total += x`,
-        t(
-          'Where should total = 0 go to sum every item? Enter the final sum.',
-          'सभी मान जोड़ने के लिए total = 0 कहाँ होगा? कुल योग लिखें।',
-          'सर्व संख्या मिळवण्यासाठी total = 0 कुठे लिहाल? अंतिम बेरीज लिहा.',
-        ),
-        [
-          t('Before the loop', 'लूप के पहले', 'लूपपूर्वी'),
-          t('Inside the loop', 'लूप के अंदर', 'लूपमध्ये'),
-          t('After the loop', 'लूप के बाद', 'लूपनंतर'),
-        ],
+        t('Where should total = 0 go to sum every item? Enter the final sum.'),
+        [t('Before the loop'), t('Inside the loop'), t('After the loop')],
         0,
         2 * n + 4,
         `0 + ${n} + 3 + ${n + 1} = ${2 * n + 4}`,
@@ -144,11 +135,7 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
     case 'html':
       return make(
         `${n + 1} × <button>   2 × <div>`,
-        t(
-          'Which element has native keyboard activation? How many elements here receive Tab focus by default?',
-          'कौन सा तत्व कीबोर्ड से सीधे चलता है? Tab से मूल रूप से कितने तत्वों पर जा सकते हैं?',
-          'कोणता घटक कीबोर्डने थेट चालतो? Tab ने मूळतः किती घटकांवर जाता येते?',
-        ),
+        t('Which element has native keyboard activation? How many elements here receive Tab focus by default?'),
         ['<div>', '<button>', '<span>'],
         1,
         n + 1,
@@ -157,11 +144,7 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
     case 'css':
       return make(
         `box-sizing: content-box;\nwidth: ${n * 10}px; padding: ${n + 1}px;\nborder: 2px solid;`,
-        t(
-          'What is added to the content width? Enter the outside width in px.',
-          'सामग्री की चौड़ाई में क्या जोड़ेंगे? बाहरी चौड़ाई px में लिखें।',
-          'मजकुराच्या रुंदीत काय मिळवाल? बाहेरची रुंदी px मध्ये लिहा.',
-        ),
+        t('What is added to the content width? Enter the outside width in px.'),
         ['padding', 'padding + border', '2 × (padding + border)'],
         2,
         n * 10 + 2 * (n + 1 + 2),
@@ -170,11 +153,7 @@ function problemData(id: Concept, variant: number, l: Lang, probe: Probe) {
     case 'events':
       return make(
         `let n = ${n};\nfunction add() { n += 2 }\n${n + 1} × click`,
-        t(
-          'Which listener argument runs add once per click? Enter the final n.',
-          'किस लिसनर से हर क्लिक पर add एक बार चलेगा? अंतिम n लिखें।',
-          'कोणत्या लिसनरमुळे प्रत्येक क्लिकवर add एकदा चालेल? अंतिम n लिहा.',
-        ),
+        t('Which listener argument runs add once per click? Enter the final n.'),
         ['add', 'add()', 'n'],
         0,
         n + 2 * (n + 1),

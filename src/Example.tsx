@@ -28,12 +28,12 @@ export function Example({ id, l, showCounter }: { id: Concept; l: Lang; showCoun
   }[id]
   return (
     <section className="lab example">
-      <h2>{t('Try it', 'आज़माएँ', 'करून पहा')}</h2>
+      <h2>{t('Try it')}</h2>
       <pre>
         <code>{code}</code>
       </pre>
       <label>
-        {t('Change input', 'इनपुट बदलें', 'इनपुट बदला')} · {n}
+        {t('Change input')} · {n}
         <input
           type="range"
           min="2"

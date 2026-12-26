@@ -26,7 +26,8 @@ export function parseInteger(raw: string, limit: number) {
   const digits = raw
     .trim()
     .replace(/^−/, '-')
-    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+    // All supported Indic decimal blocks run from U+xx66 to U+xx6F or U+xxE6 to U+xxEF.
+    .replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g, (d) => String((d.charCodeAt(0) & 15) - 6))
   if (!/^-?\d+$/.test(digits) || digits.replace(/^-/, '').length > String(limit).length) return null
   const n = Number(digits)
   return Math.abs(n) <= limit ? n : null

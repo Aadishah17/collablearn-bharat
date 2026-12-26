@@ -6,7 +6,7 @@ import { Brand, Mode, preferredLanguage, Theme } from './Setup'
 export function Walkthrough() {
   const l = preferredLanguage()
   const t = tr(l)
-  const title = t('Two pointers, explained in Marathi', 'दो पॉइंटर्स का मराठी में डेमो', 'दोन पॉइंटर्सचा मराठीतला धडा')
+  const title = t('Two pointers, explained in Marathi')
   useEffect(() => {
     document.documentElement.lang = l
     document.title = title + ' · CollabLearn Bharat'
@@ -22,11 +22,7 @@ export function Walkthrough() {
       </header>
       <h1>{title}</h1>
       <p className="muted">
-        {t(
-          '2:42 · Synthetic examples and demo feedback. English narration with English, Hindi and Marathi captions.',
-          '2:42 · काल्पनिक उदाहरण व डेमो फ़ीडबैक। अंग्रेज़ी आवाज़ और अंग्रेज़ी, हिन्दी व मराठी सबटाइटल।',
-          '2:42 · काल्पनिक उदाहरणे व डेमो अभिप्राय. इंग्रजी निवेदन आणि इंग्रजी, हिन्दी व मराठी उपशीर्षके.',
-        )}
+        {t('2:42 · Synthetic examples and demo feedback. English narration with captions in 11 languages.')}
       </p>
       <video controls playsInline preload="metadata" aria-label={title} src="/walkthrough/classroom.mp4">
         {languages.map((lang) => (
@@ -42,11 +38,11 @@ export function Walkthrough() {
       </video>
       <div className="row spread flex-wrap">
         <a className="primary" href={'/?lang=' + l}>
-          {t('Start learning', 'सीखना शुरू करें', 'शिकायला सुरुवात करा')}
+          {t('Start learning')}
         </a>
         <a className="link" href="https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26">
           <Download size={17} />
-          {t('Download video and captions', 'वीडियो और सबटाइटल डाउनलोड करें', 'व्हिडिओ आणि उपशीर्षके डाउनलोड करा')}
+          {t('Download video and captions')}
         </a>
       </div>
     </main>

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { Link, NavLink, Route, Routes, Navigate, useLocation, useNavigate } from 'react-router'
 import { api } from './api'
-import { Brand, Mode, Setup, Theme, skillTitles } from './Setup'
+import { Brand, Mode, Setup, Theme, preferredLanguage, skillTitles } from './Setup'
 import { Classroom } from './Classroom'
 import { ChallengePage, Peers } from './Peers'
 import { Notes } from './Notes'
@@ -27,7 +27,7 @@ export function App() {
   const nav = useNavigate()
   const { pathname } = useLocation()
   const p = state.data?.profile
-  const l = p?.language ?? 'en'
+  const l = p?.language ?? preferredLanguage()
   const t = tr(l)
   useEffect(() => {
     document.documentElement.lang = l
@@ -49,9 +49,9 @@ export function App() {
   if (!state.data)
     return (
       <main className="skeleton">
-        <p role="alert">Could not load your learning plan.</p>
+        <p role="alert">{t('Could not load your learning plan.')}</p>
         <button className="primary" onClick={() => void state.refetch()}>
-          Retry
+          {t('Retry')}
         </button>
       </main>
     )
@@ -77,56 +77,56 @@ export function App() {
   const path = paths[p.skill]
   const next = nextConcept(p.skill, history)
   const total = path.filter((id) => history.some((a) => a.conceptId === id && a.passed)).length
-  const home = t('Dashboard', 'डैशबोर्ड', 'डॅशबोर्ड')
-  const classroom = t('Classroom', 'कक्षा', 'वर्ग')
-  const roadmap = t('My roadmap', 'मेरी योजना', 'माझी योजना')
-  const peers = t('Peer challenges', 'साथियों की चुनौतियाँ', 'मित्रांसोबत आव्हाने')
-  const notes = t('Study notes', 'अध्ययन नोट्स', 'अभ्यासाच्या नोंदी')
-  const settings = t('Edit plan', 'योजना बदलें', 'योजना बदला')
+  const home = t('Dashboard')
+  const classroom = t('Classroom')
+  const roadmap = t('My roadmap')
+  const peers = t('Peer challenges')
+  const notes = t('Study notes')
+  const settings = t('Edit plan')
   const room = '/class/' + (next ?? path[0])
   return (
     <div className="workspace">
       <a className="skip" href="#content">
-        {t('Skip to content', 'सीधे पाठ पर जाएँ', 'थेट धड्यावर जा')}
+        {t('Skip to content')}
       </a>
       <aside className="side">
         <Brand />
-        <nav aria-label={t('Main', 'मुख्य', 'मुख्य')}>
+        <nav aria-label={t('Main')}>
           <NavLink to="/" end>
             <LayoutDashboard />
             <span>{home}</span>
-            <span className="short">{t('Home', 'होम', 'मुख्य')}</span>
+            <span className="short">{t('Home')}</span>
           </NavLink>
           <NavLink to={pathname.startsWith('/class/') ? pathname : room}>
             <BookOpen />
             <span>{classroom}</span>
-            <span className="short">{t('Class', 'कक्षा', 'वर्ग')}</span>
+            <span className="short">{t('Class')}</span>
           </NavLink>
           <NavLink to="/roadmap">
             <MapIcon />
             <span>{roadmap}</span>
-            <span className="short">{t('Path', 'योजना', 'योजना')}</span>
+            <span className="short">{t('Path')}</span>
           </NavLink>
           <NavLink to="/peers">
             <UsersRound />
             <span>{peers}</span>
-            <span className="short">{t('Peers', 'साथी', 'मित्र')}</span>
+            <span className="short">{t('Peers')}</span>
           </NavLink>
           <NavLink to="/notes">
             <FileText />
             <span>{notes}</span>
-            <span className="short">{t('Notes', 'नोट्स', 'नोंदी')}</span>
+            <span className="short">{t('Notes')}</span>
           </NavLink>
           <NavLink to="/setup">
             <Settings2 />
             <span>{settings}</span>
-            <span className="short">{t('Plan', 'सेटिंग', 'बदल')}</span>
+            <span className="short">{t('Plan')}</span>
           </NavLink>
         </nav>
         <div className="side-user row">
           <UserRound />
           <div>
-            {t('Guest learner', 'अतिथि विद्यार्थी', 'अतिथी विद्यार्थी')}
+            {t('Guest learner')}
             <small>{names[l]}</small>
           </div>
         </div>
@@ -159,13 +159,9 @@ export function App() {
             <Route path="*" element={<Navigate replace to="/" />} />
           </Routes>
           <div className="footer row spread">
+            <span>{mode === 'demo' ? t('Demo · scripted feedback, no live AI') : t('Powered by Sarvam')}</span>
             <span>
-              {mode === 'demo'
-                ? t('Demo · scripted feedback, no live AI', 'डेमो · पहले से तैयार सुझाव', 'डेमो · पूर्वनियोजित अभिप्राय')
-                : t('Powered by Sarvam', 'Sarvam द्वारा संचालित', 'Sarvam च्या साहाय्याने')}
-            </span>
-            <span>
-              {t('Mastered', 'सीखे हुए', 'पूर्ण')}{' '}
+              {t('Mastered')}{' '}
               <b>
                 {total} / {path.length}
               </b>
@@ -193,46 +189,34 @@ function Dashboard({
   const current = path.find((m) => m.status === 'current')
   const next = current?.id
   const attempts = state.history.filter((a) => path.some((m) => m.id === a.conceptId))
-  const mastery = t('Mastered', 'सीखे हुए', 'पूर्ण')
+  const mastery = t('Mastered')
   const title = titles(l)
   return (
     <div className="dashboard">
-      <h1>
-        {detail
-          ? t('My roadmap', 'मेरी योजना', 'माझी योजना')
-          : t('My learning space', 'मेरा अध्ययन कक्ष', 'माझा अभ्यास')}
-      </h1>
+      <h1>{detail ? t('My roadmap') : t('My learning space')}</h1>
       {!detail && (
         <section className="feature">
           <div className="row">
             <GraduationCap size={21} />
             {skillTitles(l)[p.skill]}
           </div>
-          <h2>{next ? title[next] : t('Path complete', 'योजना पूरी हुई', 'अभ्यासक्रम पूर्ण')}</h2>
+          <h2>{next ? title[next] : t('Path complete')}</h2>
           <p>
             {current?.retry
               ? current.activity
               : next
                 ? focus(p)
-                : t(
-                    'Try a peer challenge or switch skills in Edit plan.',
-                    'साथी को चुनौती दें या अपनी योजना बदलें।',
-                    'मित्राला आव्हान द्या किंवा योजना बदला.',
-                  )}
+                : t('Try a peer challenge or switch skills in Edit plan.')}
           </p>
           <Link to={room} className="primary">
-            {current?.retry
-              ? t('Practice again', 'फिर अभ्यास करें', 'पुन्हा सराव करा')
-              : next
-                ? t('Start lesson', 'पाठ शुरू करें', 'धडा सुरू करा')
-                : t('Review', 'दोहराएँ', 'उजळणी करा')}{' '}
+            {current?.retry ? t('Practice again') : next ? t('Start lesson') : t('Review')}{' '}
             <ChevronRight size={18} />
           </Link>
         </section>
       )}
       <div className="columns">
         <section className="panel path">
-          <h2>{detail ? skillTitles(l)[p.skill] : t('Your roadmap', 'आपकी योजना', 'तुमची योजना')}</h2>
+          <h2>{detail ? skillTitles(l)[p.skill] : t('Your roadmap')}</h2>
           {detail && <p className="muted mt-3">{focus(p)}</p>}
           <div
             className="meter"
@@ -257,7 +241,7 @@ function Dashboard({
                     {done && <small>{mastery}</small>}
                     {status === 'locked' && (
                       <small>
-                        {t('After ', 'के बाद · ', 'पूर्वअट · ')}
+                        {t('After ')}
                         {title[after]}
                       </small>
                     )}
@@ -269,26 +253,17 @@ function Dashboard({
           </ol>
         </section>
         <section className="panel activity">
-          <h2>{t('Recent practice', 'हाल का अभ्यास', 'अलीकडचा सराव')}</h2>
+          <h2>{t('Recent practice')}</h2>
           {!attempts.length ? (
-            <p className="muted">
-              {t(
-                'Answer a lesson check to start your timeline.',
-                'समयरेखा शुरू करने के लिए पाठ के प्रश्न को हल करें।',
-                'तुमची प्रगती पाहण्यासाठी धड्यातील प्रश्न सोडवा.',
-              )}
-            </p>
+            <p className="muted">{t('Answer a lesson check to start your timeline.')}</p>
           ) : (
             <ol>
               {attempts.slice(0, detail ? undefined : 3).map((item, i) => (
                 <li key={i}>
-                  <b>{title[item.conceptId]}</b> ·{' '}
-                  {item.passed ? t('Mastered', 'पूरा', 'पूर्ण') : t('Review', 'दोहराएँ', 'उजळणी करा')}
+                  <b>{title[item.conceptId]}</b> · {item.passed ? t('Mastered') : t('Review')}
                   <small>
-                    {item.probe === 'pointer'
-                      ? t('Pointer move', 'पॉइंटर की चाल', 'पॉइंटरची चाल')
-                      : t('Method', 'तरीका', 'पद्धत')}{' '}
-                    {item.decision ? '✓' : '✗'} · {t('Value', 'मान', 'संख्या')} {item.calculation ? '✓' : '✗'}
+                    {item.probe === 'pointer' ? t('Pointer move') : t('Method')} {item.decision ? '✓' : '✗'} ·{' '}
+                    {t('Value')} {item.calculation ? '✓' : '✗'}
                   </small>
                   <small>
                     {new Date(item.time).toLocaleString(l + '-IN', { dateStyle: 'medium', timeStyle: 'short' })}

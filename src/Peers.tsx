@@ -39,7 +39,7 @@ export function CreateChallenge({ l, conceptId }: { l: Lang; conceptId: Concept 
         }
       >
         <UsersRound size={17} />
-        {tr(l)('Create challenge', 'चुनौती बनाएँ', 'आव्हान तयार करा')}
+        {tr(l)('Create challenge')}
       </button>
       <Status task={task} l={l} />
     </>
@@ -57,19 +57,17 @@ export function Peers({ p, state }: { p: Profile; state: State }) {
   })
   return (
     <section className="dashboard">
-      <h1>{t('Peer challenges', 'साथियों की चुनौतियाँ', 'मित्रांसोबत आव्हाने')}</h1>
+      <h1>{t('Peer challenges')}</h1>
       <div className="columns">
         <div className="panel stack">
-          <h2>{t('Compare how you think', 'सोचने के तरीके मिलाएँ', 'विचारांची तुलना करा')}</h2>
+          <h2>{t('Compare how you think')}</h2>
           <p>
             {t(
               'Invite a friend to solve the same problem. Each of you decides whether to share your approach. Your study history stays private.',
-              'दोस्त को वही प्रश्न हल करने के लिए बुलाएँ। आप दोनों तय करें कि अपना तरीका साझा करना है या नहीं। आपकी प्रगति निजी रहेगी।',
-              'मित्राला तोच प्रश्न सोडवायला बोलवा. तुमची पद्धत शेअर करायची की नाही हे तुम्ही दोघे ठरवा. तुमची प्रगती खाजगी राहते.',
             )}
           </p>
           <label>
-            {t('Lesson', 'पाठ', 'धडा')}
+            {t('Lesson')}
             <select value={concept} onChange={(e) => setConcept(e.target.value as Concept)}>
               {paths[p.skill].map((id) => (
                 <option value={id} key={id}>
@@ -81,21 +79,15 @@ export function Peers({ p, state }: { p: Profile; state: State }) {
           <CreateChallenge l={l} conceptId={concept} />
         </div>
         <div className="panel stack">
-          <h2>{t('Your challenges', 'आपकी चुनौतियाँ', 'तुमची आव्हाने')}</h2>
+          <h2>{t('Your challenges')}</h2>
           {list.isPending ? (
             '…'
           ) : list.isError ? (
             <button className="link" onClick={() => void list.refetch()}>
-              {t('Retry', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}
+              {t('Retry')}
             </button>
           ) : !list.data.length ? (
-            <p className="muted">
-              {t(
-                'Created and attempted challenges appear here.',
-                'आपकी बनाई और हल की हुई चुनौतियाँ यहाँ दिखेंगी।',
-                'तुम्ही तयार केलेली आणि सोडवलेली आव्हाने इथे दिसतील.',
-              )}
-            </p>
+            <p className="muted">{t('Created and attempted challenges appear here.')}</p>
           ) : (
             list.data.map((c) => (
               <Link className="row spread list-item" key={c.id} to={'/challenge/' + c.id}>
@@ -119,18 +111,10 @@ function Comparison({ c, attempt, draft }: { c: Challenge; attempt: PeerAttempt;
   const t = tr(c.language)
   return (
     <article className="comparison-item">
-      <h3>
-        {draft !== undefined
-          ? t('Your approach', 'आपका तरीका', 'तुमची पद्धत')
-          : t('Peer approach', 'साथी का तरीका', 'मित्राची पद्धत')}
-      </h3>
+      <h3>{draft !== undefined ? t('Your approach') : t('Peer approach')}</h3>
       <p>
         {attempt.text ?? draft}
-        {!attempt.text && (
-          <small className="block mt-2">
-            {t('Private · reasoning was not saved', 'निजी · तर्क सहेजा नहीं गया', 'खाजगी · तर्क जतन केलेला नाही')}
-          </small>
-        )}
+        {!attempt.text && <small className="block mt-2">{t('Private · reasoning was not saved')}</small>}
       </p>
       <p>
         <b>{c.problem.options[attempt.choice]}</b> · {attempt.value}
@@ -138,17 +122,13 @@ function Comparison({ c, attempt, draft }: { c: Challenge; attempt: PeerAttempt;
       <div className={attempt.passed ? 'affirm' : 'gap'}>
         <b>
           {attempt.passed
-            ? t('Both checks passed', 'दोनों उत्तर सही', 'दोन्ही उत्तरे बरोबर')
+            ? t('Both checks passed')
             : !attempt.decision
-              ? t('Review the method', 'तरीका जाँचें', 'पद्धत तपासा')
-              : t('Recheck the value', 'मान जाँचें', 'संख्या तपासा')}
+              ? t('Review the method')
+              : t('Recheck the value')}
         </b>
         {!attempt.decision && <p>{lesson(c.conceptId, c.language).failure}</p>}
-        {!attempt.calculation && (
-          <p>
-            {t('Trace the example with these inputs again.', 'इन मानों से फिर जाँचें।', 'दिलेल्या संख्या घेऊन पुन्हा तपासा.')}
-          </p>
-        )}
+        {!attempt.calculation && <p>{t('Trace the example with these inputs again.')}</p>}
       </div>
     </article>
   )
@@ -180,9 +160,7 @@ export function ChallengePage({ state }: { state: State }) {
   const returnLink = (
     <Link to={back} className="link">
       <ArrowLeft size={17} />
-      {state.profile
-        ? t('Peer challenges', 'साथियों की चुनौतियाँ', 'मित्रांसोबत आव्हाने')
-        : t('Build a learning plan', 'योजना बनाएँ', 'योजना बनवा')}
+      {state.profile ? t('Peer challenges') : t('Build a learning plan')}
     </Link>
   )
   function submit(body: unknown) {
@@ -203,9 +181,9 @@ export function ChallengePage({ state }: { state: State }) {
   if (!c || query.isError)
     return (
       <main className="skeleton stack">
-        <h1>{t('Challenge unavailable', 'चुनौती उपलब्ध नहीं', 'आव्हान उपलब्ध नाही')}</h1>
+        <h1>{t('Challenge unavailable')}</h1>
         <button className="secondary" onClick={() => void query.refetch()}>
-          {t('Retry', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}
+          {t('Retry')}
         </button>
         {returnLink}
       </main>
@@ -237,28 +215,22 @@ export function ChallengePage({ state }: { state: State }) {
                 })
               }}
             >
-              {revoke
-                ? t('Confirm revocation', 'हटाने की पुष्टि करें', 'हटवण्याची पुष्टी करा')
-                : t('Revoke link', 'लिंक हटाएँ', 'लिंक हटवा')}
+              {revoke ? t('Confirm revocation') : t('Revoke link')}
             </button>
           )}
         </div>
         {revoke && (
           <div className="gap">
-            {t(
-              'This removes the challenge and every submitted response.',
-              'चुनौती और सभी उत्तर हटेंगे।',
-              'आव्हान आणि सर्व उत्तरे हटतील.',
-            )}{' '}
+            {t('This removes the challenge and every submitted response.')}{' '}
             <button className="link" onClick={() => setRevoke(false)}>
-              {t('Cancel', 'रद्द करें', 'रद्द करा')}
+              {t('Cancel')}
             </button>
           </div>
         )}
         <div className="row spread flex-wrap challenge-title" aria-busy={query.isPlaceholderData}>
           <h1>{titles(l)[c.conceptId]}</h1>
           <select
-            aria-label={t('Challenge language', 'चुनौती की भाषा', 'आव्हानाची भाषा')}
+            aria-label={t('Challenge language')}
             value={language ?? c.language}
             disabled={query.isFetching || task.busy}
             onChange={(e) => setLanguage(e.target.value as Lang)}
@@ -272,15 +244,9 @@ export function ChallengePage({ state }: { state: State }) {
         </div>
         <div className="columns">
           <section className="panel stack">
-            <h2>{t('Practice challenge', 'अभ्यास चुनौती', 'सरावाचे आव्हान')}</h2>
-            <p className="muted">
-              {t(
-                'The method and value are checked. Compare your reasoning together.',
-                'तरीका और मान जाँचे जाएँगे। तर्क की तुलना आप करें।',
-                'पद्धत आणि संख्या तपासली जातील. तर्काची तुलना तुम्ही करा.',
-              )}
-            </p>
-            <b>{t('Reasoning rubric', 'तर्क के मानदंड', 'तर्काचे निकष')}</b>
+            <h2>{t('Practice challenge')}</h2>
+            <p className="muted">{t('The method and value are checked. Compare your reasoning together.')}</p>
+            <b>{t('Reasoning rubric')}</b>
             <ol className="criteria">
               {c.rubric.map((line) => (
                 <li key={line}>{line}</li>
@@ -299,7 +265,7 @@ export function ChallengePage({ state }: { state: State }) {
                 submit={(choice, value) => submit({ choice, value, text: share ? text : undefined, share })}
               >
                 <label className="mt-4">
-                  {t('Your reasoning', 'आपका तर्क', 'तुमचा तर्क')}
+                  {t('Your reasoning')}
                   <textarea
                     className="mt-2"
                     minLength={3}
@@ -317,26 +283,20 @@ export function ChallengePage({ state }: { state: State }) {
                     checked={share}
                     onChange={(e) => setShare(e.target.checked)}
                   />
-                  {t(
-                    'Share my reasoning and answers with anyone who attempts this link.',
-                    'मेरे तर्क और उत्तर इस लिंक का प्रयास करने वालों को दिखाएँ।',
-                    'या लिंकवर प्रयत्न करणाऱ्या सर्वांना माझा तर्क आणि उत्तरे दाखवा.',
-                  )}
+                  {t('Share my reasoning and answers with anyone who attempts this link.')}
                 </label>
                 <small>
                   {t(
                     'Use synthetic examples only. Unshared reasoning stays in this tab until you leave or reload.',
-                    'केवल काल्पनिक उदाहरण दें। बिना साझा किया तर्क पृष्ठ छोड़ने या दोबारा खोलने तक इसी टैब में रहता है।',
-                    'फक्त काल्पनिक उदाहरणे वापरा. शेअर न केलेला तर्क पान सोडेपर्यंत किंवा पुन्हा उघडेपर्यंत याच टॅबमध्ये राहतो.',
                   )}
                 </small>
               </Question>
             )}
           </section>
           <section className="panel stack">
-            <h2>{t('Invite a friend', 'दोस्त को बुलाएँ', 'मित्राला आमंत्रित करा')}</h2>
+            <h2>{t('Invite a friend')}</h2>
             <label>
-              {t('Challenge link', 'चुनौती लिंक', 'आव्हानाची लिंक')}
+              {t('Challenge link')}
               <input value={url} readOnly onFocus={(e) => e.target.select()} />
             </label>
             <button
@@ -345,30 +305,20 @@ export function ChallengePage({ state }: { state: State }) {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(url)
-                  setCopied(t('Link copied', 'लिंक कॉपी हुई', 'लिंक कॉपी केली'))
+                  setCopied(t('Link copied'))
                 } catch {
-                  setCopied(
-                    t('Select the link above and copy it.', 'लिंक चुनकर कॉपी करें।', 'वरील लिंक निवडून कॉपी करा.'),
-                  )
+                  setCopied(t('Select the link above and copy it.'))
                 }
               }}
             >
               <Copy size={16} />
-              {t('Copy link', 'लिंक कॉपी करें', 'लिंक कॉपी करा')}
+              {t('Copy link')}
             </button>
             {copied && <p role="status">{copied}</p>}
             <p className="muted">
               {local
-                ? t(
-                    'Local server. Try the link in a private window on this device.',
-                    'स्थानीय सर्वर। इसी डिवाइस की निजी विंडो में लिंक खोलें।',
-                    'स्थानिक सर्व्हर. याच उपकरणाच्या खाजगी विंडोमध्ये लिंक उघडा.',
-                  )
-                : t(
-                    'Anyone with this link can attempt the problem.',
-                    'लिंक वाला कोई भी व्यक्ति प्रश्न हल कर सकता है।',
-                    'लिंक असलेली कोणतीही व्यक्ती प्रयत्न करू शकते.',
-                  )}
+                ? t('Local server. Try the link in a private window on this device.')
+                : t('Anyone with this link can attempt the problem.')}
             </p>
             <Status task={task} l={l} />
           </section>
@@ -376,10 +326,10 @@ export function ChallengePage({ state }: { state: State }) {
         {c.mine && (
           <section className="panel stack compare">
             <div className="row spread">
-              <h2>{t('Compare reasoning', 'तर्कों की तुलना', 'तर्कांची तुलना')}</h2>
+              <h2>{t('Compare reasoning')}</h2>
               <button className="link" onClick={() => void query.refetch()} disabled={query.isFetching}>
                 <RefreshCw size={16} />
-                {t('Refresh', 'ताज़ा करें', 'ताजे करा')}
+                {t('Refresh')}
               </button>
             </div>
             <div className="responses">
@@ -387,13 +337,11 @@ export function ChallengePage({ state }: { state: State }) {
               {c.others.length ? (
                 c.others.map((attempt, i) => <Comparison c={c} key={i} attempt={attempt} />)
               ) : (
-                <p className="muted">
-                  {t('Waiting for shared attempts', 'साझा उत्तरों की प्रतीक्षा है', 'शेअर केलेल्या उत्तरांची वाट पाहत आहोत')}
-                </p>
+                <p className="muted">{t('Waiting for shared attempts')}</p>
               )}
             </div>
             <button disabled={task.busy} className="link danger" onClick={() => submit(null)}>
-              {t('Remove my attempt', 'मेरा उत्तर हटाएँ', 'माझे उत्तर हटवा')}
+              {t('Remove my attempt')}
             </button>
           </section>
         )}

@@ -1,10 +1,13 @@
 import { Buffer } from 'node:buffer'
 import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
+import type { SarvamAI } from 'sarvamai'
 import type { Lang, Concept } from '../shared/course.ts'
 import { Fault } from './fault.ts'
 
 export type Transport = (url: string, init: RequestInit) => Promise<Response>
+// Browser locale tags use or-IN. The speech and document APIs spell Odia od-IN.
+const languageCode = (l: Lang) => (l === 'or' ? 'od-IN' : l + '-IN')
 const keyterms: Record<Concept, string[]> = {
   pair: ['array', 'two pointers', 'sorted', 'target'],
   binary: ['array', 'binary search', 'mid', 'index'],
@@ -21,6 +24,13 @@ const usage = z.object({
   completion_tokens: z.int().nonnegative(),
   total_tokens: z.int().nonnegative(),
 })
+export class ChatResponseError extends Fault {
+  usage?: z.infer<typeof usage>
+  constructor(raw: unknown) {
+    super(502, 'response')
+    this.usage = z.object({ usage }).safeParse(raw).data?.usage
+  }
+}
 const envelope = z.object({
   choices: z
     .array(z.object({ finish_reason: z.literal('stop'), message: z.object({ content: z.string().max(20000) }) }))
@@ -77,15 +87,17 @@ export class Sarvam {
     }
     throw new Fault(502, 'provider')
   }
+  protected complete(body: SarvamAI.CreateChatCompletionV2Request, signal: AbortSignal) {
+    return this.request('v2/chat/completions', body, signal)
+  }
   async chat<T>(name: string, schema: z.ZodType<T>, system: string, data: unknown, signal: AbortSignal) {
     const shape = z.toJSONSchema(schema, { target: 'draft-07' })
     delete shape.$schema
-    const raw = await this.request(
-      'v2/chat/completions',
+    const raw = await this.complete(
       {
         model: 'sarvam-105b',
         temperature: 0.15,
-        max_tokens: 1400,
+        max_tokens: 2048,
         messages: [
           {
             role: 'system',
@@ -103,7 +115,7 @@ export class Sarvam {
       const item = envelope.parse(raw)
       return { value: schema.parse(JSON.parse(item.choices[0].message.content)), usage: item.usage }
     } catch {
-      throw new Fault(502, 'response')
+      throw new ChatResponseError(raw)
     }
   }
   async transcribe(audio: Blob, l: Lang, signal: AbortSignal, id: Concept = 'pair') {
@@ -111,7 +123,7 @@ export class Sarvam {
     form.append('file', audio, 'explanation.wav')
     form.append('model', 'saaras:v4')
     form.append('mode', l === 'en' ? 'transcribe' : 'codemix')
-    form.append('language_code', l + '-IN')
+    form.append('language_code', languageCode(l))
     form.append('keyterms', JSON.stringify(keyterms[id]))
     const result = transcript.safeParse(await this.request('speech-to-text', form, signal))
     if (!result.success) throw new Fault(502, 'transcript')
@@ -123,7 +135,7 @@ export class Sarvam {
         'text-to-speech',
         {
           text,
-          language_code: l + '-IN',
+          language_code: languageCode(l),
           model: 'bulbul:v3',
           speaker: 'ishita',
           output_audio_codec: 'wav',
@@ -142,7 +154,7 @@ export class Sarvam {
   async parsePage(file: Blob, l: Lang, signal: AbortSignal) {
     const form = new FormData()
     form.set('file', file, 'notes.png')
-    form.set('language', l + '-IN')
+    form.set('language', languageCode(l))
     form.set('output_format', 'json')
     const root = 'doc-ai/v1/job/'
     const deadline = AbortSignal.timeout(48000)

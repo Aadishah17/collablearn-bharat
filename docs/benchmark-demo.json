@@ -1,7 +1,7 @@
 {
   "mode": "demo",
   "node": "v26.3.1",
-  "captured": "2026-12-26T06:08:44.914Z",
+  "captured": "2026-12-26T08:28:51.397Z",
   "repeats": 51,
   "standardizedCheck": {
     "input": "[8, 1, 6, 7]   ·   Target 7",
@@ -27,14 +27,14 @@
       "agreement": 15,
       "errors": 0,
       "falseCorrect": 7,
-      "medianMs": 0.0005,
+      "medianMs": 0.0007,
       "totalTokens": null
     },
     "guided": {
       "agreement": 21,
       "errors": 0,
       "falseCorrect": 0,
-      "medianMs": 0.0041,
+      "medianMs": 0.00515,
       "totalTokens": null
     },
     "checksPassed": 9
@@ -49,7 +49,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
-        "ms": 0.0026,
+        "ms": 0.0032,
         "tokens": null
       },
       "guided": {
@@ -79,7 +79,7 @@
           "recommendedAction": "practice"
         },
         "probe": "pointer",
-        "ms": 0.016,
+        "ms": 0.0166,
         "tokens": null
       },
       "attempt": [
@@ -87,7 +87,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.2546
+      "checkMs": 0.2006
     },
     {
       "case": 2,
@@ -129,7 +129,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0073,
+        "ms": 0.0077,
         "tokens": null
       },
       "attempt": [
@@ -137,7 +137,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0148
+      "checkMs": 0.0125
     },
     {
       "case": 3,
@@ -148,7 +148,7 @@
       "oneShot": {
         "status": "confused",
         "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
-        "ms": 0.0008,
+        "ms": 0.0011,
         "tokens": null
       },
       "guided": {
@@ -178,7 +178,7 @@
           "recommendedAction": "clarify"
         },
         "probe": "core",
-        "ms": 0.0041,
+        "ms": 0.007,
         "tokens": null
       },
       "attempt": [
@@ -186,7 +186,7 @@
         2
       ],
       "passed": false,
-      "checkMs": 0.0063
+      "checkMs": 0.0077
     },
     {
       "case": 4,
@@ -229,7 +229,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0054,
+        "ms": 0.0059,
         "tokens": null
       },
       "attempt": [
@@ -237,7 +237,7 @@
         1
       ],
       "passed": false,
-      "checkMs": 0.0056
+      "checkMs": 0.0091
     },
     {
       "case": 5,
@@ -281,7 +281,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0065,
+        "ms": 0.0072,
         "tokens": null
       },
       "attempt": [
@@ -289,7 +289,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0049
+      "checkMs": 0.0057
     },
     {
       "case": 6,
@@ -330,7 +330,7 @@
           "recommendedAction": "practice"
         },
         "probe": "pointer",
-        "ms": 0.0095,
+        "ms": 0.0145,
         "tokens": null
       },
       "attempt": [
@@ -338,7 +338,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0116
+      "checkMs": 0.0109
     },
     {
       "case": 7,
@@ -380,7 +380,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0043,
+        "ms": 0.0061,
         "tokens": null
       },
       "attempt": [
@@ -388,7 +388,7 @@
         1
       ],
       "passed": false,
-      "checkMs": 0.0065
+      "checkMs": 0.0099
     },
     {
       "case": 8,
@@ -399,7 +399,7 @@
       "oneShot": {
         "status": "confused",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0008,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -429,7 +429,7 @@
           "recommendedAction": "clarify"
         },
         "probe": "core",
-        "ms": 0.0042,
+        "ms": 0.0048,
         "tokens": null
       },
       "attempt": [
@@ -437,7 +437,7 @@
         8
       ],
       "passed": false,
-      "checkMs": 0.0048
+      "checkMs": 0.0057
     },
     {
       "case": 9,
@@ -448,7 +448,7 @@
       "oneShot": {
         "status": "incorrect",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0006,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -480,7 +480,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0037,
+        "ms": 0.0051,
         "tokens": null
       },
       "attempt": [
@@ -488,7 +488,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0056
+      "checkMs": 0.0058
     },
     {
       "case": 10,
@@ -499,7 +499,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0006,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -530,7 +530,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0041,
+        "ms": 0.0051,
         "tokens": null
       },
       "attempt": [
@@ -538,7 +538,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0062
+      "checkMs": 0.0076
     },
     {
       "case": 11,
@@ -549,7 +549,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0007,
+        "ms": 0.0011,
         "tokens": null
       },
       "guided": {
@@ -579,7 +579,7 @@
           "recommendedAction": "practice"
         },
         "probe": "pointer",
-        "ms": 0.0047,
+        "ms": 0.0066,
         "tokens": null
       },
       "attempt": [
@@ -587,7 +587,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.014
+      "checkMs": 0.0134
     },
     {
       "case": 12,
@@ -598,7 +598,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0005,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -629,7 +629,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0036,
+        "ms": 0.0055,
         "tokens": null
       },
       "attempt": [
@@ -637,7 +637,7 @@
         7
       ],
       "passed": false,
-      "checkMs": 0.0095
+      "checkMs": 0.0035
     },
     {
       "case": 13,
@@ -648,7 +648,7 @@
       "oneShot": {
         "status": "confused",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0004,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -678,7 +678,7 @@
           "recommendedAction": "clarify"
         },
         "probe": "core",
-        "ms": 0.0038,
+        "ms": 0.0052,
         "tokens": null
       },
       "attempt": [
@@ -686,7 +686,7 @@
         3
       ],
       "passed": false,
-      "checkMs": 0.0035
+      "checkMs": 0.0032
     },
     {
       "case": 14,
@@ -697,7 +697,7 @@
       "oneShot": {
         "status": "incorrect",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0005,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -729,7 +729,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0044,
+        "ms": 0.0058,
         "tokens": null
       },
       "attempt": [
@@ -737,7 +737,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0039
+      "checkMs": 0.0048
     },
     {
       "case": 15,
@@ -748,7 +748,7 @@
       "oneShot": {
         "status": "incorrect",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0005,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -780,7 +780,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0044,
+        "ms": 0.0059,
         "tokens": null
       },
       "attempt": [
@@ -788,7 +788,7 @@
         7
       ],
       "passed": false,
-      "checkMs": 0.0021
+      "checkMs": 0.0049
     },
     {
       "case": 16,
@@ -799,7 +799,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0004,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -829,7 +829,7 @@
           "recommendedAction": "practice"
         },
         "probe": "pointer",
-        "ms": 0.0041,
+        "ms": 0.0049,
         "tokens": null
       },
       "attempt": [
@@ -837,7 +837,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0128
+      "checkMs": 0.0038
     },
     {
       "case": 17,
@@ -848,7 +848,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0004,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -879,7 +879,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0031,
+        "ms": 0.0043,
         "tokens": null
       },
       "attempt": [
@@ -887,7 +887,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.0034
+      "checkMs": 0.0028
     },
     {
       "case": 18,
@@ -898,7 +898,7 @@
       "oneShot": {
         "status": "confused",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0004,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -928,7 +928,7 @@
           "recommendedAction": "clarify"
         },
         "probe": "core",
-        "ms": 0.0031,
+        "ms": 0.0047,
         "tokens": null
       },
       "attempt": [
@@ -936,7 +936,7 @@
         0
       ],
       "passed": false,
-      "checkMs": 0.0023
+      "checkMs": 0.0053
     },
     {
       "case": 19,
@@ -947,7 +947,7 @@
       "oneShot": {
         "status": "incorrect",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0004,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -979,7 +979,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0033,
+        "ms": 0.0046,
         "tokens": null
       },
       "attempt": [
@@ -987,7 +987,7 @@
         1
       ],
       "passed": false,
-      "checkMs": 0.0021
+      "checkMs": 0.003
     },
     {
       "case": 20,
@@ -998,7 +998,7 @@
       "oneShot": {
         "status": "partial",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0005,
+        "ms": 0.0007,
         "tokens": null
       },
       "guided": {
@@ -1029,7 +1029,7 @@
           "recommendedAction": "review"
         },
         "probe": "core",
-        "ms": 0.0036,
+        "ms": 0.005,
         "tokens": null
       },
       "attempt": [
@@ -1037,7 +1037,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0018
+      "checkMs": 0.0026
     },
     {
       "case": 21,
@@ -1048,7 +1048,7 @@
       "oneShot": {
         "status": "partial",
         "explanation": "Start at opposite ends of an ascending array. If the sum is too small, even the largest partner cannot help the left value. Move L right. If it is too large, move R left.",
-        "ms": 0.0005,
+        "ms": 0.0006,
         "tokens": null
       },
       "guided": {
@@ -1078,7 +1078,7 @@
           "recommendedAction": "clarify"
         },
         "probe": "core",
-        "ms": 0.0037,
+        "ms": 0.0047,
         "tokens": null
       },
       "attempt": [
@@ -1086,7 +1086,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0028
+      "checkMs": 0.0035
     },
     {
       "case": 22,
@@ -1097,7 +1097,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0004,
+        "ms": 0.0006,
         "tokens": null
       },
       "guided": {
@@ -1128,7 +1128,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0027,
+        "ms": 0.0047,
         "tokens": null
       },
       "attempt": [
@@ -1136,7 +1136,7 @@
         4
       ],
       "passed": false,
-      "checkMs": 0.0259
+      "checkMs": 0.01
     },
     {
       "case": 23,
@@ -1147,7 +1147,7 @@
       "oneShot": {
         "status": "confused",
         "explanation": "चढत्या क्रमातील array च्या दोन टोकांपासून सुरुवात करा. बेरीज कमी असेल तर सर्वात मोठा जोडीदारही डाव्या संख्येसाठी पुरेसा नाही. L उजवीकडे सरकवा. बेरीज जास्त असेल तर R डावीकडे सरकवा.",
-        "ms": 0.0004,
+        "ms": 0.0006,
         "tokens": null
       },
       "guided": {
@@ -1177,7 +1177,7 @@
           "recommendedAction": "clarify"
         },
         "probe": "core",
-        "ms": 0.003,
+        "ms": 0.005,
         "tokens": null
       },
       "attempt": [
@@ -1185,7 +1185,7 @@
         1
       ],
       "passed": true,
-      "checkMs": 0.0144
+      "checkMs": 0.0124
     },
     {
       "case": 24,
@@ -1196,7 +1196,7 @@
       "oneShot": {
         "status": "correct",
         "explanation": "बढ़ते क्रम वाले array के दोनों सिरों से शुरू करें। योग कम हो तो सबसे बड़ा साथी भी बाएँ मान के लिए छोटा है। L को दाएँ बढ़ाएँ। योग अधिक हो तो R को बाएँ लाएँ।",
-        "ms": 0.0004,
+        "ms": 0.0006,
         "tokens": null
       },
       "guided": {
@@ -1229,7 +1229,7 @@
           "recommendedAction": "review"
         },
         "probe": "pointer",
-        "ms": 0.0033,
+        "ms": 0.0049,
         "tokens": null
       },
       "attempt": [
@@ -1237,7 +1237,7 @@
         6
       ],
       "passed": false,
-      "checkMs": 0.002
+      "checkMs": 0.0043
     }
   ]
 }

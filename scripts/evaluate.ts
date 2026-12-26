@@ -5,7 +5,7 @@ import { grade, problem, selectProbe } from '../server/checks.ts'
 import { demoAssess } from '../server/demo.ts'
 import { assess } from '../server/tutor.ts'
 import { Fault } from '../server/fault.ts'
-import type { Sarvam } from '../server/sarvam.ts'
+import { ChatResponseError, type Sarvam } from '../server/sarvam.ts'
 
 type Grade = Example['expected']
 type Tokens = { prompt_tokens: number; completion_tokens: number; total_tokens: number }
@@ -62,7 +62,7 @@ async function observe(fn: () => Result | Promise<Result>, repeats: number): Pro
     return {
       status: 'error',
       ms: +(performance.now() - start).toFixed(3),
-      tokens: null,
+      tokens: e instanceof ChatResponseError ? (e.usage ?? null) : null,
       error: e instanceof Fault ? e.message : 'invalid_result',
     }
   }

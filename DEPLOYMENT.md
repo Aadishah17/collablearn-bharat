@@ -1,16 +1,18 @@
 # Release and submission checklist
 
-**[Source published](https://github.com/Aadishah17/collablearn-bharat) · local app and captioned walkthrough ready.** Hosting the app and entering the event are separate steps. This repository contains no hosted project ID or stored service credentials.
+[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/demo-2026-12-26)
+
+[Public source](https://github.com/Aadishah17/collablearn-bharat) and hosting are approved. The 11-language version ships through GitHub and the local kit. The original English, Hindi and Marathi site stays in place. Its service is locked to demo mode and contains no live credentials. The participant retains control of submission.
 
 ## Organizer review
 
 Public rules checked again on 26 December 2026 against [Sarvam’s event page](https://www.sarvam.ai/year-end-hackathon) and [official FAQ](https://www.sarvam.ai/year-end-hackathon/faq). Recheck them and the organizer’s Discord before final submission.
 
 - [x] Select **Learn a New Skill**, Resolution 04. A tutor and a practice environment fit the [published track](https://www.sarvam.ai/year-end-hackathon).
-- [x] The [event page](https://www.sarvam.ai/year-end-hackathon) requires at least one Sarvam product. Source includes three core adapters and an optional document workflow. Live success is pending. Present any offline evidence as such.
+- [x] The [event page](https://www.sarvam.ai/year-end-hackathon) requires at least one Sarvam product. Source includes three core adapters and an optional document workflow. All four products returned usable results in [live verification](TESTING.md). The hosted demo is synthetic.
 - [x] The [FAQ](https://www.sarvam.ai/year-end-hackathon/faq) places the sprint from **25 December 00:00 IST** to **30 December 00:00 IST**. The cutoff is **29 December 18:30 UTC**. Target a feature freeze by **29 December 18:00 IST** to reserve six hours.
-- [ ] Confirm individual Luma registration and the final team list. Registration is closed. Solo work or up to four people is allowed, and each teammate needs prior registration. See the [registration and teams FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
-- [ ] Read the latest Discord `#rules` and the organizer’s final instructions. Check any conditions about prior ideas, AI-assisted work, licensing or team eligibility. Private-channel instructions and registration were unavailable for this review.
+- [ ] Check the final list against each teammate’s Luma registration. Registration is closed. Solo work or up to four people is allowed, and each teammate needs prior registration. See the [registration and teams FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
+- [ ] Read the latest Discord `#rules` and the organizer’s final instructions. Check any conditions about prior ideas, AI-assisted work, licensing or team eligibility. The public FAQ directs participants to Discord for the final procedure.
 - [x] Record current contributions and [conceptual inspiration](README.md#origin-and-credits). Only the earlier project's README was consulted for the reference. Recheck disclosures if the team or organizer requirements change.
 
 ## Public repository
@@ -20,11 +22,20 @@ Public rules checked again on 26 December 2026 against [Sarvam’s event page](h
 - [x] Run a redacted secret scan on all Git history and an unpacked `git archive` of the chosen commit. Review screenshots, media, authorship and generated evaluation data. Repeat before every release.
 - [ ] Confirm the owner’s licensing choice and rights to public assets. Keep dependency and font notices with redistributed builds. Review the provenance section of [the README](README.md).
 - [x] Create a new public repository under `Aadishah17` and push only `main` with its original timestamps and independent history. The original CollabLearn repository is unchanged.
-- [x] Verify [both GitHub Actions jobs](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180), a fresh anonymous clone, local document links and all eight published screenshots. The [organizer](https://www.sarvam.ai/year-end-hackathon) inspects public code and genuine build days. A public commit alone does not establish leaderboard credit.
+- [x] Verify [both GitHub Actions jobs](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180), a fresh anonymous clone, local document links and the original eight published screenshots. The [organizer](https://www.sarvam.ai/year-end-hackathon) inspects public code and genuine build days. A public commit alone does not establish leaderboard credit.
 
-## Running on one host
+## Public classroom
 
-A hosted demo is optional when the organizer accepts a video. The app is designed for a single persistent Node service. Static hosting alone cannot serve its API or SQLite state.
+The [public app](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) uses a Worker with a persistent D1 binding named `DB`. [The Worker entry](worker/index.ts) fixes the mode to `demo`. It serves the same Express API, sends HTML with a content security policy and supports byte ranges for audio and video. The public deployment has no provider key. Deploy only reviewed source, migrations and built assets. Exclude local data, credentials and generated test output.
+
+1. Build both targets with `npm run build` and `npm run build:site`. Without hosting metadata the latter stages `output/site/client` and `output/site/server/index.js`. The hosted workspace builds to its own `dist`.
+2. Use a Node-compatible Worker runtime, the `ASSETS` binding and the existing D1 database. Apply the [classroom migration](drizzle/0000_classroom.sql) and [expiry index](drizzle/0001_guest_expiry.sql) in order. Avoid resetting a populated database.
+3. Verify `/api/health`, media seeking, captions, secure guest cookies, a peer link across two browsers and deletion. Verify persistence across versions. Keep spending features disabled in this deployment.
+4. For a rollback, select the preceding compatible app version and retain the current database. Restore data from a verified backup only when authorized.
+
+## Running a separate Node service
+
+The local service uses one persistent SQLite file. Static hosting alone cannot serve the API.
 
 | Setting | Local demo | Approved HTTPS deployment |
 | --- | --- | --- |
@@ -39,7 +50,7 @@ A hosted demo is optional when the organizer accepts a video. The app is designe
 
 **Before exposing the service**
 
-1. Obtain separate deployment and credit-use approval. Keep ordinary development on loopback. Never expose the Vite development server.
+1. Obtain approval for any additional public deployment or hosted credit use. Keep ordinary development on loopback. Never expose the Vite development server.
 2. Terminate TLS at a trusted proxy, preserve the original Host and route both pages and `/api` to the same service. Block direct public access to the upstream port. Limit request sizes. Configure timeouts long enough for the 48-second document workflow.
 3. Rate-limit at the edge. Express uses the observed client address and does not trust forwarded IP headers. Behind a proxy all clients may share its quota. Avoid turning on blanket proxy trust.
 4. Suppress request bodies, auth headers, cookies, challenge IDs and playback URLs in logs. Use synthetic public material only. Isolate storage, set retention and protect backups. Delete test guests through the app after verification.
@@ -49,19 +60,21 @@ A hosted demo is optional when the organizer accepts a video. The app is designe
 
 ## Service verification
 
-- [ ] With authorized existing credits, run `npm run smoke:live` on the server. The optional `npm run smoke:live -- --include-scan` also submits one synthetic PNG as a potentially billable job. Choose the relevant command once. Never purchase credits for verification.
-- [ ] Save only redacted product status, latency, usage when available and error codes. Require an actual successful response from each claimed product. Review the Marathi transcription, direct quotes, feedback correctness and speech intelligibility yourself.
-- [ ] If a live paired evaluation is approved, reserve budget for 48 model requests plus possible transient retries. Follow [EVALUATION.md](EVALUATION.md). Report the new results separately from local fixture measurements.
-- [ ] If access fails, keep the demo label, retain the actual error and avoid implying the live demonstration succeeded.
+- [x] Run `npm run first:chat` and `npm run smoke:live -- --include-scan` with authorized existing credits. The first structured response was rejected. The isolated retry succeeded. Record redacted timings and counts in [TESTING.md](TESTING.md).
+- [x] Complete the 48-request [live comparison](EVALUATION.md) with retries disabled. No credits were purchased.
+- [x] Record the eight diagnostics and the 48-request rerun separately from the initial run and subsequent offline replay. The revised rubric matched 14/24 labels, with no rejected responses. See [Evaluation](EVALUATION.md).
+- [x] Verify the 11-language video and standalone captions against all 484 source cues. Keep the hosted classroom and hosted player on their original three languages.
+- [ ] Verify voice quality and multilingual content with fluent speakers.
+- [ ] Before any public live configuration, rotate any credential shared in a conversation, set billing limits and require protected access. Leave the public demo in demo mode.
 
 ## Final handoff for the participant
 
 - [x] Verify the public GitHub URL and setup README from a signed-out session.
-- [ ] Supply an approved working demo URL or an accessible walkthrough video. The [organizer’s stage definitions](https://www.sarvam.ai/year-end-hackathon) also require final submission before marking the project shipped.
-- [ ] Verify that judges can open the approved links while signed out. Check captions and sound. Use the [2:42 script](DEMO_SCRIPT.md) for a fresh recording if switching to live mode.
+- [x] Supply the approved demo URL and walkthrough video above. The [organizer’s stage definitions](https://www.sarvam.ai/year-end-hackathon) also require final submission before marking the project shipped.
+- [x] Verify that judges can open the approved links while signed out. Check captions and sound. Use the [2:42 script](DEMO_SCRIPT.md) for a fresh recording if switching to live mode.
 - [ ] Recheck team, track, deadline and final fields in the [organizer’s Discord instructions linked from the FAQ](https://www.sarvam.ai/year-end-hackathon/faq). Record any changed conditions. A leaderboard progress update is separate from the entry.
 - [ ] **The participant submits the final entry personally** before the cutoff and retains confirmation. No submission, social posting or progress updates are automated.
 
 ### Short project description
 
-CollabLearn Bharat helps learners explain programming concepts in English, Hindi, Marathi or mixed language. A student tests a claim against an interactive algorithm trace, hears why it fails and solves a new problem. Verified method and calculation determine progress. A peer can solve a related challenge and compare reasoning without sharing either learner’s study history.
+The downloadable version of CollabLearn Bharat helps learners explain programming concepts in 11 languages, including Hindi, Marathi and English, with support for mixed speech. A student tests a claim against an interactive algorithm trace, hears why it fails and solves a new problem. Verified method and calculation determine progress. A peer can solve a related challenge and compare reasoning without sharing either learner’s study history.

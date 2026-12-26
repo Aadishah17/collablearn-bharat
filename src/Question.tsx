@@ -42,7 +42,7 @@ export function Question({
         ))}
       </fieldset>
       <label>
-        {t('Your answer', 'आपका उत्तर', 'तुमचे उत्तर')}
+        {t('Your answer')}
         <input
           name="value"
           inputMode="numeric"
@@ -54,16 +54,12 @@ export function Question({
       </label>
       {invalid && (
         <p role="alert" className="status error">
-          {t(
-            'Enter a whole number from −99999 to 99999.',
-            '−99999 से 99999 तक का पूर्णांक लिखें।',
-            '−99999 ते 99999 मधील पूर्णांक लिहा.',
-          )}
+          {t('Enter a whole number from −99999 to 99999.')}
         </p>
       )}
       {children}
       <button className="primary full" disabled={busy}>
-        {t('Check answer', 'उत्तर जाँचें', 'उत्तर तपासा')}
+        {t('Check answer')}
         <ArrowRight size={17} />
       </button>
     </form>

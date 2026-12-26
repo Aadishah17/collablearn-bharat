@@ -2,16 +2,16 @@ import { z } from 'zod'
 import { tr, names, titles, type Concept, type Profile } from '../shared/course.ts'
 import { lesson, focus, movementExample } from '../shared/lessons.ts'
 import { feedback } from '../shared/contracts.ts'
-import { Fault } from './fault.ts'
+import { deniesOrder } from './checks.ts'
 import type { Sarvam } from './sarvam.ts'
 
+const verdict = z.enum(['met', 'missing', 'wrong'])
 const judgment = z.strictObject({
-  studentClaims: feedback.shape.studentClaims,
-  met: z.array(z.int().min(0).max(2)).max(3),
-  misconceptions: feedback.shape.misconceptions,
+  first: verdict,
+  second: verdict,
+  third: verdict,
   explanation: feedback.shape.explanation,
   nextQuestion: feedback.shape.nextQuestion,
-  evidenceStatus: feedback.shape.evidenceStatus,
 })
 const lessonOutput = z.strictObject({
   objective: z.string().trim().min(1).max(240),
@@ -21,41 +21,55 @@ const hint = z.strictObject({ answer: feedback.shape.explanation })
 
 function context(id: Concept, p: Profile) {
   const ref = lesson(id, p.language)
-  return `Tutor in ${names[p.language]} for ${p.level} students. Use native script except code and conventional English terms. Topic: ${titles(p.language)[id]}. Study goal: ${focus(p)}. Trusted material: ${ref.body} Prompt: ${ref.ask}`
+  const boundary =
+    id === 'pair'
+      ? ' With equal values the sum can stay the same. Moving L right cannot decrease it. Moving R left cannot increase it.'
+      : ''
+  return `Tutor in ${names[p.language]} for ${p.level} students. Use native script except code and conventional English terms. Topic: ${titles(p.language)[id]}. Study goal: ${focus(p)}. Trusted material: ${ref.body}${boundary} Prompt: ${ref.ask}`
 }
 export async function assess(ai: Sarvam, id: Concept, p: Profile, text: string, signal: AbortSignal) {
   const unit = lesson(id, p.language)
   const movement = id === 'pair' ? movementExample(p.language) : undefined
-  const system =
-    context(id, p) +
-    `
-Evaluate only evidence in the learner’s explanation, including mixed language. Criteria in order (0-based): ${JSON.stringify(unit.criteria)}.
-Quote at least one exact nonempty substring as studentClaims. Only list supported criterion indices in met. List specific incorrect claims in misconceptions. Identify missing assumptions and explain the most important gap in 2 sentences. Give a short Socratic nextQuestion about that gap, without solving a check. "correct" requires all three supported; "incorrect" means an explicit central false claim; "partial" means some correct reasoning; "confused" means irrelevant or unclear. A verified counterexample is supplied separately: ${unit.counterexample} Do not invent a trace.` +
-    (movement
-      ? ` If criterion 0 is met, focus on the pointer choice with this example instead: ${movement.counterexample}`
-      : '')
+  const [first, second, third] = movement
+    ? [
+        'Requires sorted input. Claiming any order works is wrong.',
+        'Moves L on a small sum or R on a large sum. Moving the other pointer or both is wrong.',
+        'Explains why even the extreme partner cannot work.',
+      ]
+    : unit.criteria
+  const system = `${context(id, p)}
+Assess only studentExplanation, including code-mixed speech. Evaluate each criterion independently. Use met for a correct claim, wrong for a false claim, missing when the learner provides no evidence. If they state only the prerequisite and ask what comes next, mark first met and the others missing.
+first: ${first}
+second: ${second}
+third: ${third}
+In explanation address the student's actual reasoning in two short sentences. Only discuss a gap if a criterion is missing or wrong. If all are met, affirm the reasoning. In nextQuestion ask one targeted question. Do not invent a trace. Write both in ${names[p.language]}.`
   const { value: v, usage } = await ai.chat('assessment', judgment, system, { studentExplanation: text }, signal)
-  const met = new Set(v.met)
-  if (
-    v.studentClaims.some((quote) => !text.includes(quote)) ||
-    met.size !== v.met.length ||
-    (v.evidenceStatus === 'correct' && (met.size !== 3 || v.misconceptions.length)) ||
-    (v.evidenceStatus === 'incorrect' && !v.misconceptions.length)
-  )
-    throw new Fault(502, 'response')
+  const decisions = [v.first, v.second, v.third]
+  const rejectsOrder = (id === 'pair' || id === 'binary') && deniesOrder(text)
+  if (rejectsOrder) decisions[0] = 'wrong'
+  const correctElements = unit.criteria.filter((_, i) => decisions[i] === 'met')
+  const misconceptions = unit.criteria.filter((_, i) => decisions[i] === 'wrong')
+  if (rejectsOrder) misconceptions[0] = tr(p.language)('The rule works for every array.')
+  const evidenceStatus = misconceptions.length
+    ? 'incorrect'
+    : correctElements.length === 3
+      ? 'correct'
+      : correctElements.length
+        ? 'partial'
+        : 'confused'
   const result = feedback.parse({
     conceptId: id,
-    studentClaims: v.studentClaims,
+    studentClaims: [text],
     rubricCriteria: unit.criteria,
-    correctElements: unit.criteria.filter((_, i) => met.has(i)),
-    missingPrerequisites: unit.criteria.filter((_, i) => !met.has(i)),
-    misconceptions: v.misconceptions,
+    correctElements,
+    missingPrerequisites: unit.criteria.filter((_, i) => decisions[i] !== 'met'),
+    misconceptions,
     explanation: v.explanation,
-    counterexample: movement && met.has(0) ? movement.counterexample : unit.counterexample,
+    counterexample: movement && decisions[0] === 'met' ? movement.counterexample : unit.counterexample,
     nextQuestion: v.nextQuestion,
-    evidenceStatus: v.evidenceStatus,
+    evidenceStatus,
     recommendedAction:
-      v.evidenceStatus === 'correct' ? 'practice' : v.evidenceStatus === 'confused' ? 'clarify' : 'review',
+      evidenceStatus === 'correct' ? 'practice' : evidenceStatus === 'confused' ? 'clarify' : 'review',
   })
   return { value: result, usage }
 }
@@ -74,8 +88,10 @@ export async function ask(ai: Sarvam, id: Concept, p: Profile, text: string, sig
 export function demoHint(id: Concept, p: Profile, text: string) {
   const unit = lesson(id, p.language)
   const t = tr(p.language)
-  if (/example|उदाहरण|मिसाल/i.test(text)) return unit.counterexample
-  if (/why|assum|order|sort|क्यों|क्रम|का\?|kyu|कशा/i.test(text)) return unit.failure
-  if (/how|step|कसे|कैसे|kaise/i.test(text)) return unit.body
-  return t('Practice hint · ', 'अभ्यास संकेत · ', 'सरावासाठी सूचना · ') + unit.nextQuestion
+  if (/example|उदाहरण|मिसाल|உதாரண|எடுத்துக்கா|ఉదాహరణ|উদাহরণ|ઉદાહરણ|ಉದಾಹರಣ|ഉദാഹരണ|ਉਦਾਹਰ|ଉଦାହରଣ/i.test(text))
+    return unit.counterexample
+  if (/why|assum|order|sort|क्यों|क्रम|का\?|kyu|कशा|ஏன்|ఎందుకు|কেন|કેમ|શા માટે|ಏಕೆ|ಯಾಕೆ|എന്തുകൊണ്ട്|കാരണ|ਕਿਉਂ|କାହିଁକି/i.test(text))
+    return unit.failure
+  if (/how|step|कसे|कैसे|kaise|எப்படி|ఎలా|কীভাবে|কিভাবে|કેવી રીતે|ಹೇಗೆ|എങ്ങനെ|ਕਿਵੇਂ|କିପରି/i.test(text)) return unit.body
+  return t('Practice hint · ') + unit.nextQuestion
 }

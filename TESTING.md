@@ -1,10 +1,10 @@
 # Verification record
 
-**37 of 37 Node tests and 23 of 23 Chromium tests passed on both Windows and Ubuntu.** A further 21 browser tests passed on each of Firefox and WebKit on Windows. These are local runs with synthetic inputs. There is no successful upstream Sarvam call in this record.
+**The 11-language build passed 48 Node tests and 32 Chromium browser journeys on Windows.** The Firefox and WebKit runs each passed 30 tests. Live product checks and two 48-request benchmarks are reported separately below.
 
 ## Reproduce the checks
 
-Run these from the project root. Use a clean checkout and leave port 4186 free. The Playwright runner starts its own production-mode server with an in-memory database and demo credentials unset. Two browser scenarios also start isolated Express instances on ephemeral loopback ports and inject a synthetic transport into the live adapter.
+Run these from the project root. Use a clean checkout and leave port 4186 free. The Playwright runner starts its own production-mode server with an in-memory database and demo credentials unset. Language journeys start isolated Express instances so that a fast test suite does not share a production IP quota. Two further scenarios run the live adapter against synthetic transports.
 
 ```sh
 npm ci --ignore-scripts
@@ -13,6 +13,7 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm run build
+npm run build:site
 npm test
 npm run coverage
 npm run benchmark
@@ -30,7 +31,24 @@ npm run e2e -- --browser firefox --grep-invert "media recorder|speech clips"
 npm run e2e -- --browser webkit --grep-invert "media recorder|speech clips" --trace retain-on-failure
 ```
 
-## Observed results
+## Current build on Windows
+
+26 December 2026, Node 26.3.1. All browser data was synthetic. The current verification distinguishes controlled browser transports from paid inference.
+
+| Check | Observed result |
+| --- | --- |
+| TypeScript, ESLint, Prettier, production and hosted builds | Passed. No TypeScript errors or lint warnings. |
+| `npm run coverage` | 48/48 passed. 98.69% lines, 92.13% branches, 94.77% functions across the loaded server and shared modules. |
+| Playwright | Chromium 32/32 in 1.2 min. Firefox 30/30 in 1.3 min and WebKit 30/30 in 1.6 min with the two microphone tests excluded. |
+| New languages | [Eight end-to-end journeys](e2e/languages.spec.ts) from a 320-pixel viewport through native-digit answers, audio and challenge creation at 1440 pixels. [Language tests](tests/languages.test.ts) exercise 11 sets of teaching content, digit conversion and mocked product codes. |
+| Media | FFmpeg decoded 198 MP3s and one WAV to non-silent PCM, from 3.33 to 23.29 seconds. Eleven WebVTT tracks and corresponding SRT files each have 44 cues with identical timestamps. |
+| Hosted build | 359.10 kB app JS and two locale chunks of 232.34 and 234.07 kB before compression. Worker bundle 414.51 kB gzip. Local Miniflare with D1 migrations passed two-guest checks, replay rejection, consent, deletion, cross-origin rejection, 206 seeking and 416 invalid ranges. |
+| Public HTTPS, original English, Hindi and Marathi deployment | Guest isolation, persistence across releases, editable Marathi example, counterexample, audio, correct check and a Hindi peer in a separate browser. The public Worker is pinned to demo mode. The 11-language build was verified locally. |
+| Security | `npm audit` reported zero known vulnerabilities. The release scan covers tracked content, built assets, walkthrough and graph, with redacted Gitleaks scans of Git history and the unpacked source. |
+
+During expansion, a stale browser mock still supplied the old assessment envelope. Its failure led to a stricter check that the quoted explanation matches the exact edited text. A Chromium run also missed a progress refresh while multiple simulated learners shared one IP quota. That failure was intermittent. After isolating the language journeys, a traced run completed 32 tests with zero HTTP 429 responses from the shared server. Production quotas stayed unchanged.
+
+## Earlier three-language baseline
 
 Recorded 26 December 2026 UTC. Both clean runs used Git archives of `6f8f3ed`. The application code is at `aeb5343`. The subsequent test change waits for each lesson to open before using its controls.
 
@@ -65,25 +83,26 @@ A clean public clone with credential helpers disabled matched `891ebb0`, rebuilt
 | Peer privacy | [API tests](tests/peer.test.ts) and [two independent browser contexts](e2e/peer.spec.ts) verify switching languages with a draft, omission of private reasoning from requests, comparison gating, opt-in sharing, withdrawal and owner-only revocation. |
 | Source grounding | [Notes tests](tests/notes.test.ts) and [browser import](e2e/notes.spec.ts) reject invalid input, failed or incomplete scans and mismatched quotations. They verify editing and passage selection. |
 | Marathi judging flow | [Typed](e2e/slice.spec.ts) and [voice](e2e/voice.spec.ts) flows exercise the failed pair, editable transcript, pause and replay, a new check, updated mastery and a real challenge link. The microphone test waits for the native recorder’s final normalized chunk using a simulated device. |
-| Live-mode branches | [Controlled transports](e2e/adapter.spec.ts) exercise generated lesson rendering, Marathi upload and editing, 429 recovery, exact model quotes, synthesized WAV playback, mastery, separate PNG consent and revised text grounding. Only provider HTTP is substituted. |
+| Live-mode branches | [Controlled transports](e2e/adapter.spec.ts) exercise generated lesson rendering, Marathi upload and editing, 429 recovery, exact student text, synthesized WAV playback, mastery, separate PNG consent and revised text grounding. Only provider HTTP is substituted. |
 | Breadth and recovery | [Track journeys](e2e/tracks.spec.ts) complete all nine lessons and exercise custom input, pause, restart and deletion. [Failure recovery](e2e/recovery.spec.ts) checks preserved drafts, cancellation, escaped markup and repeat imports. |
 | Accessibility | [Keyboard and axe checks](e2e/accessibility.spec.ts) include 320, 375, 390, 768, 1024 and 1440 pixel viewports, reduced motion, focus, contrast, scroll containment and both themes. Selected states passed the configured axe rules. This is not an accessibility certification. |
 | Evaluation | [Benchmark tests](tests/benchmark.test.ts) verify paired inputs, classifications, usage accounting and isolation of reference labels. The [raw snapshot](docs/benchmark-demo.json) contains per-case observations. |
 
 ### Issues found and retested
 
-- The browser originally showed the entire answer when the tutor cited a shorter claim. The live-path test failed, then passed after the UI rendered the validated quotes.
+- A check for “any array” initially rejected qualified answers such as “after you sort it”. Regression tests now cover negations, questions and conditional claims. The live-mode browser test verifies that a direct denial displays the specific mistaken claim in Marathi alongside the missing rubric item.
+- The browser now shows the full edited explanation verbatim. The live schema rejects unexpected fields such as invented quotations, grades or confidence scores.
 - Windows Playwright WebKit had no `OfflineAudioContext` and rejected audio blob URLs. A canonical WAVE upload path and a two-minute in-memory URL for generated audio restored upload, playback, pause and replay. Tests verify byte ranges, expiry, revoked access after deletion and cross-origin rejection.
 - A WebKit trace showed the lab test editing the previous lesson’s array before the next lesson had mounted. After the test waited for the destination heading, all six isolated repeats and the full 21-test WebKit run passed.
 - Numeric fields rejected Devanagari digits on the original browser controls. The new tests submit `१` for mastery, `२` in a peer challenge and `−३, ०, २, ५` in the Hindi lab. The check rejects exponents, fractions, blanks and out-of-range values.
-- A separate Chromium rehearsal used the synthetic Marathi WAV, edited its transcript, replayed feedback, sorted the failed example, earned mastery and opened the resulting link in Hindi on a 375-pixel viewport. The instructor and peer views passed the selected axe checks. A timed simulated microphone test produced 28.98 seconds of PCM audio, stopped the track and received HTTP 200 in demo mode. All 55 bundled audio files decoded.
+- A separate Chromium rehearsal used the synthetic Marathi WAV, edited its transcript, replayed feedback, sorted the failed example, earned mastery and opened the resulting link in Hindi on a 375-pixel viewport. The instructor and peer views passed the selected axe checks. A timed simulated microphone test produced 28.98 seconds of PCM audio, stopped the track and received HTTP 200 in demo mode. All 55 original audio files decoded before the expansion.
 - In development, the Vite file boundary returned 403 for selected server, environment and output paths. The production build serves only `dist`. The production server and both Windows development commands were exercised locally.
 
 ### Release hygiene
 
 - `actionlint 1.7.12 .github/workflows/ci.yml` passed locally. The workflow references fixed checkout and setup-node commit IDs.
 - `git diff --cached --check`, `git fsck --full` and `gitleaks 8.30.1` redacted history checks passed on the implementation. Recheck each release using the commands below. Scan the unpacked archive before installing dependencies into it.
-- The local offline walkthrough was decoded end to end with FFmpeg. FFprobe reported H.264, 1664 × 936 at 25 fps and AAC at 48 kHz, duration 161.9 s. Audio was present in all 20 segments. It uses synthetic speech and carries an offline label throughout. Each embedded English, Hindi and Marathi subtitle track has 44 cues. All 132 cues were checked against their source files.
+- The local offline walkthrough was decoded end to end with FFmpeg. FFprobe reported H.264, 1664 × 936 at 25 fps and AAC at 48 kHz, duration 161.9 s. Audio was present in all 20 segments. It uses synthetic speech and carries an offline label throughout. Each embedded English, Hindi and Marathi subtitle track has 44 cues. All 132 cues were checked against their source files. The [expanded download](https://github.com/Aadishah17/collablearn-bharat/releases/download/demo-2026-12-26/CollabLearn-Bharat-11-languages.mp4) preserves both media streams and has 484 checked cues across 11 embedded tracks. All 13 release files matched their local copies when fetched anonymously.
 
 ```sh
 git diff --cached --check
@@ -93,8 +112,24 @@ gitleaks git --no-banner --redact=100 --log-opts="--all" .
 gitleaks dir --no-banner --redact=100 path-to-unpacked-release
 ```
 
-## Unavailable checks
+## Live Sarvam verification
 
-Both `npm run smoke:live -- --include-scan` and `npm run benchmark -- --live` were executed with no server key present. Each exited **2** before any provider request, reporting `BLOCKED · SARVAM_API_KEY is missing. No requests were sent.` No credits were purchased.
+26 December 2026, synthetic data only. A missing-key run of both service commands exited 2 before sending any requests. With the key in the local server environment, the following checks used existing credits. The first JavaScript attempt returned no usable reply at a 400-token budget. The next SDK call with a 1,600-token limit returned Marathi text. It overstated strict increase when adjacent values are equal. We clarified the prompt and tutor context and checked the edited SDK request with a local transport. The original reply is not a reference solution.
 
-Real Sarvam response schemas, quality, latency, token usage and credit availability remain unverified. Physical microphones, real iOS and Android devices, a screen reader audit and public HTTPS deployment remain outside the measured results. Follow [DEPLOYMENT.md](DEPLOYMENT.md) before reporting any of them as successful.
+| Product | Live result | Elapsed |
+| --- | --- | ---: |
+| Sarvam 105B via `npm run first:chat` | Marathi explanation and follow-up through the public v2 chat API | 11.0 s including npm startup |
+| Sarvam 105B assessment | First result rejected as `response` after 5,353 ms. An isolated repeat using the original rubric accepted `incorrect`, with 425 prompt and 105 completion tokens. | 1,652 ms on repeat |
+| Saaras v4 | 41 transcript characters from the synthetic Marathi WAV | 483 ms |
+| Bulbul v3 | 213,036 decoded bytes with a valid RIFF/WAVE header | 2,020 ms |
+| Document AI | 125 extracted characters containing the expected term from the synthetic English PNG | 1,930 ms |
+
+`npm run smoke:live -- --include-scan` exited 1 because its initial assessment failed. Only that assessment was repeated. `npm run benchmark -- --live` completed 48 requests and exited 1 for 14 rejected assessments. See [the actual per-case results](docs/benchmark-live-initial.json) and [interpretation](EVALUATION.md).
+
+Eight subsequent diagnostic requests tested four shorter structured assessments and four standalone chat prompts. The structured replies validated. Three standalone prompts reached the length limit and one gave too little detail. The [CLI](scripts/first-chat.mjs) now uses the classroom rubric via the [SDK](scripts/sdk.ts).
+
+The authorized [48-request rerun](docs/benchmark-live.json) used the same cases through the JavaScript SDK with retries disabled. Instrumentation counted 48 HTTP 200 responses, all finishing with `stop`. One-shot feedback matched 10 labels. The rubric matched 14. Case 14 used the CLI's Marathi prompt and returned a response in 881 ms with 386 input and 115 output tokens. We verified the CLI by comparing the request body digest and replaying that measured reply through a local transport. The replay made no external call.
+
+[Regression tests](tests/benchmark.test.ts) also replay the saved decisions through a new order check. This changed two cases, bringing offline agreement to 16/24. That check was added after the live rerun. No additional live requests were made to evaluate it. No credits were purchased.
+
+The runs do not validate speech intelligibility, transcription accuracy, native fluency, physical phone microphones, screen reader interaction or human learning outcomes. The public hosted classroom and the video demonstrate the labeled deterministic path.

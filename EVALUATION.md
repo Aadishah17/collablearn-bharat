@@ -1,8 +1,64 @@
 # Evaluating explanation feedback
 
-**The offline rubric matched 21 of 24 reference labels. The one-shot proxy matched 15.** These are observed results from local rules on synthetic examples. No Sarvam inference, speech quality, human learning gain or model accuracy was measured. The live run stopped before its first request because `SARVAM_API_KEY` was absent.
+**The revised live rubric matched 14 of 24 reference labels. One-shot feedback matched 10.** Both accepted all 24 replies on the second run. The first rubric rejected 14 responses. Each run used the same development cases. These results describe classification on those cases, with no evidence of learning gains or performance on unseen students.
 
-The [raw run](docs/benchmark-demo.json) records the exact inputs, reference labels, both explanations, criterion feedback, probe choice, timings and scripted attempts. The [cases](scripts/cases.ts) and [runner](scripts/evaluate.ts) are bundled to make disagreements inspectable.
+## Live rerun on 26 December 2026
+
+The [revised observations](docs/benchmark-live.json) were captured at 08:26 UTC. Both arms used the [JavaScript SDK](scripts/sdk.ts), the same public Sarvam 105B endpoint, temperature 0.15 and a 2,048-token output limit. Across 48 requests there were 48 HTTP 200 completions, all with finish reason `stop`. Both arms used strict JSON Schema with retries disabled. The inputs, author labels and scripted answers were unchanged from the first run.
+
+| Input group | One shot matched | Revised rubric matched |
+| --- | ---: | ---: |
+| English | 2/6 | 4/6 |
+| Hindi | 2/6 | 4/6 |
+| Marathi | 2/6 | 2/6 |
+| Code-mixed | 4/6 | 4/6 |
+| **Total** | **10/24** | **14/24** |
+
+| Metric | One shot | Revised rubric |
+| --- | ---: | ---: |
+| Median elapsed time | 526 ms | 1,009 ms |
+| False “correct” labels | 7 | 0 |
+| Rejected responses | 0 | 0 |
+| Reported tokens | 6,584 | 12,233 |
+
+The revised rubric used 12,233 of the 18,817 reported tokens. It selected ten ordering checks and fourteen pointer checks. It marked just one of five correct explanations as correct, calling the other four partial. The one-shot baseline changed from 8 to 10 matches across runs. Model variation, a new transport and a revised prompt make the change between runs hard to attribute to any single factor.
+
+**Marathi case 14 illustrates a failure.** The model explained why ascending order matters but credited the learner for understanding it, even though the learner had claimed any array would work. It also described failure on an unordered array as certain. This elimination rule can miss a pair without order, even though it can still succeed on some unordered inputs. The trusted trace shows a concrete failure.
+
+### Offline replay after the rerun
+
+A [server rule](server/checks.ts) now marks the order criterion wrong for explicit claims that the search works on any array. We [replayed the 24 stored decisions](tests/benchmark.test.ts) through that rule. Only cases 4 and 14 changed, both from partial to incorrect. That yields **16/24 on replay**. No new model call was made, the saved results still show 14 matches and the rule does not rewrite the generated prose. This was developed against known examples. Quotation, negation and novel phrasing can still cause mistakes.
+
+## Initial live run on 26 December 2026
+
+The [initial provider observations](docs/benchmark-live-initial.json) were captured at 07:50 UTC. Each arm made one call per case to `sarvam-105b` on `/v2/chat/completions` with temperature 0.15, a 2,048-token ceiling, strict JSON Schema and no retries. Cases alternate which arm runs first. Both arms receive the same student response. The references and scripted check answers remain outside the API requests.
+
+| Input group | One shot matched | Guided matched | Guided responses rejected |
+| --- | ---: | ---: | ---: |
+| English | 2/6 | 1/6 | 2 |
+| Hindi | 2/6 | 1/6 | 5 |
+| Marathi | 3/6 | 0/6 | 3 |
+| Code-mixed | 1/6 | 1/6 | 4 |
+| **Total** | **8/24** | **3/24** | **14** |
+
+| Metric | One shot | Initial guided |
+| --- | ---: | ---: |
+| Median elapsed time, including errors | 528 ms | 1,261 ms |
+| False “correct” labels | 11 | 0 |
+| Rejected responses | 0 | 14 |
+| Reported tokens captured | 6,637 across 24 replies | 6,397 across 10 replies |
+
+Usage for rejected responses was unavailable to this version of the evaluator. The totals cannot be compared as cost estimates. The error code `response` grouped structure and evidence validation failures. We did not retain unvalidated provider payloads, so the precise cause of each rejection is unknown.
+
+In case 14, the Marathi statement that the algorithm works on any array earned “correct” from the baseline and “confused” from the first rubric. The expected label is “incorrect”. In case 3, the rubric identified an unrelated question about threads. The baseline labeled it correct. The guided arm's zero false positives are uninformative because it never returned “correct”.
+
+**What changed after measurement.** The original strict object asked for verbatim quote arrays, unique criterion indices, misconceptions, explanation, a next question and an overall label. The [revised tutor](server/tutor.ts) asks for three fixed decisions, a short explanation and a question. The server supplies the student's exact input and derives the label. The [runner](scripts/evaluate.ts) now retains validated usage on rejected completions when the service reports it. Mock tests cover all four derived labels and truncated output. Between the paired runs, four diagnostic calls tested the smaller schema and four tested standalone Marathi prompts. All four structured replies were usable. Three standalone replies reached their token ceiling and one was too terse. These eight calls are excluded from both tables. The first-call example now shares the structured prompt.
+
+## Local regression benchmark
+
+**Local rules matched 21 of 24 reference labels. The simple one-shot proxy matched 15.** These measurements use synthetic examples and make no external requests.
+
+The [raw demo run](docs/benchmark-demo.json) records the exact inputs, reference labels, both explanations, criterion feedback, probe choice, timings and scripted attempts. The [cases](scripts/cases.ts) and [runner](scripts/evaluate.ts) are bundled to make disagreements inspectable.
 
 ## What the comparison tests
 
@@ -11,13 +67,13 @@ We ask when eliminating an endpoint is safe in the ascending two-pointer pair-su
 | Arm | Offline implementation | Live implementation |
 | --- | --- | --- |
 | One shot | Standard lesson explanation and a simple classification using order and topic words | One `sarvam-105b` call with the lesson, prompt and four labels, returning an explanation and label |
-| Guided | The app’s demo evaluator checks order, pointer choice and elimination reasoning, then proposes a targeted check | One call to the app’s real rubric evaluator on the same model. It validates exact quotes and criterion indices. Server code supplies a trusted counterexample and chooses a check. |
+| Guided | The app’s demo evaluator checks order, pointer choice and elimination reasoning, then proposes a targeted check | One call to the app’s real rubric evaluator on the same model. The current code validates three criterion decisions and quotes the submitted text directly. Server code supplies a trusted counterexample and chooses a check. |
 
 “Correct” requires the ordered input, appropriate moves and an elimination argument. A recognizable but incomplete explanation is partial. Unclear or unrelated answers are confused. A central false assertion is incorrect. The reference labels are author-assigned. They have no independent rater validation.
 
-### Observed run
+### Observed demo run
 
-Captured 26 December 2026 at 06:08 UTC on Windows with Node 26.3.1. The rubric and baseline are development implementations. The cases were used while improving them, so these are regression results, with no held-out test set.
+Captured 26 December 2026 at 08:28 UTC on Windows with Node 26.3.1. The rubric and baseline are development implementations. The cases were used while improving them, so these are regression results, with no held-out test set.
 
 | Input group | Cases | One shot matched | Guided matched |
 | --- | ---: | ---: | ---: |
@@ -31,7 +87,7 @@ Captured 26 December 2026 at 06:08 UTC on Windows with Node 26.3.1. The rubric a
 | --- | ---: | ---: |
 | False “correct” labels | 7 | 0 |
 | Execution errors | 0 | 0 |
-| Median local evaluation | 0.00050 ms | 0.00410 ms |
+| Median local evaluation | 0.00070 ms | 0.00515 ms |
 | Tokens | N/A | N/A |
 
 The script alternates the order of the two arms. For offline timing, each case runs 51 times per arm and the table reports the median of those per-case medians. This is a local microbenchmark with timer and runtime noise. It excludes HTTP, UI, rendering and speech. Live mode uses one observation per arm per example, records elapsed wall time and saves provider-reported usage when present. Missing usage stays `null`. Failed calls receive a separate error label and count against agreement.
@@ -59,6 +115,6 @@ node --test tests/benchmark.test.ts tests/adaptive.test.ts
 
 Results go to `output/benchmark-demo.json`. The checked-in snapshot stays fixed between runs. Review a replacement before packaging it. Compare classifications independently of timing jitter.
 
-For a live comparison, use a server-only key with authorized credits. `npm run benchmark -- --live` can make **48 model calls** plus bounded retries, so establish the available budget first. It writes `output/benchmark-live.json` only if it can begin. Authentication, credit or throttling failures stop further pairs. Keep that result separate from demo data. Inspect failures and mixed-language examples before reporting any model result.
+For a live comparison, use a server-only key with authorized credits. `npm run benchmark -- --live` can make up to **48 model calls** with retries disabled, so establish the available budget first. It writes `output/benchmark-live.json` only if it can begin. Authentication, credit or throttling failures stop further pairs. The current code includes the order check introduced after the recorded rerun. Preserve both historical snapshots. Keep new results separate from demo data. Inspect failures and mixed-language examples before reporting any model result.
 
 For a future learning study, reserve a separate multilingual test set, obtain two independent reference judgments, then use a new problem to measure transfer after feedback. That study has not been run.

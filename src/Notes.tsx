@@ -15,10 +15,10 @@ function Recall({ card, l, locate }: { card: RecallCard; l: Lang; locate: () => 
         setCorrect(answer.trim().normalize() === card.gap.normalize())
       }}
     >
-      <h3>{t('Complete the sentence', 'वाक्य पूरा करें', 'वाक्य पूर्ण करा')}</h3>
+      <h3>{t('Complete the sentence')}</h3>
       <p>{card.excerpt.replaceAll(card.gap, '_____')}</p>
       <label>
-        {t('Missing term', 'छूटा हुआ शब्द', 'गाळलेला शब्द')}
+        {t('Missing term')}
         <input
           value={answer}
           onChange={(e) => {
@@ -31,21 +31,17 @@ function Recall({ card, l, locate }: { card: RecallCard; l: Lang; locate: () => 
         />
       </label>
       <button className="secondary" disabled={!answer.trim()}>
-        {t('Check recall', 'याददाश्त जाँचें', 'उत्तर तपासा')}
+        {t('Check recall')}
       </button>
       {correct !== undefined && (
         <div className={correct ? 'affirm' : 'gap'} role="status">
-          <b>
-            {correct
-              ? t('Exact match', 'सही मेल', 'अचूक उत्तर')
-              : t('Review the source', 'मूल पाठ देखें', 'मूळ मजकूर वाचा')}
-          </b>
+          <b>{correct ? t('Exact match') : t('Review the source')}</b>
           <blockquote>{card.excerpt}</blockquote>
         </div>
       )}
       <button className="link" type="button" onClick={locate}>
         <FileText size={16} />
-        {t('Passage', 'अंश', 'उतारा')} {card.passage}
+        {t('Passage')} {card.passage}
       </button>
     </form>
   )
@@ -97,19 +93,17 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
   }
   return (
     <section>
-      <h1>{t('Study notes', 'अध्ययन नोट्स', 'अभ्यासाच्या नोंदी')}</h1>
+      <h1>{t('Study notes')}</h1>
       <div className="columns notes">
         <section className="panel stack">
-          <h2>{t('Bring your own material', 'अपनी सामग्री लाएँ', 'स्वतःचा मजकूर वापरा')}</h2>
+          <h2>{t('Bring your own material')}</h2>
           <p>
             {t(
               'Paste a few sentences or import a short file. Review the text before making cards. Edits clear previous cards.',
-              'कुछ वाक्य लिखें या छोटी फ़ाइल दें। कार्ड बनाने से पहले पाठ जाँचें। बदलाव से पुराने कार्ड हटेंगे।',
-              'काही वाक्ये पेस्ट करा किंवा छोटी फाईल द्या. कार्ड बनवण्यापूर्वी मजकूर तपासा. बदल केल्यास जुनी कार्डे हटतील.',
             )}
           </p>
           <label>
-            {t('Source text', 'मूल पाठ', 'मूळ मजकूर')}
+            {t('Source text')}
             <textarea
               className="mt-2"
               ref={ref}
@@ -121,15 +115,7 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
             />
           </label>
           <small>{text.length} / 6000 · UTF-8 .txt ≤ 16 KB</small>
-          {text.length > 0 && (
-            <small>
-              {t(
-                'Another file will be added below your text.',
-                'अगली फ़ाइल का पाठ नीचे जोड़ा जाएगा।',
-                'पुढील फाईलचा मजकूर खाली जोडला जाईल.',
-              )}
-            </small>
-          )}
+          {text.length > 0 && <small>{t('Another file will be added below your text.')}</small>}
           <label className="row consent">
             <input
               type="checkbox"
@@ -141,20 +127,14 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
               }}
             />
             {demo
-              ? t(
-                  'Allow local text processing. Nothing is sent to Sarvam.',
-                  'स्थानीय पाठ प्रोसेसिंग की अनुमति दें। Sarvam को कुछ नहीं भेजा जाता।',
-                  'स्थानिक मजकूर प्रक्रियेस परवानगी द्या. Sarvam ला काहीही पाठवले जात नाही.',
-                )
+              ? t('Allow local text processing. Nothing is sent to Sarvam.')
               : t(
                   'Allow file processing and send reviewed text to Sarvam to make cards. Use synthetic notes only.',
-                  'फ़ाइल पढ़ने और कार्ड बनाने के लिए जाँचा हुआ पाठ Sarvam को भेजने की अनुमति दें। केवल काल्पनिक उदाहरण दें।',
-                  'फाईल वाचण्यास व कार्ड बनवण्यासाठी तपासलेला मजकूर Sarvam ला पाठवण्यास परवानगी द्या. फक्त काल्पनिक मजकूर वापरा.',
                 )}
           </label>
           <label className="secondary file">
             <Upload size={16} />
-            {t('Import text file', 'पाठ फ़ाइल चुनें', 'मजकूर फाईल निवडा')}
+            {t('Import text file')}
             <input
               type="file"
               accept=".txt,text/plain"
@@ -168,12 +148,10 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
           </label>
           {!demo && (
             <details>
-              <summary>{t('Read a PNG scan', 'PNG स्कैन पढ़ें', 'PNG स्कॅन वाचा')} · ≤ 2 MB</summary>
+              <summary>{t('Read a PNG scan')} · ≤ 2 MB</summary>
               <p className="mt-2">
                 {t(
                   'One page in your study language. Document AI retains files and results for 45 days by default. Cancel stops waiting, but a submitted job may still run.',
-                  'अपनी भाषा का एक पृष्ठ। Document AI सामान्यतः फ़ाइल और परिणाम 45 दिन रखता है। रद्द करने पर भी भेजा हुआ काम चल सकता है।',
-                  'तुमच्या भाषेतील एक पान. Document AI साधारणतः फाईल व निकाल 45 दिवस ठेवते. रद्द केले तरी पाठवलेले काम सुरू राहू शकते.',
                 )}
               </p>
               <label className="row consent">
@@ -183,11 +161,7 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
                   checked={scan}
                   onChange={(e) => setScan(e.target.checked)}
                 />
-                {t(
-                  'Send this synthetic scan to Sarvam and use API credits.',
-                  'यह काल्पनिक स्कैन Sarvam को भेजें और API क्रेडिट का उपयोग करें।',
-                  'हा काल्पनिक स्कॅन Sarvam ला पाठवा व API क्रेडिट वापरा.',
-                )}
+                {t('Send this synthetic scan to Sarvam and use API credits.')}
               </label>
               <label className="secondary file">
                 <ScanLine size={18} />
@@ -213,29 +187,17 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
             }}
           >
             <BookOpenCheck size={19} />
-            {t('Make practice cards', 'अभ्यास कार्ड बनाएँ', 'सरावाची कार्डे बनवा')}
+            {t('Make practice cards')}
           </button>
           <Status task={task} l={l} />
-          <small>
-            {t(
-              '12–6,000 characters. Notes are not saved. Leaving this page clears them.',
-              '12–6,000 अक्षर। नोट्स सहेजे नहीं जाते। पृष्ठ बदलने पर हट जाते हैं।',
-              '12–6,000 अक्षरे. नोंदी जतन केल्या जात नाहीत. पान सोडल्यावर त्या हटतात.',
-            )}
-          </small>
+          <small>{t('12–6,000 characters. Notes are not saved. Leaving this page clears them.')}</small>
         </section>
         <section className="panel stack">
-          <h2>{t('Recall from the source', 'मूल पाठ से अभ्यास', 'मूळ मजकुरावरून सराव')}</h2>
+          <h2>{t('Recall from the source')}</h2>
           {cards.length > 0 && (
             <details className="study-guide">
-              <summary>{t('Study the key terms', 'मुख्य शब्द समझें', 'महत्त्वाचे शब्द समजून घ्या')}</summary>
-              <p>
-                {t(
-                  'Explain each highlighted term in context. Close the guide and recall it from memory.',
-                  'हर शब्द का अर्थ अपने शब्दों में बताएँ। फिर गाइड बंद करके अभ्यास करें।',
-                  'ठळक शब्दांचा संदर्भासह अर्थ सांगा. नंतर मार्गदर्शक बंद करून सराव करा.',
-                )}
-              </p>
+              <summary>{t('Study the key terms')}</summary>
+              <p>{t('Explain each highlighted term in context. Close the guide and recall it from memory.')}</p>
               {cards.map((card, i) => {
                 const at = card.excerpt.indexOf(card.gap)
                 return (
@@ -246,7 +208,7 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
                       {card.excerpt.slice(at + card.gap.length)}
                     </p>
                     <button className="link" type="button" onClick={() => locate(card)}>
-                      {t('Go to passage', 'अंश देखें', 'उतारा पहा')} {card.passage}
+                      {t('Go to passage')} {card.passage}
                     </button>
                   </div>
                 )
@@ -261,8 +223,6 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
             <p className="muted">
               {t(
                 'Cards will quote your notes. Fill in each blank, then compare your answer to the exact passage.',
-                'कार्ड में आपके नोट्स की पंक्तियाँ होंगी। रिक्त स्थान भरें और मूल पाठ से मिलाएँ।',
-                'कार्डवर तुमच्या नोंदींमधील वाक्ये असतील. रिकाम्या जागा भरा आणि उत्तर मूळ उताऱ्याशी तपासा.',
               )}
             </p>
           )}

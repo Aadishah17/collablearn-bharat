@@ -75,13 +75,11 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
   const required = prerequisite(p.skill, conceptId, state.history)
   const next = nextConcept(p.skill, state.history)
   const f = review?.feedback
-  const label = asking
-    ? t('Your question', 'आपका प्रश्न', 'तुमचा प्रश्न')
-    : t('Your explanation', 'आपका स्पष्टीकरण', 'तुमचे स्पष्टीकरण')
+  const label = asking ? t('Your question') : t('Your explanation')
   return (
     <div className="classroom">
       <div className="lesson">
-        <nav className="tabs" aria-label={t('Lessons', 'पाठ', 'धडे')}>
+        <nav className="tabs" aria-label={t('Lessons')}>
           {paths[p.skill].map((c) => (
             <Link key={c} to={'/class/' + c} aria-current={conceptId === c ? 'page' : undefined}>
               {titles(l)[c]}
@@ -93,18 +91,14 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
         <p>{material.body}</p>
         {generated.isFetching && (
           <p role="status" className="muted">
-            {t('Sarvam is adapting this lesson…', 'Sarvam पाठ तैयार कर रहा है…', 'Sarvam धडा तयार करत आहे…')}
+            {t('Sarvam is adapting this lesson…')}
           </p>
         )}
         {generated.isError && (
           <div className="status error" role="alert">
-            {t(
-              'AI lesson unavailable. Showing the local lesson.',
-              'AI पाठ उपलब्ध नहीं। स्थानीय पाठ दिखाया है।',
-              'AI धडा उपलब्ध नाही. स्थानिक धडा दाखवला आहे.',
-            )}
+            {t('AI lesson unavailable. Showing the local lesson.')}
             <button className="link" onClick={() => void generated.refetch()}>
-              {t('Retry', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')}
+              {t('Retry')}
             </button>
           </div>
         )}
@@ -113,12 +107,12 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
           <Example key={counterRun} l={l} id={conceptId} showCounter={counterRun ? review?.probe : undefined} />
           {counterRun > 0 && review && !result && (
             <a className="link" href="#try-check">
-              {t('Jump to check', 'प्रश्न पर जाएँ', 'प्रश्नाकडे जा')}
+              {t('Jump to check')}
             </a>
           )}
         </div>
         <details className="rubric">
-          <summary>{t('Assessment criteria', 'मूल्यांकन के मानदंड', 'मूल्यमापनाचे निकष')}</summary>
+          <summary>{t('Assessment criteria')}</summary>
           <ul>
             {lesson.criteria.map((c) => (
               <li key={c}>{c}</li>
@@ -129,37 +123,23 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
       <section className="tutor panel">
         <h2 className="row">
           <Sparkles size={21} />
-          {t('AI tutor', 'AI शिक्षक', 'AI शिक्षक')}
+          {t('AI tutor')}
         </h2>
-        <small>
-          {demo
-            ? t('Demo · rule-based feedback', 'डेमो · नियम आधारित सुझाव', 'डेमो · नियमांवर आधारित अभिप्राय')
-            : 'Sarvam 105B'}
-        </small>
+        <small>{demo ? t('Demo · rule-based feedback') : 'Sarvam 105B'}</small>
         {!review && !required && (
           <div className="switch">
             <button aria-pressed={!asking} disabled={task.busy || dictating} onClick={() => setAsking(false)}>
-              {t('Explain', 'समझाएँ', 'समजावून सांगा')}
+              {t('Explain')}
             </button>
             <button aria-pressed={asking} disabled={task.busy || dictating} onClick={() => setAsking(true)}>
-              {t('Ask a question', 'प्रश्न पूछें', 'प्रश्न विचारा')}
+              {t('Ask a question')}
             </button>
           </div>
         )}
-        <p className="ask">
-          {asking
-            ? t('What would you like to clarify?', 'किस बात को समझना चाहते हैं?', 'काय समजून घ्यायचे आहे?')
-            : lesson.ask}
-        </p>
+        <p className="ask">{asking ? t('What would you like to clarify?') : lesson.ask}</p>
         {required ? (
           <div className="hint">
-            <p>
-              {t(
-                'Complete ' + titles(l)[required] + ' first to unlock this check.',
-                'पहले ' + titles(l)[required] + ' पूरा करें।',
-                'आधी ' + titles(l)[required] + ' पूर्ण करा.',
-              )}
-            </p>
+            <p>{t('Complete {lesson} first to unlock this check.').replace('{lesson}', titles(l)[required])}</p>
             <Link className="link" to={'/class/' + required}>
               {titles(l)[required]}
             </Link>
@@ -181,9 +161,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
               minLength={3}
               maxLength={1200}
               disabled={task.busy || dictating}
-              placeholder={
-                asking ? label : t('Explain in your own words…', 'अपने शब्दों में समझाएँ…', 'तुमच्या शब्दांत समजावून सांगा…')
-              }
+              placeholder={asking ? label : t('Explain in your own words…')}
               value={asking ? question : text}
               onChange={(e) => (asking ? setQuestion(e.target.value) : setText(e.target.value))}
             />
@@ -199,22 +177,12 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                 onText={asking ? setQuestion : setText}
               />
             </fieldset>
-            {!demo && (
-              <small>
-                {t(
-                  'Sending shares the text above with Sarvam. Leave out personal details.',
-                  'भेजने पर ऊपर का पाठ Sarvam को मिलेगा। निजी जानकारी न लिखें।',
-                  'पाठवल्यावर वरील मजकूर Sarvam ला मिळेल. वैयक्तिक माहिती लिहू नका.',
-                )}
-              </small>
-            )}
+            {!demo && <small>{t('Sending shares the text above with Sarvam. Leave out personal details.')}</small>}
             <button
               className="primary full"
               disabled={task.busy || dictating || (asking ? question : text).trim().length < 3}
             >
-              {asking
-                ? t('Get a hint', 'संकेत लें', 'सूचना मिळवा')
-                : t('Check explanation', 'स्पष्टीकरण जाँचें', 'स्पष्टीकरण तपासा')}
+              {asking ? t('Get a hint') : t('Check explanation')}
               <Send size={16} />
             </button>
             {asking && hint && (
@@ -225,7 +193,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
           </form>
         ) : (
           <div className="review" ref={feedback} tabIndex={-1}>
-            {!demo && <b>{t('In your words', 'आपके शब्दों में', 'तुमच्या शब्दांत')}</b>}
+            {!demo && <b>{t('In your words')}</b>}
             {[...new Set(review.feedback.studentClaims)].map((claim) => (
               <blockquote key={claim}>{claim}</blockquote>
             ))}
@@ -233,19 +201,19 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
               <>
                 {f.correctElements.length > 0 && (
                   <div className="affirm">
-                    <b>{t('On track', 'सही तर्क', 'योग्य विचार')}</b>
+                    <b>{t('On track')}</b>
                     <p>{f.correctElements.join(' · ')}</p>
                   </div>
                 )}
                 {f.misconceptions.length > 0 && (
                   <div className="gap">
-                    <b>{t('Misconception', 'गलतफ़हमी', 'गैरसमज')}</b>
-                    <p>{f.misconceptions.join(' ')}</p>
+                    <b>{t('Misconception')}</b>
+                    <p>{f.misconceptions.join(' · ')}</p>
                   </div>
                 )}
                 {f.missingPrerequisites.length > 0 && (
                   <p>
-                    <b>{t('Missing', 'ज़रूरी बात', 'राहिलेला मुद्दा')} · </b>
+                    <b>{t('Missing')} · </b>
                     {f.missingPrerequisites.join(' · ')}
                   </p>
                 )}
@@ -259,7 +227,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                     {f.counterexample}
                     {p.skill === 'dsa' && (
                       <button className="link" onClick={() => showCounter((n) => n + 1)}>
-                        {t('Run in lab', 'प्रयोगशाला में चलाएँ', 'प्रयोगशाळेत चालवा')}
+                        {t('Run in lab')}
                       </button>
                     )}
                   </div>
@@ -286,28 +254,20 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                     {result.passed ? (
                       <>
                         <CircleCheck />
-                        {t('Mastery confirmed', 'कौशल सिद्ध हुआ', 'कौशल्य सिद्ध झाले')}
+                        {t('Mastery confirmed')}
                       </>
                     ) : (
-                      t('Try a new check', 'फिर कोशिश करें', 'पुन्हा प्रयत्न करा')
+                      t('Try a new check')
                     )}
                   </h3>
                   <p>
                     {result.passed
-                      ? t(
-                          'Both the method and value are correct.',
-                          'तरीका और मान दोनों सही हैं।',
-                          'पद्धत आणि संख्या दोन्ही योग्य आहेत.',
-                        )
+                      ? t('Both the method and value are correct.')
                       : !result.decision
                         ? result.probe === 'pointer'
                           ? lesson.body
                           : lesson.failure
-                        : t(
-                            'Your method is right. Trace the values once more.',
-                            'तरीका सही है। मान फिर जाँचें।',
-                            'पद्धत बरोबर आहे. संख्या पुन्हा तपासा.',
-                          )}
+                        : t('Your method is right. Trace the values once more.')}
                   </p>
                   <div className="worked">
                     <b>{result.solution.method}</b>
@@ -321,17 +281,17 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                         setResult(undefined)
                       }}
                     >
-                      {t('Try another check', 'दूसरा प्रश्न हल करें', 'पुढचा प्रश्न सोडवा')}
+                      {t('Try another check')}
                     </button>
                   )}
                   {result.passed && <CreateChallenge l={l} conceptId={conceptId} />}
                   {result.passed && next && next !== conceptId && (
                     <Link className="link" to={'/class/' + next}>
-                      {t('Next lesson', 'अगला पाठ', 'पुढचा धडा')} · {titles(l)[next]}
+                      {t('Next lesson')} · {titles(l)[next]}
                     </Link>
                   )}
                   <Link className="link" to="/">
-                    {t('My roadmap', 'मेरी योजना', 'माझी योजना')}
+                    {t('My roadmap')}
                   </Link>
                 </div>
               )}
@@ -345,7 +305,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                 showCounter(0)
               }}
             >
-              {t('Revise explanation', 'स्पष्टीकरण बदलें', 'स्पष्टीकरण बदला')}
+              {t('Revise explanation')}
             </button>
           </div>
         )}
