@@ -27,6 +27,7 @@ test('a guest joins, edits a profile and returns on a second login without losin
   await page.getByLabel('Email', { exact: true }).fill(mail)
   await page.getByLabel('Password', { exact: true }).fill(pass)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Ira K', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Back to classroom', exact: true }).first().click()
   await expect(page.getByRole('link', { name: 'Start lesson' })).toBeVisible()
 })

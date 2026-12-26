@@ -1,0 +1,169 @@
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
+  Compass,
+  Menu,
+  Settings2,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
+import { type State, tr } from '../shared/course'
+import { Brand, Mode, Theme, usePageLanguage } from './Setup'
+import { Access, ProfilePage, Settings } from './campus/Account'
+import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
+import './campus/campus.css'
+
+export default function Campus({ state, l, reload }: Pick<Desk, 'l' | 'reload'> & { state: State }) {
+  const info = state.campus!
+  usePageLanguage(l)
+  return (
+    <DeskContext.Provider value={{ state, info, me: info.me, l, reload }}>
+      <Shell />
+    </DeskContext.Provider>
+  )
+}
+type Entry = [string, string, LucideIcon]
+function Nav() {
+  const { me, w } = useDesk()
+  const entries: Entry[] = [['campus', 'Campus', Compass]]
+  if (me) entries.push(['profile', 'My profile', UserRound])
+  entries.push(['settings', 'Settings', Settings2])
+  return (
+    <nav aria-label={w('Campus')}>
+      <Link to="/">
+        <ArrowLeft size={18} />
+        {w('Back to classroom')}
+      </Link>
+      {entries.map(([path, label, Icon]) => (
+        <NavLink key={path} to={'/' + path}>
+          <Icon size={18} />
+          {w(label)}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+function Shell() {
+  const { me, w, l, info, state } = useDesk()
+  const { pathname } = useLocation()
+  return (
+    <div className="campus">
+      <a className="skip" href="#desk">
+        {tr(l)('Skip to content')}
+      </a>
+      <aside className="rail">
+        <Brand />
+        <Nav />
+      </aside>
+      <div className="desk">
+        <header className="bar row spread">
+          <details className="compact" key={pathname}>
+            <summary className="row">
+              <Menu size={21} />
+              {w('Campus')}
+            </summary>
+            <Nav />
+          </details>
+          <span className="bar-title">{info.platform}</span>
+          <div className="row">
+            <Mode l={l} mode={state.mode} />
+            <Theme l={l} />
+            {me ? (
+              <Link to="/profile" aria-label={me.name}>
+                <Avatar person={me} size={36} />
+              </Link>
+            ) : (
+              <Link className="link" to="/login">
+                {w('Sign in')}
+              </Link>
+            )}
+          </div>
+        </header>
+        <main id="desk" key={pathname}>
+          {info.sandbox && (
+            <div className="caution">
+              Local sandbox · synthetic accounts. All changes disappear when the server stops.
+            </div>
+          )}
+          {info.maintenance && (
+            <div className="caution">
+              Maintenance in progress. Members can still sign in and manage their sessions.
+            </div>
+          )}
+          <Routes>
+            <Route path="/campus" element={<Home />} />
+            <Route path="/signup" element={<Access register />} />
+            <Route path="/login" element={<Access />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route
+              path="*"
+              element={
+                <Title title="Page unavailable">
+                  <Link className="link" to="/campus">
+                    {w('Campus')}
+                  </Link>
+                </Title>
+              }
+            />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  )
+}
+function Home() {
+  const { me, w, l, state, info } = useDesk()
+  const { send, notice, busy } = useSend()
+  return (
+    <>
+      <Title title={w('Campus')} />
+      <section className="intro-panel">
+        <BookOpen size={25} />
+        <h2>{me ? me.name : tr(l)('Learn together.')}</h2>
+        <p>
+          {me
+            ? 'Your private practice stays with you across devices.'
+            : 'Try a lesson as a guest or create a free account to study with others.'}
+        </p>
+        <div className="row wrap">
+          {me ? (
+            <Link className="primary" to="/">
+              {w('Back to classroom')}
+              <ArrowUpRight size={17} />
+            </Link>
+          ) : (
+            <>
+              <Link to="/signup" className="primary">
+                {w('Create account')}
+              </Link>
+              <Link className="link" to="/">
+                {state.profile ? w('Back to classroom') : tr(l)('Start learning')}
+              </Link>
+            </>
+          )}
+        </div>
+      </section>
+      {info.sandbox && !me && (
+        <section className="panel stack">
+          <h2>Try a synthetic account</h2>
+          <div className="row wrap">
+            {['learner', 'instructor', 'owner'].map((role) => (
+              <button
+                key={role}
+                className="outline"
+                disabled={busy}
+                onClick={() => void send('sandbox', { role }, loginDone)}
+              >
+                Enter as {role}
+              </button>
+            ))}
+          </div>
+          {notice}
+        </section>
+      )}
+    </>
+  )
+}

@@ -1,0 +1,327 @@
+.campus {
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+.campus :is(main, section, article, aside, div, form, label, button, a, header) {
+  min-width: 0;
+}
+.rail,
+.compact nav {
+  background: var(--navy);
+  color: #fff;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  max-height: 100svh;
+  overflow: auto;
+  padding: 30px 16px 22px;
+  scrollbar-width: thin;
+}
+.rail .brand {
+  margin: 0 10px 26px;
+}
+.campus nav {
+  display: grid;
+  gap: 3px;
+}
+.campus nav a {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #dae8ec;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border-radius: 9px;
+  min-height: 44px;
+}
+.campus nav a:first-child {
+  color: #97ebd2;
+  border-bottom: 1px solid #355269;
+  margin-bottom: 10px;
+  padding-bottom: 18px;
+}
+.campus nav a:hover {
+  background: #1b394b;
+}
+.campus nav .active {
+  background: #205153;
+  color: white;
+}
+.campus nav .active svg {
+  color: #81ebcd;
+}
+.compact {
+  display: none;
+}
+.bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(18px, 4vw, 56px);
+  min-height: 78px;
+}
+.bar-title {
+  font-weight: 660;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.campus main {
+  display: grid;
+  gap: 1.6rem;
+  align-content: start;
+  max-width: 1290px;
+  padding: clamp(24px, 3vw, 50px) clamp(18px, 4vw, 56px) 72px;
+  margin: auto;
+}
+.page-title p {
+  margin-top: 0.7rem;
+  max-width: 65ch;
+  color: var(--muted);
+}
+.page-title > .link {
+  margin: 0 0 10px;
+}
+.campus .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.campus .split {
+  display: grid;
+  gap: 1.4rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.campus .cards {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+}
+.campus .row.wrap,
+.campus .problem {
+  flex-wrap: wrap;
+}
+.campus .row.wrap > * {
+  max-width: 100%;
+}
+.campus .outline {
+  border: 1px solid var(--line);
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 0.93rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--accent);
+}
+.campus .outline:focus-visible {
+  outline: 3px solid #d37600;
+}
+.campus .outline:hover,
+.campus .outline[aria-pressed='true'] {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.campus .outline:active {
+  transform: translateY(1px);
+}
+.campus :is(.primary, .outline, .link) {
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+.campus textarea {
+  margin-top: 7px;
+  min-height: 6rem;
+}
+.campus input[type='file'] {
+  font-size: 0.9rem;
+}
+.campus .link {
+  width: fit-content;
+}
+.campus hr {
+  border-color: var(--line);
+}
+.campus :is(.positive, .caution, .problem, .busy) {
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+.campus :is(.positive, .chip, .busy) {
+  background: var(--wash);
+  color: var(--accent);
+}
+.campus .chip {
+  font-weight: 700;
+  font-size: 0.8rem;
+  border-radius: 20px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+.campus .caution {
+  background: var(--warm);
+  color: var(--ochre);
+}
+.campus .problem {
+  background: var(--alert-bg);
+  color: var(--alert);
+}
+.campus .danger {
+  color: var(--alert);
+}
+.portrait {
+  display: inline-flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  font-weight: 740;
+  border-radius: 50%;
+  flex: none;
+  vertical-align: middle;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.intro-panel {
+  padding: clamp(30px, 4vw, 54px);
+  border-radius: 22px;
+  background: var(--navy) url('/garden.svg') right bottom / auto 94% no-repeat;
+  color: #fff;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 18px;
+}
+.intro-panel h2 {
+  font: 530 clamp(1.8rem, 3vw, 2.8rem)/1.18 var(--display);
+  letter-spacing: -0.03em;
+}
+.intro-panel :is(h2, p) {
+  max-width: min(55%, 47ch);
+}
+.intro-panel p {
+  color: #dbe6ef;
+}
+.intro-panel > svg {
+  color: #81ebcd;
+}
+.intro-panel .primary {
+  color: #112d40;
+  background: #ffb451;
+}
+.intro-panel .primary:hover:not(:disabled) {
+  background: #ffc069;
+}
+.intro-panel .link {
+  color: white;
+}
+.access-card {
+  max-width: 920px;
+  margin: 15px auto;
+}
+.access-card .intro-panel {
+  padding-bottom: 200px;
+  background-size: 100% auto;
+}
+.access-card .intro-panel :is(h2, p) {
+  max-width: 100%;
+}
+@media (max-width: 1010px) {
+  .campus {
+    display: block;
+  }
+  .rail,
+  .bar-title {
+    display: none;
+  }
+  .compact {
+    display: block;
+  }
+  .compact summary {
+    min-height: 44px;
+  }
+  .compact nav {
+    position: absolute;
+    inset: 69px 0 auto;
+    max-height: calc(100svh - 69px);
+    overflow: auto;
+    z-index: 6;
+    padding: 12px 20px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 14px 34px #0c1e333d;
+  }
+  .compact nav a:first-child {
+    grid-column: 1/-1;
+  }
+  .bar {
+    padding: 12px 18px;
+    min-height: 69px;
+  }
+}
+@media (max-width: 760px) {
+  .campus .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro-panel {
+    background-size: auto 150px;
+    padding-bottom: 165px;
+  }
+  .intro-panel :is(h2, p) {
+    max-width: 100%;
+  }
+  .access-card .intro-panel {
+    background-size: auto 180px;
+  }
+}
+@media (max-width: 480px) {
+  .bar {
+    gap: 6px;
+    padding: 10px 13px;
+  }
+  .bar > .row {
+    gap: 6px;
+  }
+  .compact summary {
+    font-size: 0.87rem;
+    gap: 6px;
+  }
+  .campus .mode {
+    font-size: 0.72rem;
+    flex-shrink: 1;
+  }
+  .compact nav {
+    padding-inline: 8px;
+    gap: 2px;
+  }
+  .compact nav a {
+    padding: 10px 8px;
+    gap: 7px;
+    font-size: 0.85rem;
+  }
+  .campus main {
+    padding-inline: 14px;
+  }
+  .campus .panel {
+    padding: 18px;
+  }
+}

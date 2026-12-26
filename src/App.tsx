@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
+  Compass,
   ChevronRight,
   CircleCheck,
   FileText,
@@ -22,8 +23,18 @@ import { Notes } from './Notes'
 import { focus, plan } from '../shared/lessons'
 import { names, nextConcept, paths, titles, tr, type Profile, type State } from '../shared/course'
 
+import { label } from './campus/labels'
+const Campus = lazy(() => import('./Campus'))
+const campusPaths = new Set('campus login signup profile settings'.split(' '))
 export function App() {
   const state = useQuery({ queryKey: ['state'], queryFn: ({ signal }) => api<State>('state', undefined, signal) })
+  useEffect(() => {
+    function switched(e: StorageEvent) {
+      if (e.key === 'accountChanged') window.location.replace('/')
+    }
+    window.addEventListener('storage', switched)
+    return () => window.removeEventListener('storage', switched)
+  }, [])
   const nav = useNavigate()
   const { pathname } = useLocation()
   const p = state.data?.profile
@@ -60,6 +71,19 @@ export function App() {
         <Route path="/challenge/:id" element={<ChallengePage state={state.data} key={pathname} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+    )
+  if (state.data.campus && campusPaths.has(pathname.split('/')[1]))
+    return (
+      <Suspense
+        fallback={
+          <main aria-busy="true" className="skeleton">
+            <div />
+            <div />
+          </main>
+        }
+      >
+        <Campus state={state.data} l={l} reload={reload} />
+      </Suspense>
     )
   if (!p || pathname === '/setup')
     return (
@@ -121,11 +145,17 @@ export function App() {
             <span>{settings}</span>
             <span className="short">{t('Plan')}</span>
           </NavLink>
+          {state.data.campus && (
+            <NavLink className="campus-nav" to="/campus">
+              <Compass />
+              <span>{label(l, 'Explore campus')}</span>
+            </NavLink>
+          )}
         </nav>
         <div className="side-user row">
           <UserRound />
           <div>
-            {t('Guest learner')}
+            {state.data.campus?.me?.name ?? t('Guest learner')}
             <small>{names[l]}</small>
           </div>
         </div>
@@ -141,6 +171,11 @@ export function App() {
           </div>
           <Brand />
           <div className="row">
+            {state.data.campus && (
+              <Link className="icon campus-mobile" to="/campus" aria-label={label(l, 'Explore campus')}>
+                <Compass size={19} />
+              </Link>
+            )}
             <Mode mode={mode} l={l} />
             <Theme l={l} />
           </div>

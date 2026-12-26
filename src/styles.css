@@ -1599,3 +1599,34 @@ small,
     transition: none !important;
   }
 }
+
+.side {
+  overflow-y: auto;
+}
+.side-user {
+  overflow-wrap: anywhere;
+}
+.top .campus-mobile {
+  display: none;
+}
+.setup-campus {
+  flex-wrap: wrap;
+  margin-top: 10px;
+  gap: 16px;
+}
+@media (max-width: 980px) {
+  .side nav a.campus-nav {
+    display: none;
+  }
+  .top .campus-mobile {
+    display: flex;
+  }
+}
+@media (max-width: 510px) {
+  .top:has(.campus-mobile) .brand span {
+    display: none;
+  }
+  .top:has(.campus-mobile) .row {
+    gap: 5px;
+  }
+}

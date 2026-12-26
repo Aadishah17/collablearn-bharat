@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Braces, Check, CirclePlay, Code2, Globe2, Laptop, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { languages, names, tr, type Lang, type Profile, type Skill, type State } from '../shared/course'
+import { Link } from 'react-router'
+import { label } from './campus/labels'
 import { api, Status, useAction } from './api'
 
 export const skillIcons = { dsa: Braces, python: Code2, web: Laptop }
@@ -179,7 +181,7 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
           ) : (
             <p className="privacy">
               <LockKeyhole size={14} />
-              {t('Guest progress stays private on this server for 30 days.')}
+              {state.campus?.me?.name ?? t('Guest progress stays private on this server for 30 days.')}
             </p>
           )}
           {!cancel && (
@@ -188,10 +190,26 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
               {t('Watch demo')} · 2:42
             </a>
           )}
+          {state.campus && (
+            <div className="row setup-campus">
+              {!state.campus.me && (
+                <Link className="link" to="/login">
+                  {label(l, 'Sign in')}
+                </Link>
+              )}
+              <Link className="link" to="/campus">
+                {label(l, 'Explore campus')}
+              </Link>
+            </div>
+          )}
           {cancel &&
             (confirm ? (
               <div className="delete">
-                <p>{t('Delete this guest’s history and shared challenges? This cannot be undone.')}</p>
+                <p>
+                  {state.campus?.me
+                    ? label(l, 'Permanently delete classroom progress and shared challenges?')
+                    : t('Delete this guest’s history and shared challenges? This cannot be undone.')}
+                </p>
                 <div className="row spread">
                   <button type="button" className="link" onClick={() => setConfirm(false)}>
                     {t('Keep')}

@@ -14,7 +14,10 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invali
 if (origin && (!origin.startsWith('https://') || new URL(origin).origin !== origin))
   throw new Error('PUBLIC_ORIGIN needs an exact HTTPS origin')
 mkdirSync(dirname(filename), { recursive: true })
-const db = new Store(filename)
+const googleClient = process.env.GOOGLE_CLIENT_ID || ''
+if (googleClient && !/^[\w-]{3,160}\.apps\.googleusercontent\.com$/.test(googleClient))
+  throw new Error('Invalid GOOGLE_CLIENT_ID')
+const db = new Store(filename, { googleClient })
 const app = createApp({ db, mode, origin })
 const dev = process.argv.includes('--dev')
 if (dev) {
@@ -25,7 +28,10 @@ if (dev) {
   app.use((_req, res, next) => {
     res.set(
       'Content-Security-Policy',
-      "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; media-src 'self' blob:; form-action 'self'; img-src 'self' data:",
+      "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; media-src 'self' blob:; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'" +
+        (googleClient
+          ? "; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com/gsi/; style-src-elem 'self' 'unsafe-inline' https://accounts.google.com/gsi/style"
+          : ''),
     )
     next()
   })
