@@ -703,7 +703,7 @@
   color: var(--accent);
   border-color: var(--accent);
 }
-.schedule button span {
+.schedule button span:not(.sr-only) {
   border-radius: 40px;
   background: #086a5f;
   color: white;
@@ -844,4 +844,29 @@
 }
 .numbered li {
   margin-bottom: 10px;
+}
+
+@media (min-width: 1011px) {
+  .rail {
+    padding-top: 25px;
+  }
+  .rail .brand {
+    margin-bottom: 21px;
+  }
+  .campus .rail nav a:not(:first-child) {
+    min-height: 40px;
+    padding-block: 9px;
+  }
+  .campus .rail nav .nav-start {
+    margin-top: 10px;
+    position: relative;
+  }
+  .campus .rail nav .nav-start:before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    inset-inline: 10px;
+    height: 1px;
+    background: #355269;
+  }
 }

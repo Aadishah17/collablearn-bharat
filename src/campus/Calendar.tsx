@@ -308,25 +308,13 @@ export function Calendar() {
             const items = events.filter((s) => dateIST(s.start) === key)
             const blocks = times.data?.blocks.filter((b) => b.start < stamp + dayMs && b.end > stamp) ?? []
             return (
-              <button
-                key={key}
-                aria-label={
-                  weekdays[slotDay(stamp)] +
-                  ' ' +
-                  Number(key.slice(-2)) +
-                  ' ' +
-                  (items.length ? items.length + ' ' : '') +
-                  'sessions, ' +
-                  blocks.length +
-                  ' blocks, ' +
-                  key
-                }
-                aria-pressed={date === key}
-                onClick={() => pick(key)}
-              >
+              <button key={key} aria-pressed={date === key} onClick={() => pick(key)}>
                 <small>{weekdays[slotDay(stamp)]}</small>
                 <b>{Number(key.slice(-2))}</b>
                 {items.length > 0 && <span>{items.length}</span>}
+                <span className="sr-only">
+                  {items.length ? '' : '0 '} sessions, {blocks.length} blocks, {key}
+                </span>
                 {blocks.length > 0 && <i />}
               </button>
             )

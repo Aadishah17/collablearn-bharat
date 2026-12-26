@@ -33,6 +33,8 @@ export type Health = {
   maintenance: boolean
 }
 export type Overview = {
+  notebooks: number
+  recent?: { id: string; title: string }
   learners: number
   read: number
   completed: number

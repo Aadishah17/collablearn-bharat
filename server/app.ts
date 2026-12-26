@@ -127,9 +127,11 @@ export function createApp({
   })
   api.use(express.json({ limit: '32kb', inflate: false }))
   const campus = edge ? undefined : db.campus
+  const cookieName = campus?.sandbox ? 'bharat_sandbox' : 'bharat'
+  const tokenPattern = new RegExp('(?:^|; *)' + cookieName + '=([a-f0-9-]{36})(?:;|$)')
   api.use(async (req, res, next) => {
     await db.purge()
-    let token = /(?:^|; *)bharat=([a-f0-9-]{36})(?:;|$)/.exec(req.get('cookie') ?? '')?.[1]
+    let token = tokenPattern.exec(req.get('cookie') ?? '')?.[1]
     const hash = (raw: string) => createHash('sha256').update(raw).digest('hex')
     let owner = token
       ? campus
@@ -143,7 +145,7 @@ export function createApp({
       token = randomUUID()
       owner = hash(token)
       await db.add(owner)
-      res.cookie('bharat', token, {
+      res.cookie(cookieName, token, {
         httpOnly: true,
         secure: edge || origin?.startsWith('https://'),
         sameSite: 'lax',
@@ -155,7 +157,7 @@ export function createApp({
     res.locals.guest = owner
     next()
   })
-  campus?.install(api, { mode, origin, ai, store: db, clearAudio: () => playback.clear() })
+  campus?.install(api, { cookieName, mode, origin, ai, store: db, clearAudio: () => playback.clear() })
   api.get('/state', async (_req, res) => {
     const guest = res.locals.guest
     const [profile, history] = await Promise.all([db.profile(guest), db.history(guest)])
@@ -175,7 +177,7 @@ export function createApp({
     }
     await db.remove(res.locals.guest)
     playback.remove(res.locals.guest)
-    res.clearCookie('bharat', { path: '/' }).json({ deleted: true })
+    res.clearCookie(cookieName, { path: '/' }).json({ deleted: true })
   })
   const limited = rateLimit({
     ...client(),

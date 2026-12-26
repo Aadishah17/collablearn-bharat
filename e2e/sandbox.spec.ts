@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { withClassroom } from './server'
+import { checkPage } from './checkPage'
 test('the separate memory sandbox supports local moderation and access controls', async ({ page }) => {
   await withClassroom(
     'demo',
@@ -22,6 +23,27 @@ test('the separate memory sandbox supports local moderation and access controls'
       await page.goto(origin + '/status')
       await page.getByRole('button', { name: 'Check demo mode' }).click()
       await expect(page.getByText(/No provider request was made/)).toBeVisible()
+    },
+    true,
+  )
+})
+
+test('sandbox and notebook banners, brand and calendar use accessible names and landmarks', async ({ page }) => {
+  await withClassroom(
+    'demo',
+    async (origin) => {
+      await page.goto(origin + '/campus')
+      await page.getByRole('button', { name: 'Enter as learner' }).click()
+      await expect(page.getByRole('heading', { name: 'Dev Sen' })).toBeVisible()
+      await checkPage(page)
+      await page.goto(origin + '/calendar')
+      await expect(page.getByRole('heading', { name: 'Booking requests' })).toBeVisible()
+      await checkPage(page)
+      await page.goto(origin + '/notebooks')
+      await page.getByRole('button', { name: 'Explore DSA Two pointers' }).waitFor()
+      await checkPage(page)
+      await page.setViewportSize({ width: 320, height: 760 })
+      await checkPage(page)
     },
     true,
   )

@@ -5,10 +5,13 @@ import { Store } from './store.ts'
 import { createApp } from './app.ts'
 
 const sandbox = process.argv.includes('--sandbox')
+const live = process.argv.includes('--live')
+if (live && (sandbox || process.env.PUBLIC_ORIGIN || !process.env.SARVAM_API_KEY?.trim()))
+  throw Error('Live mode requires a server SARVAM_API_KEY, localhost and a non-sandbox database')
 if (sandbox && process.env.PUBLIC_ORIGIN) throw Error('Use the sandbox only on localhost')
 const port = Number(process.env.PORT ?? 4173)
 const filename = sandbox ? ':memory:' : (process.env.DATABASE_PATH ?? 'data/bharat.sqlite')
-const mode = sandbox ? 'demo' : (process.env.BHARAT_MODE ?? 'demo')
+const mode = live ? 'live' : sandbox ? 'demo' : (process.env.BHARAT_MODE ?? 'demo')
 const origin = process.env.PUBLIC_ORIGIN || undefined
 if (existsSync('dist/server/index.js')) throw new Error('Build the Node client with npm run build before starting')
 if (mode !== 'demo' && mode !== 'live') throw new Error('Choose BHARAT_MODE=demo or live')

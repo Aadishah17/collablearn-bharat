@@ -344,6 +344,13 @@ export function DashboardSummary() {
     <>
       <div className="row wrap spread">
         <h2>At a glance</h2>
+        {a.recent && (
+          <Link className="link" to={'/notebooks/' + a.recent.id}>
+            <BookOpen size={17} />
+            {w('Notebooks')} · {a.recent.title}
+            <ArrowRight size={16} />
+          </Link>
+        )}
         <button className="link" onClick={() => void stats.refetch()} disabled={stats.isFetching}>
           <RefreshCcw size={15} />
           Refresh
@@ -352,6 +359,7 @@ export function DashboardSummary() {
       <div className="metric-grid">
         {(
           [
+            [a.notebooks, 'Notebooks', '/notebooks'],
             [a.plans, 'Saved plans', '/ai-learning'],
             [a.progress + '%', 'Average plan progress', '/ai-learning'],
             [a.read, 'Chapters read', '/courses'],
@@ -366,12 +374,14 @@ export function DashboardSummary() {
                 ]
               : []),
           ] as [number | string, string, string][]
-        ).map(([value, label, path]) => (
-          <Link to={path} className="panel stat" key={label}>
-            <b>{value}</b>
-            <small>{w(label)}</small>
-          </Link>
-        ))}
+        )
+          .filter(([value], i) => i < 4 || !!value)
+          .map(([value, label, path]) => (
+            <Link to={path} className="panel stat" key={label}>
+              <b>{value}</b>
+              <small>{w(label)}</small>
+            </Link>
+          ))}
       </div>
       {me && (
         <section className="panel stack">

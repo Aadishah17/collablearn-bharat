@@ -10,7 +10,7 @@ import { phrase } from '../../shared/notebookLabels'
 
 export const words = (l: Lang) => (key: string) => phrase(l, key) ?? label(l, key)
 export type Close = { close: () => void }
-export function Sheet({ title, children, close }: { title: string; children: ReactNode } & Close) {
+export function Sheet({ l, title, children, close }: { l: Lang; title: string; children: ReactNode } & Close) {
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -21,6 +21,7 @@ export function Sheet({ title, children, close }: { title: string; children: Rea
   return (
     <dialog
       ref={dialog}
+      lang={l}
       className="nb-sheet"
       aria-labelledby={id}
       onCancel={(e) => {
@@ -30,7 +31,7 @@ export function Sheet({ title, children, close }: { title: string; children: Rea
     >
       <header className="row spread">
         <h2 id={id}>{title}</h2>
-        <button type="button" className="icon" aria-label="Close" onClick={close}>
+        <button type="button" className="icon" aria-label={words(l)('Close')} onClick={close}>
           <X />
         </button>
       </header>
@@ -85,7 +86,7 @@ export function Heading({ l, book, children }: { l: Lang; book?: Book; children?
               <span className="nb-lang">{names[l]}</span>
             </>
           ) : (
-            <Link to="/" aria-label="CollabLearn Bharat">
+            <Link to="/">
               <Brand />
             </Link>
           )}
@@ -105,7 +106,9 @@ export function Heading({ l, book, children }: { l: Lang; book?: Book; children?
         </div>
       </header>
       {info.sandbox && (
-        <small className="nb-sandbox">Local sandbox · Synthetic data · Clears when the server stops</small>
+        <div role="status" className="nb-sandbox">
+          Local sandbox · Synthetic data · Clears when the server stops
+        </div>
       )}
       {editing && <EditBook book={book} l={l} close={() => edit(false)} />}
     </>
@@ -120,7 +123,7 @@ export function EditBook({ book, l, close }: { book?: Book; l: Lang } & Close) {
   const w = words(language)
   const path = book ? 'books/' + book.id : 'books'
   return (
-    <Sheet title={book ? w('Edit notebook') : w('New notebook')} close={close}>
+    <Sheet l={language} title={book ? w('Edit notebook') : w('New notebook')} close={close}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -145,16 +148,17 @@ export function EditBook({ book, l, close }: { book?: Book; l: Lang } & Close) {
             {w('Starred')}
           </label>
         )}
-        {book && title !== book.title && <small>Renaming revokes any reading link.</small>}
+        {book && title !== book.title && <small>{w('Renaming revokes any reading link.')}</small>}
         <button disabled={busy || !title.trim()} className="primary">
           {book ? w('Save changes') : w('Create notebook')}
         </button>
         {book && (
           <Confirm
-            prompt="Delete this entire notebook and its reading link permanently?"
+            l={language}
+            prompt={w('Delete this entire notebook and its reading link permanently?')}
             action={() =>
               void send(path, null, () => {
-                void nav('/notebooks', { replace: true })
+                void nav('/notebooks?lang=' + language, { replace: true })
               })
             }
           >

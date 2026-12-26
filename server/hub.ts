@@ -8,6 +8,7 @@ import type { Sarvam } from './sarvam.ts'
 import type { LearningStore } from './repository.ts'
 
 export type Config = {
+  cookieName: string
   clearAudio: () => number
   mode: 'live' | 'demo'
   ai: Sarvam

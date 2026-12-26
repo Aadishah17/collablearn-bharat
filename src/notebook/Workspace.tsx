@@ -204,6 +204,8 @@ export function Workspace({ book, refresh }: Props) {
             </div>
             {conversation.length ? (
               <Confirm
+                l={book.language}
+                title={w('Clear chat')}
                 prompt={w('Remove all questions and answers?')}
                 action={() => void send('books/' + book.id + '/chat', null)}
               >
@@ -615,7 +617,7 @@ function EditMemo({
     close()
   }
   return (
-    <Sheet title={w('Private note')} close={close}>
+    <Sheet l={book.language} title={w('Private note')} close={close}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -657,7 +659,7 @@ function EditMemo({
           TXT
         </button>
         {memo && (
-          <Confirm prompt={w('Delete this item?')} action={() => void send(path, null, saved)}>
+          <Confirm l={book.language} prompt={w('Delete this item?')} action={() => void send(path, null, saved)}>
             <Trash2 size={15} />
             {w('Delete')}
           </Confirm>

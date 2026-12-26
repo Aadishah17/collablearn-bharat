@@ -824,7 +824,15 @@
     padding: 8px 12px;
     min-height: 62px;
   }
-  .nb .nb-top .brand span,
+  .nb .nb-top .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .nb-work .nb-share span,
   .nb-work .nb-route {
     display: none;

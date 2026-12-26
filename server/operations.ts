@@ -38,6 +38,11 @@ function overview(h: Hub, owner: string, user: string): Overview {
     ),
   )
   return {
+    notebooks: n('notebooks WHERE owner=?', owner),
+    recent: h.one<{ id: string; title: string }>(
+      'SELECT id,title FROM notebooks WHERE owner=? ORDER BY updated DESC,rowid DESC LIMIT 1',
+      owner,
+    ),
     learners: Number(
       h.one(
         "SELECT COUNT(DISTINCT student) n FROM sessions WHERE mentor=? AND status IN ('confirmed','completed')",

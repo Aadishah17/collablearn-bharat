@@ -129,7 +129,7 @@ export function SourceEditor({
     })
   }
   return (
-    <Sheet title={source ? w('Edit source') : w('Add source')} close={close}>
+    <Sheet l={book.language} title={source ? w('Edit source') : w('Add source')} close={close}>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -249,7 +249,7 @@ export function SourceView({
     return () => cancelAnimationFrame(frame)
   }, [])
   return (
-    <Sheet title={source.title} close={close}>
+    <Sheet l={book.language} title={source.title} close={close}>
       <small>
         {w('Source')} {book.sources.indexOf(source) + 1} · {source.kind.toUpperCase()} · v{source.revision}
         {refPoint ? ' · ' + tr(book.language)('Passage') + ' ' + refPoint.passage : ''}
@@ -271,6 +271,7 @@ export function SourceView({
           {w('Edit source')}
         </button>
         <Confirm
+          l={book.language}
           prompt={w('Delete this source and linked answers, study tools and reading links? Saved notes stay.')}
           action={() =>
             void send('books/' + book.id + '/sources/' + source.id, null, async () => {
@@ -295,7 +296,7 @@ export function ReadingLink({ book, selected, refresh, close }: { selected: Sour
   const route = '/reading/' + book.share?.id
   const origin = location.origin
   return (
-    <Sheet title={w('Share')} close={close}>
+    <Sheet l={book.language} title={w('Share')} close={close}>
       {book.share && (
         <>
           <h3>{w('Reading link active')}</h3>
@@ -313,7 +314,7 @@ export function ReadingLink({ book, selected, refresh, close }: { selected: Sour
             <small className="caution">{w('This local link works on this computer only.')}</small>
           )}
           <div className="row spread wrap">
-            <Share path={route} />
+            <Share l={book.language} path={route} />
             <button
               className="link danger"
               disabled={busy}

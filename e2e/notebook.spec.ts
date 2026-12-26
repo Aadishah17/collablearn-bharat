@@ -1,5 +1,5 @@
 import { test, expect, type Page } from './campus-fixture'
-import { AxeBuilder } from '@axe-core/playwright'
+import { checkPage } from './checkPage'
 import { withClassroom } from './server'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function start(p: Page) {
@@ -23,22 +23,6 @@ async function ask(page: Page, text: string) {
   await page.getByLabel('Ask your sources').fill(text)
   await button(page, 'Send question').click()
   await expect(page.getByLabel('Ask your sources')).toHaveValue('')
-}
-async function accessible(page: Page) {
-  await page.evaluate(async () => {
-    await document.fonts.ready
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        .filter((a) => a instanceof CSSTransition)
-        .map((a) => a.finished),
-    )
-  })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
-    .analyze()
-  expect(result.violations.map((x) => [x.id, x.nodes[0].target, x.nodes[0].failureSummary])).toEqual([])
 }
 test('a notebook isolates selected sources, opens exact citations and shares only the requested text', async ({
   page,
@@ -90,7 +74,7 @@ test('studio builds practice from source text, checks an attempt and reopens the
   await page.goto('/notebooks')
   await button(page, 'Explore DSA Two pointers').click()
   await expect(page.getByRole('heading', { name: 'Two pointers', exact: true })).toBeVisible()
-  await accessible(page)
+  await checkPage(page)
   for (const name of [
     'Summary',
     'Study guide',
@@ -167,17 +151,17 @@ test('phone notebook supports source, discussion, study and dark mode', async ({
   await page.setViewportSize({ width: 340, height: 760 })
   await page.goto('/notebooks')
   await button(page, 'Explore DSA Two pointers').waitFor()
-  await accessible(page)
+  await checkPage(page)
   await button(page, 'Explore DSA Two pointers').click()
   await page.getByLabel('Ask your sources').waitFor()
   await button(page, 'Dark mode').click()
-  await accessible(page)
+  await checkPage(page)
   await button(page, 'Sources').click()
   await expect(button(page, 'Add source')).toBeVisible()
   await button(page, 'Studio').click()
   await button(page, 'Quiz').first().click()
   await expect(page.getByLabel('Missing term')).toBeVisible()
-  await accessible(page)
+  await checkPage(page)
 })
 test('controlled live notebook requests consent and sends no disabled source to Sarvam', async ({ page }) => {
   let calls = 0

@@ -262,6 +262,9 @@ test('importing classroom notes is consented, atomic and moves with a new accoun
   assert.equal((await ok(request, 'hub/books')).length, 0)
   const saved = await post(request, 'hub/books', draft)
   const b = await ok(request, 'hub/books/' + saved.id)
+  const mine = await ok(request, 'hub/overview')
+  assert.equal(mine.notebooks, 1)
+  assert.deepEqual(mine.recent, { id: saved.id, title: 'From class' })
   assert.equal(b.sources[0].text, draft.source.text)
   const account = await join(request)
   await ok(request, 'state', null)
@@ -269,6 +272,7 @@ test('importing classroom notes is consented, atomic and moves with a new accoun
   await ok(request, 'hub/delete', { password: account.password })
   const other = client()
   await ok(other, 'state')
+  assert.equal((await ok(other, 'hub/overview')).recent, undefined)
   const fresh = await post(other, 'hub/books', draft)
   const ref = await ok(other, 'hub/books/' + fresh.id)
   const { id } = await post(other, 'hub/books/' + fresh.id + '/share', {

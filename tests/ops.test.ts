@@ -122,3 +122,45 @@ test('normal server has no role shortcut. Local promotion, consistent SQLite bac
     db.close()
   }
 })
+
+test('sandbox sessions cannot overwrite access to a persistent notebook on the same hostname', async (t) => {
+  const normal = await serve(t, { mode: 'demo' })
+  const sandbox = await serve(t, { mode: 'demo', sandbox: true })
+  const header = { 'x-bharat': '1' }
+  const first = await fetch(normal.base + 'state', { headers: header })
+  const persistent = first.headers.get('set-cookie')!.split(';')[0]
+  const trial = await fetch(sandbox.base + 'state', { headers: { ...header, cookie: persistent } })
+  const disposable = trial.headers.get('set-cookie')!.split(';')[0]
+  assert.notEqual(disposable.split('=')[0], persistent.split('=')[0])
+  const both = persistent + '; ' + disposable
+  for (const env of [normal, sandbox]) {
+    const r = await fetch(env.base + 'hub/books', { headers: { ...header, cookie: both } })
+    assert.equal(r.status, 200)
+  }
+  const entered = await sandbox.request('hub/sandbox', { role: 'learner' })
+  assert.ok(entered.headers.get('set-cookie')!.startsWith('bharat_sandbox='))
+  const left = await sandbox.request('hub/logout', {})
+  assert.ok(left.headers.get('set-cookie')!.startsWith('bharat_sandbox='))
+})
+test('a local live launch requires a key and cannot silently publish or enter a sandbox', () => {
+  for (const [args, extra] of [
+    [[], {}],
+    [['--sandbox'], { SARVAM_API_KEY: 'test' }],
+    [[], { PUBLIC_ORIGIN: 'https://local.invalid', SARVAM_API_KEY: 'test' }],
+  ] as const) {
+    const child = spawnSync(process.execPath, ['server/start.ts', '--live', ...args], {
+      encoding: 'utf8',
+      timeout: 5500,
+      env: {
+        ...process.env,
+        PORT: '4378',
+        DATABASE_PATH: ':memory:',
+        PUBLIC_ORIGIN: '',
+        SARVAM_API_KEY: '',
+        ...extra,
+      },
+    })
+    assert.equal(child.status, 1)
+    assert.match(child.stderr, /Live mode/)
+  }
+})

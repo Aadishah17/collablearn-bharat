@@ -83,7 +83,13 @@ function Nav() {
         {w('Back to classroom')}
       </Link>
       {entries.map(([path, label, Icon]) => (
-        <NavLink key={path} to={'/' + path}>
+        <NavLink
+          key={path}
+          to={'/' + path}
+          className={
+            ['browse-skills', 'community', 'achievements', 'get-premium'].includes(path) ? 'nav-start' : ''
+          }
+        >
           <Icon size={18} />
           {w(label)}
         </NavLink>
@@ -207,10 +213,16 @@ function Home() {
         </p>
         <div className="row wrap">
           {me ? (
-            <Link className="primary" to="/">
-              {w('Back to classroom')}
-              <ArrowUpRight size={17} />
-            </Link>
+            <>
+              <Link className="primary" to="/notebooks">
+                <NotebookPen size={17} />
+                {w('Open notebooks')}
+              </Link>
+              <Link className="link" to="/">
+                {w('Back to classroom')}
+                <ArrowUpRight size={17} />
+              </Link>
+            </>
           ) : (
             <>
               <Link to="/signup" className="primary">

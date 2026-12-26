@@ -484,7 +484,7 @@ export function Artifact({ book, entry, locate, close }: Study & Close) {
   const { busy, notice, send } = useSend()
   const reveal = entry.kind !== 'quiz' || entry.questions.every((q) => q.attempt)
   return (
-    <Sheet title={activityTitle(entry.kind, book.language)} close={close}>
+    <Sheet l={book.language} title={activityTitle(entry.kind, book.language)} close={close}>
       <div className="row wrap spread">
         <small>
           {names[entry.language]} · {entry.mode === 'live' ? 'Sarvam 105B' : w('Local demo')} ·{' '}
@@ -513,6 +513,7 @@ export function Artifact({ book, entry, locate, close }: Study & Close) {
         </div>
       )}
       <Confirm
+        l={book.language}
         prompt={w('Delete this item?')}
         action={() => void send('books/' + book.id + '/entries/' + entry.id, null, close)}
       >

@@ -41,7 +41,12 @@ for (const language of languages) {
       .click()
     await expect(page.getByRole('dialog').locator('mark')).toHaveText(unit.body)
     await fits(page)
-    await page.keyboard.press('Escape')
+    if (language !== 'en') {
+      expect(w('Close')).not.toBe('Close')
+      expect(w('Confirm')).not.toBe('Confirm')
+    }
+    await expect(button(w('Close'))).toBeVisible()
+    await button(w('Close')).click()
     await button(w('Listen')).first().click()
     await expect(button(w('Prepare narration')).first()).toBeVisible()
     await fits(page)
@@ -52,5 +57,12 @@ for (const language of languages) {
     await page.keyboard.press('Escape')
     await page.setViewportSize({ width: 1280, height: 830 })
     await fits(page)
+    await button(w('Edit notebook')).click()
+    await button(w('Delete notebook')).click()
+    await expect(button(w('Confirm'))).toBeVisible()
+    await expect(button(w('Confirm'))).toHaveText(w('Confirm'))
+    await button(t('Cancel')).click()
+    await button(w('Close')).click()
+    await expect(page.getByRole('log')).toContainText(unit.body)
   })
 }

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ArrowLeft, LoaderCircle, RefreshCcw, TriangleAlert } from 'lucide-react'
 import { api, useAction } from '../api'
-import type { Lang, State } from '../../shared/course'
+import { tr, type Lang, type State } from '../../shared/course'
 import type { CampusInfo, Member, Person } from '../../shared/campus'
 import { label } from './labels'
 export type Desk = { info: CampusInfo; state: State; l: Lang; me: Member | null; reload: () => Promise<void> }
@@ -179,10 +179,14 @@ export function SignIn({ action = 'Save your work and collaborate with others.' 
   )
 }
 export function Confirm({
+  l = 'en',
+  title,
   prompt,
   action,
   children,
 }: {
+  l?: Lang
+  title?: string
   prompt: string
   action: () => void
   children: ReactNode
@@ -192,7 +196,7 @@ export function Confirm({
     <div className="row wrap caution">
       <span>{prompt}</span>
       <button type="button" className="outline" onClick={() => set(false)}>
-        Cancel
+        {tr(l)('Cancel')}
       </button>
       <button
         type="button"
@@ -202,16 +206,16 @@ export function Confirm({
           action()
         }}
       >
-        Confirm
+        {label(l, 'Confirm')}
       </button>
     </div>
   ) : (
-    <button className="link danger" type="button" onClick={() => set(true)}>
+    <button title={title} className="link danger" type="button" onClick={() => set(true)}>
       {children}
     </button>
   )
 }
-export function Share({ path = window.location.pathname }: { path?: string }) {
+export function Share({ l = 'en', path = window.location.pathname }: { l?: Lang; path?: string }) {
   const [copied, set] = useState('')
   const url = new URL(path, location.origin).href
   return (
@@ -228,12 +232,17 @@ export function Share({ path = window.location.pathname }: { path?: string }) {
           }
         }}
       >
-        Copy link
+        {tr(l)('Copy link')}
       </button>
       {copied === 'manual' ? (
-        <input onFocus={(e) => e.currentTarget.select()} aria-label="Share link" readOnly value={url} />
+        <input
+          onFocus={(e) => e.currentTarget.select()}
+          aria-label={label(l, 'Share link')}
+          readOnly
+          value={url}
+        />
       ) : (
-        copied && <span role="status">Link copied</span>
+        copied && <span role="status">{tr(l)('Link copied')}</span>
       )}
     </div>
   )

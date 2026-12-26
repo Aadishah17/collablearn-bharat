@@ -97,7 +97,7 @@ export const accounts: Install = (r, h, config) => {
       401,
       'login',
     )
-    res.cookie('bharat', token, {
+    res.cookie(config.cookieName, token, {
       secure: !!config.origin,
       httpOnly: true,
       sameSite: 'lax',
@@ -142,11 +142,11 @@ export const accounts: Install = (r, h, config) => {
   r.post('/logout', (_req, res) => {
     signed(res)
     h.run('DELETE FROM signins WHERE digest=?', res.locals.digest)
-    res.clearCookie('bharat', { path: '/' }).json({ done: true })
+    res.clearCookie(config.cookieName, { path: '/' }).json({ done: true })
   })
   r.post('/logout-all', (_req, res) => {
     h.run('DELETE FROM signins WHERE member=?', signed(res).id)
-    res.clearCookie('bharat', { path: '/' }).json({ done: true })
+    res.clearCookie(config.cookieName, { path: '/' }).json({ done: true })
   })
   r.get('/mine', (_req, res) => res.json(signed(res)))
   r.get('/people/:id', (req, res) => res.json(h.person(id.parse(req.params.id), true)))
@@ -202,6 +202,6 @@ export const accounts: Install = (r, h, config) => {
       409,
       'owner',
     )
-    res.clearCookie('bharat', { path: '/' }).json({ deleted: true })
+    res.clearCookie(config.cookieName, { path: '/' }).json({ deleted: true })
   })
 }

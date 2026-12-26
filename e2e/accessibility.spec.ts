@@ -1,15 +1,5 @@
-import { test, expect, type Page } from '@playwright/test'
-import { AxeBuilder } from '@axe-core/playwright'
-
-async function checkPage(page: Page) {
-  await page.evaluate(() => document.fonts.ready)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
-    .analyze()
-  expect(violations.map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])])).toEqual([])
-}
-
+import { test, expect } from '@playwright/test'
+import { checkPage } from './checkPage'
 test.use({ reducedMotion: 'reduce' })
 
 test('the public walkthrough has eleven caption tracks and opens without creating a guest', async ({ page }) => {
