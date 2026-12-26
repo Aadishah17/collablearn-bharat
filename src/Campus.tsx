@@ -5,6 +5,8 @@ import {
   BookOpen,
   Compass,
   LibraryBig,
+  BookCopy,
+  NotebookPen,
   Menu,
   Settings2,
   UserRound,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react'
 import { type State, tr } from '../shared/course'
 import { Brand, Mode, Theme, usePageLanguage } from './Setup'
+import { Catalog, ModuleEditor, Viewer, CoursePlayer } from './campus/Library'
 import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
@@ -33,6 +36,7 @@ function Nav() {
     ['campus', 'Campus', Compass],
     ['ai-learning', 'Study studio', LibraryBig],
   ]
+  entries.push(['courses', 'Courses', BookCopy], ['modules', 'Modules', NotebookPen])
   if (me) entries.push(['profile', 'My profile', UserRound])
   entries.push(['settings', 'Settings', Settings2])
   return (
@@ -101,6 +105,12 @@ function Shell() {
           <Routes>
             <Route path="/campus" element={<Home />} />
             <Route path="/ai-learning" element={<Studio />} />
+            <Route path="/courses" element={<Catalog />} />
+            <Route path="/courses/:id/learn" element={<CoursePlayer />} />
+            <Route path="/modules" element={<Catalog modules />} />
+            <Route path="/modules/create" element={<ModuleEditor />} />
+            <Route path="/modules/:id" element={<ModuleEditor />} />
+            <Route path="/modules/:id/view" element={<Viewer />} />
             <Route path="/signup" element={<Access register />} />
             <Route path="/login" element={<Access />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -154,6 +164,11 @@ function Home() {
         </div>
       </section>
       <div className="cards">
+        <Link className="panel stack card-link" to="/courses">
+          <BookCopy />
+          <h2>{w('Courses')}</h2>
+          <p>Read a lesson or explore a course by another learner.</p>
+        </Link>
         <Link className="panel stack card-link" to="/ai-learning">
           <LibraryBig />
           <h2>{w('Study studio')}</h2>

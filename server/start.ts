@@ -30,8 +30,8 @@ if (dev) {
       'Content-Security-Policy',
       "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; media-src 'self' blob:; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'" +
         (googleClient
-          ? "; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com/gsi/; style-src-elem 'self' 'unsafe-inline' https://accounts.google.com/gsi/style"
-          : ''),
+          ? "; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com https://pretextbook.org https://www.pretextbook.org https://runestone.academy; connect-src 'self' https://accounts.google.com/gsi/; style-src-elem 'self' 'unsafe-inline' https://accounts.google.com/gsi/style"
+          : '; frame-src https://pretextbook.org https://www.pretextbook.org https://runestone.academy'),
     )
     next()
   })

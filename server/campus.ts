@@ -3,6 +3,7 @@ import type { Router } from 'express'
 import { readFileSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { Hub, guard, type Config } from './hub.ts'
+import { library } from './library.ts'
 import { studio } from './studio.ts'
 import { accounts } from './accounts.ts'
 import { canManage, type CampusInfo } from '../shared/campus.ts'
@@ -16,6 +17,7 @@ export class Campus extends Hub {
     this.atomic(() => {
       for (const [table, key] of [
         ['tickets', 'guest'],
+        ['read_chapters', 'owner'],
         ['challenges', 'owner'],
         ['responses', 'guest'],
       ])
@@ -52,6 +54,7 @@ export class Campus extends Hub {
     const hub = express.Router()
     accounts(hub, this, config)
     studio(hub, this, config)
+    library(hub, this, config)
     router.use('/hub', hub)
   }
 }

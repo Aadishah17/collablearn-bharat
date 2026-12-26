@@ -602,3 +602,66 @@
     flex-wrap: wrap;
   }
 }
+
+.campus .filters {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.campus .filters label {
+  flex: 1 1 165px;
+}
+.campus .filters label:first-child {
+  flex: 2 1 210px;
+}
+.campus .format button {
+  padding: 7px 10px;
+  min-height: 37px;
+  font-size: 0.84rem;
+}
+.preview {
+  position: sticky;
+  top: 20px;
+  max-height: 86svh;
+  overflow: auto;
+}
+.reading {
+  line-height: 1.82;
+}
+.reading p {
+  white-space: pre-wrap;
+}
+.reading :is(p, ul, blockquote) + :is(h2, h3) {
+  margin-top: 20px;
+}
+.reading :is(h2, h3) {
+  margin-bottom: 9px;
+}
+.reading ul {
+  list-style: disc;
+  margin-left: 26px;
+}
+.reading blockquote {
+  padding: 8px 16px;
+  border-left: 4px solid var(--accent);
+  background: var(--wash);
+  margin: 10px 0;
+}
+.reading code {
+  background: var(--wash);
+  padding: 3px 4px;
+  border-radius: 6px;
+}
+.campus video,
+.campus iframe {
+  border-radius: 14px;
+  width: 100%;
+  background: var(--navy);
+}
+@media (max-width: 760px) {
+  .preview {
+    position: static;
+    max-height: none;
+  }
+}

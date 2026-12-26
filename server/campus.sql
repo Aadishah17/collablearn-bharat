@@ -24,3 +24,16 @@ CREATE TABLE IF NOT EXISTS roadmaps (
  created INTEGER NOT NULL, plan TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS roadmap_owner ON roadmaps(owner,created DESC);
+
+CREATE TABLE IF NOT EXISTS modules(
+ id TEXT PRIMARY KEY, author TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ title TEXT NOT NULL, summary TEXT NOT NULL, category TEXT NOT NULL, tags TEXT NOT NULL, content TEXT NOT NULL, source TEXT NOT NULL,
+ visibility TEXT NOT NULL CHECK(visibility IN ('private','link','public')), revision INTEGER NOT NULL DEFAULT 1, updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS authored_modules ON modules(author,updated DESC);
+CREATE TABLE IF NOT EXISTS read_chapters(
+ owner TEXT NOT NULL REFERENCES guests(id) ON DELETE CASCADE, course TEXT NOT NULL, chapter INTEGER NOT NULL,
+ completed INTEGER NOT NULL, PRIMARY KEY(owner,course,chapter)
+);
+CREATE TRIGGER IF NOT EXISTS deleted_module AFTER DELETE ON modules
+BEGIN DELETE FROM read_chapters WHERE course=OLD.id; END;
