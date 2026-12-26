@@ -8,7 +8,9 @@ import {
   type Recall,
   selectSources,
 } from '../shared/notebook.ts'
-import { type Lang, names, tr, termParts } from '../shared/course.ts'
+import { type Lang, names, tr, termParts, concepts } from '../shared/course.ts'
+import { lesson } from '../shared/lessons.ts'
+import { phrase } from '../shared/notebookLabels.ts'
 import type { Sarvam } from './sarvam.ts'
 import { guard } from './hub.ts'
 type Candidate = { source: Source; ref: Reference; score: number }
@@ -129,8 +131,25 @@ const purposes: Record<Activity, string> = {
 }
 function local(rows: Candidate[], kind: Activity, question: string, l: Lang): Point[] {
   const t = tr(l)
-  const overview = /^(summari[zs]e|summary|overview|recap|compare (the )?sources|सारांश)/iu.test(question)
-  const choices = kind === 'ask' && !overview ? rows.filter((row) => row.score > 0) : rows
+  const overview =
+    question === phrase(l, 'Summarize the key ideas.') ||
+    /^(summari[zs]e|summary|overview|recap|compare (the )?sources|सारांश)/iu.test(question)
+  // Starter questions can be paraphrases with no shared words. Match only an intact, selected lesson.
+  const unit =
+    kind === 'ask' && rows.some((r) => r.source.kind === 'lesson')
+      ? concepts
+          .map((c) => lesson(c, l))
+          .find(
+            (s) => s.ask === question && rows.some((r) => r.source.kind === 'lesson' && r.ref.quote === s.body),
+          )
+      : undefined
+  const choices = unit
+    ? rows
+        .filter((r) => [unit.body, unit.failure, unit.counterexample].includes(r.ref.quote))
+        .sort((a, b) => Number(b.ref.quote === unit.body) - Number(a.ref.quote === unit.body))
+    : kind === 'ask' && !overview
+      ? rows.filter((row) => row.score > 0)
+      : rows
   return choices.slice(0, kind === 'ask' ? 3 : 6).map(({ ref, source }) => ({
     heading: source.title,
     text: ref.quote,

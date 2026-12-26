@@ -931,3 +931,18 @@
     max-width: 155px;
   }
 }
+
+@media (max-width: 480px) {
+  .nb-work .nb-top {
+    padding-inline: 5px;
+  }
+  .nb-left h1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-wrap: wrap;
+  }
+}

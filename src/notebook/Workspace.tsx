@@ -72,7 +72,8 @@ export function Workspace({ book, refresh }: Props) {
   const input = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     const el = scroller.current
-    if (el) el.scrollTop = el.scrollHeight
+    const last = el?.querySelector('.nb-response:last-child')
+    if (el && last) el.scrollTop += last.getBoundingClientRect().top - el.getBoundingClientRect().top
   }, [latest?.id, panel])
   const locate: Locate = (ref) => {
     const source = book.sources.find((s) => s.id === ref.id)
@@ -362,6 +363,7 @@ function Welcome({
 function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locate: Locate }) {
   const w = words(book.language)
   const d = entry.mode === 'demo'
+  const [playing, expand] = useState(false)
   return (
     <article lang={entry.language} className="nb-response">
       <p className="nb-question nb-text">{entry.question}</p>
@@ -382,8 +384,12 @@ function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locat
           ))}
           <div className="row wrap spread">
             <SaveEntry book={book} entry={entry} />
-            <details>
-              <summary className="link">{w('Listen')}</summary>
+            <button type="button" className="link" aria-expanded={playing} onClick={() => expand(!playing)}>
+              {w('Listen')}
+            </button>
+          </div>
+          {playing && (
+            <div className="stack">
               {entry.points.map((p, i) => (
                 <div key={i}>
                   {entry.points.length > 1 && (
@@ -394,8 +400,8 @@ function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locat
                   <Narration book={book} entry={entry} index={i} />
                 </div>
               ))}
-            </details>
-          </div>
+            </div>
+          )}
         </>
       )}
     </article>

@@ -213,3 +213,38 @@ test('eleven local starter notebooks make classroom material reusable and narrat
     assert.ok(toMarkdown(b, e).includes(starter('dsa', language).sources[0].text))
   }
 })
+
+import { phrase, notebookLabels } from '../shared/notebookLabels.ts'
+import { lesson } from '../shared/lessons.ts'
+import { generate } from '../server/grounding.ts'
+test('all starter prompts return usable exact citations for 3 subjects in 11 languages', async () => {
+  for (const l of languages) {
+    for (const key of [
+      'Study from your sources',
+      'Ask your sources',
+      'Save source',
+      'Studio',
+      'Check every answer against the cited passage.',
+      'Share',
+    ])
+      assert.ok(phrase(l, key))
+    assert.ok(notebookLabels.size >= 100)
+    for (const [skill, id] of [
+      ['dsa', 'pair'],
+      ['python', 'range'],
+      ['web', 'html'],
+    ] as const) {
+      const sources = starter(skill, l).sources.map((s) => ({ ...s, id: randomUUID(), revision: 1, created: 1 }))
+      for (const question of [lesson(id, l).ask, phrase(l, 'Summarize the key ideas.')!]) {
+        const { entry } = await generate(undefined, sources, 'ask', l, question, '', new AbortController().signal)
+        assert.ok(
+          entry.points.some((p) => excerpt(sources[0], p.ref)),
+          l + ' ' + skill + ' ' + question,
+        )
+      }
+      const quiz = await generate(undefined, sources, 'quiz', l, '', '', new AbortController().signal)
+      assert.ok(quiz.answers.length > 1)
+      assert.equal(quiz.entry.questions.length, quiz.answers.length)
+    }
+  }
+})

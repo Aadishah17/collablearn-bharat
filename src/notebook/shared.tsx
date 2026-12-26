@@ -6,8 +6,9 @@ import { type Book } from '../../shared/notebook'
 import { Brand, Mode, Theme } from '../Setup'
 import { useDesk, useSend, Confirm } from '../campus/common'
 import { label } from '../campus/labels'
+import { phrase } from '../../shared/notebookLabels'
 
-export const words = (l: Lang) => (key: string) => label(l, key)
+export const words = (l: Lang) => (key: string) => phrase(l, key) ?? label(l, key)
 export type Close = { close: () => void }
 export function Sheet({ title, children, close }: { title: string; children: ReactNode } & Close) {
   const id = useId()
