@@ -39,12 +39,13 @@ function pauseOthers(player?: HTMLAudioElement) {
 }
 
 type Dictation = Props & {
+  notebook?: boolean
   asking: boolean
   draft: string
   onText: (s: string) => void
   onBusy: (busy: boolean) => void
 }
-export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dictation) {
+export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy, notebook = false }: Dictation) {
   const t = tr(l)
   const [open, setOpen] = useState(false)
   const [allowed, setAllowed] = useState(false)
@@ -66,7 +67,9 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy }: Dicta
   const canRecord = canDecode && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
   const read = async (file: Blob, signal: AbortSignal) => {
     const audio = await normalize(file)
-    const route = 'transcribe?conceptId=' + id + (asking ? '&question=1' : '')
+    const route = notebook
+      ? 'hub/capture?language=' + l + (asking ? '&question=1' : '')
+      : 'transcribe?conceptId=' + id + (asking ? '&question=1' : '')
     const result = await api<{ transcript: string; fixture: boolean }>(route, audio, signal, true)
     if (signal.aborted) return
     insert(result.transcript, result.fixture ? 'fixture' : 'saaras')

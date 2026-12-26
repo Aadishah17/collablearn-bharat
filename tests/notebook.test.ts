@@ -183,3 +183,33 @@ test('live notebook validates Sarvam passages, allows abstention, protects the u
   assert.equal(none.points.length, 0)
   assert.equal((await ok(request, path)).entries.length, 2)
 })
+
+import { languages } from '../shared/course.ts'
+import { segments, retrieve } from '../server/grounding.ts'
+import { starter, excerpt, toMarkdown, type Notebook, type Source } from '../shared/notebook.ts'
+test('source offsets survive Unicode and sentence splitting, including a long unbroken paragraph', () => {
+  const text =
+    '  हा पहिला उतारा आहे.\n  ' + '🏫'.repeat(388) + '\nA very long ' + 'word '.repeat(200) + 'paragraph.'
+  const source: Source = { title: 'Example', text, id: randomUUID(), revision: 1, kind: 'text', created: 1 }
+  const parts = segments(source)
+  assert.ok(parts.length > 3)
+  for (const ref of parts) {
+    assert.ok(excerpt(source, ref))
+    assert.equal(ref.quote.isWellFormed(), true)
+  }
+  assert.equal(retrieve([source], 'पहिला')[0].ref.passage, 1)
+})
+test('eleven local starter notebooks make classroom material reusable and narrated', async (t) => {
+  const { request } = await serve(t, { mode: 'demo', limit: 500 })
+  for (const language of languages) {
+    const { id } = await ok(request, 'hub/books/sample', { skill: 'dsa', language }, 201)
+    const path = 'hub/books/' + id
+    const b: Notebook = await ok(request, path)
+    assert.equal(b.sources.length, 3)
+    const selected = b.sources.map((s) => ({ id: s.id, revision: s.revision }))
+    const e = await post(request, path + '/generate', { kind: 'audio', selected })
+    const result = await post(request, path + '/entries/' + e.id + '/listen', { index: 0 }, 200)
+    assert.equal(result.fixture, '/spoken/' + language + '-pair-body.mp3')
+    assert.ok(toMarkdown(b, e).includes(starter('dsa', language).sources[0].text))
+  }
+})

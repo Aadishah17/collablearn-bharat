@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { Hub, guard, type Config } from './hub.ts'
 import { seed } from './seed.ts'
+import { notebooks } from './notebooks.ts'
 import { operations } from './operations.ts'
 import { community } from './community.ts'
 import { messaging } from './messaging.ts'
@@ -67,6 +68,7 @@ export class Campus extends Hub {
     community(hub, this, config)
     messaging(hub, this, config)
     operations(hub, this, config)
+    notebooks(hub, this, config)
     router.use('/hub', hub)
   }
 }

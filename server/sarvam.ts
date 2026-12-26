@@ -121,13 +121,13 @@ export class Sarvam {
       throw new ChatResponseError(raw)
     }
   }
-  async transcribe(audio: Blob, l: Lang, signal: AbortSignal, id: Concept = 'pair') {
+  async transcribe(audio: Blob, l: Lang, signal: AbortSignal, id: Concept | null = 'pair') {
     const form = new FormData()
     form.append('file', audio, 'explanation.wav')
     form.append('model', 'saaras:v4')
     form.append('mode', l === 'en' ? 'transcribe' : 'codemix')
     form.append('language_code', languageCode(l))
-    form.append('keyterms', JSON.stringify(keyterms[id]))
+    if (id) form.append('keyterms', JSON.stringify(keyterms[id]))
     const result = transcript.safeParse(await this.request('speech-to-text', form, signal))
     if (!result.success) throw new Fault(502, 'transcript')
     return result.data.transcript
