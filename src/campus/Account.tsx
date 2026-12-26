@@ -252,6 +252,7 @@ export function ProfilePage() {
           </aside>
           <aside className="panel stack">
             <h2>Account</h2>
+            <small>Profile ID · {me.id}</small>
             <div className="row">
               <Shield />
               {me.role}
@@ -292,6 +293,18 @@ export function Settings() {
       <div className="split">
         <section className="panel stack">
           <h2>Preferences</h2>
+          <Link to="/status" className="link">
+            Service status
+          </Link>
+          <Link to="/messages" className="link">
+            {w('Messages')}
+          </Link>
+          <Link to="/calendar" className="link">
+            {w('Calendar')}
+          </Link>
+          <Link to="/ai-learning" className="link">
+            {w('Study studio')}
+          </Link>
           <div className="row spread">
             Appearance <Theme l={l} />
           </div>

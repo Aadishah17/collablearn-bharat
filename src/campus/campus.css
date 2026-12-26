@@ -809,3 +809,31 @@
     width: 45%;
   }
 }
+
+.campus .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 14px;
+}
+.campus .stat {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.stat b {
+  font: 550 2rem var(--display);
+}
+.campus select.short-select {
+  width: auto;
+}
+.campus .outline[aria-current='page'] {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.campus a.stat:hover {
+  border-color: var(--accent);
+}
+.campus .stat small {
+  line-height: 1.4;
+}

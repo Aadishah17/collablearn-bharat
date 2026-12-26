@@ -106,3 +106,8 @@ CREATE TABLE IF NOT EXISTS messages(
 );
 CREATE INDEX IF NOT EXISTS sent ON messages(sender,recipient,created DESC);
 CREATE INDEX IF NOT EXISTS received ON messages(recipient,sender,created DESC);
+
+CREATE TABLE IF NOT EXISTS receipts(
+ id TEXT PRIMARY KEY,member TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ cycle TEXT NOT NULL,channel TEXT NOT NULL,created INTEGER NOT NULL,until INTEGER NOT NULL
+);

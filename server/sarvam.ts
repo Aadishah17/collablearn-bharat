@@ -49,6 +49,9 @@ export class Sarvam {
     this.fetcher = fetcher
     this.timeout = timeout
   }
+  configured() {
+    return !!this.key
+  }
   private async request(path: string, body: FormData | object | undefined, signal: AbortSignal, retry = true) {
     if (!this.key) throw new Fault(503, 'credentials')
     const deadline = AbortSignal.timeout(this.timeout)

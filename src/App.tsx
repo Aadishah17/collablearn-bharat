@@ -26,7 +26,7 @@ import { names, nextConcept, paths, titles, tr, type Profile, type State } from 
 import { label } from './campus/labels'
 const Campus = lazy(() => import('./Campus'))
 const campusPaths = new Set(
-  'campus login community post messages people notifications video-call videocall browse-skills teach skill-recommendations calendar book-session skill-sessions courses modules signup profile settings ai-learning'.split(
+  'campus login admin status dashboard community post messages people notifications video-call videocall browse-skills teach skill-recommendations calendar book-session skill-sessions courses modules signup profile settings ai-learning'.split(
     ' ',
   ),
 )

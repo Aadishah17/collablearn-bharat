@@ -57,7 +57,7 @@ Compare the [original CollabLearn web features](https://github.com/Aadishah17/Co
 - [x] Teaching offers, learning requests, recommendations, availability, calendar, booking decisions, session resources, reviews and creator estimates.
 - [x] Discussions, filters, tags, replies, reactions, profiles, contributors, notifications, messaging and peer video rooms.
 - [ ] Career tracks, advisers, competitions, achievements, membership and a clearly marked test checkout.
-- [ ] Restricted management of accounts, platform policies, reports, analytics, privacy-safe health and AI diagnostics.
+- [x] Restricted management of accounts, platform policies, reports, analytics, privacy-safe health and AI diagnostics.
 - [ ] Cross-account, browser, language, regression, accessibility and secret checks. Refresh the local kit and GitHub source following verification.
 
 Checkpoint 2 was submitted separately. The final entry remains with the participant.

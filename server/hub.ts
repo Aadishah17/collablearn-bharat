@@ -7,7 +7,13 @@ import type { Member, Person, Role } from '../shared/campus.ts'
 import type { Sarvam } from './sarvam.ts'
 import type { LearningStore } from './repository.ts'
 
-export type Config = { mode: 'live' | 'demo'; ai: Sarvam; origin?: string; store: LearningStore }
+export type Config = {
+  clearAudio: () => number
+  mode: 'live' | 'demo'
+  ai: Sarvam
+  origin?: string
+  store: LearningStore
+}
 export type TableRow = Record<string, string | number | null>
 export const id = z.uuid()
 export const line = (max = 80, min = 1) =>

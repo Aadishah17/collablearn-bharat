@@ -48,6 +48,12 @@ export class Playback {
     return clip.bytes
   }
 
+  clear() {
+    const count = this.clips.size
+    this.clips.clear()
+    return count
+  }
+
   remove(owner: string) {
     for (const [id, clip] of this.clips) if (clip.owner === owner) this.clips.delete(id)
   }

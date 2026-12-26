@@ -3,6 +3,8 @@ import type { Router } from 'express'
 import { readFileSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { Hub, guard, type Config } from './hub.ts'
+import { seed } from './seed.ts'
+import { operations } from './operations.ts'
 import { community } from './community.ts'
 import { messaging } from './messaging.ts'
 import { market } from './market.ts'
@@ -16,6 +18,7 @@ export class Campus extends Hub {
   constructor(db: DatabaseSync, options: { sandbox?: boolean; googleClient?: string } = {}) {
     super(db, options.sandbox, options.googleClient)
     db.exec(readFileSync(new URL('./campus.sql', import.meta.url), 'utf8'))
+    if (options.sandbox) seed(this)
   }
   clearLearning(owner: string) {
     this.atomic(() => {
@@ -63,6 +66,7 @@ export class Campus extends Hub {
     sessions(hub, this, config)
     community(hub, this, config)
     messaging(hub, this, config)
+    operations(hub, this, config)
     router.use('/hub', hub)
   }
 }

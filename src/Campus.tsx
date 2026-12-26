@@ -5,6 +5,7 @@ import {
   BookOpen,
   Compass,
   LibraryBig,
+  Shield,
   MessageSquareText,
   Mail,
   Bell,
@@ -26,6 +27,8 @@ import { Calendar, MySessions, SessionPage } from './campus/Calendar'
 import { Community, PostPage, Notifications, Directory } from './campus/Community'
 import { Messages } from './campus/Messages'
 import { VideoCall } from './campus/VideoCall'
+import { canManage } from '../shared/campus'
+import { Admin, Service } from './campus/Administration'
 import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
@@ -54,6 +57,7 @@ function Nav() {
     ['calendar', 'Calendar', CalendarDays],
   )
   entries.push(['community', 'Community', MessageSquareText], ['messages', 'Messages', Mail])
+  if (canManage(me?.role)) entries.push(['admin', 'Administration', Shield])
   if (me) entries.push(['notifications', 'Notifications', Bell])
   if (me) entries.push(['profile', 'My profile', UserRound])
   entries.push(['settings', 'Settings', Settings2])
@@ -143,6 +147,9 @@ function Shell() {
             <Route path="/messages/:id?" element={<Messages />} />
             <Route path="/video-call/:roomID?" element={<VideoCall />} />
             <Route path="/videocall/:roomID?" element={<VideoCall />} />
+            <Route path="/status" element={<Service />} />
+            <Route path="/admin/:section?" element={<Admin />} />
+            <Route path="/dashboard" element={<Home />} />
             <Route path="/signup" element={<Access register />} />
             <Route path="/login" element={<Access />} />
             <Route path="/profile" element={<ProfilePage />} />

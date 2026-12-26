@@ -155,7 +155,7 @@ export function createApp({
     res.locals.guest = owner
     next()
   })
-  campus?.install(api, { mode, origin, ai, store: db })
+  campus?.install(api, { mode, origin, ai, store: db, clearAudio: () => playback.clear() })
   api.get('/state', async (_req, res) => {
     const guest = res.locals.guest
     const [profile, history] = await Promise.all([db.profile(guest), db.history(guest)])
