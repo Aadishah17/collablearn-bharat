@@ -70,6 +70,7 @@ test('mocked live chat, voice and editable transcript follow current public cont
   assert.equal(transcript.transcript, input.text)
   assert.equal(transcript.fixture, false)
   const review = await (await request('assess', input)).json()
+  assert.equal(review.probe, 'core')
   assert.deepEqual(review.feedback.rubricCriteria, lesson('pair', 'mr').criteria)
   assert.equal(review.feedback.explanation, judged.explanation)
   assert.equal(review.feedback.evidenceStatus, 'incorrect')
@@ -87,6 +88,25 @@ test('mocked live chat, voice and editable transcript follow current public cont
     '/v2/chat/completions',
   ])
 })
+test('evidence for sortedness selects the movement example and a separate calculation', async (t) => {
+  const text = 'चढत्या क्रमाने मांडलेल्या array मध्ये बेरीज कमी असली तरी उजवा पॉइंटर हलवतो.'
+  const { request } = await serve(t, {
+    transport: async () =>
+      chat({
+        ...judged,
+        studentClaims: [text],
+        met: [0],
+        misconceptions: ['चुकीचे टोक वगळले.'],
+        explanation: 'उजवा पॉइंटर हलवल्यास योग्य जोडी चुकू शकते.',
+      }),
+  })
+  const review = await (await request('assess', { conceptId: 'pair', text })).json()
+  assert.equal(review.probe, 'pointer')
+  assert.match(review.feedback.counterexample, /\[1, 3, 6\]/)
+  assert.doesNotMatch(review.problem.input, /\[1, 3, 6\]/)
+  assert.equal(review.solution, undefined)
+})
+
 test('bad JSON, invalid evidence and model claims outside the student answer are refused', async (t) => {
   let next: Response
   const { request } = await serve(t, { transport: async () => next })

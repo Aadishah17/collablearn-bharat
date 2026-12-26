@@ -39,7 +39,7 @@ test('small screen keyboard journey, Marathi feedback, counterexample and check'
   await expect(page.getByRole('button', { name: 'चालवा', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'प्रश्नाकडे जा' }).press('Enter')
   await page.getByRole('radio', { name: 'चढत्या क्रमाने मांडा' }).press('Space')
-  await page.getByRole('spinbutton').fill('1')
+  await page.getByLabel('तुमचे उत्तर', { exact: true }).fill('1')
   await page.getByRole('button', { name: 'उत्तर तपासा' }).press('Enter')
   await expect(page.getByText('कौशल्य सिद्ध झाले')).toBeInViewport()
   await checkPage(page)
@@ -57,7 +57,7 @@ test('light and dark layouts preserve accessible labels and contrast', async ({ 
   await page.getByRole('link', { name: 'Start lesson' }).click()
   await page.getByRole('textbox').fill('This works in any array.')
   await page.getByRole('button', { name: 'Check explanation' }).click()
-  await page.getByRole('spinbutton').waitFor()
+  await page.getByLabel('Your answer', { exact: true }).waitFor()
   for (const width of [1440, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 844 })
     await checkPage(page)

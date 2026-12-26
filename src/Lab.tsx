@@ -9,8 +9,8 @@ import {
   StepForward,
   TriangleAlert,
 } from 'lucide-react'
-import { counter, example, parseArray, trace, type Algorithm, type Frame } from '../shared/trace'
-import { tr, type Lang } from '../shared/course'
+import { counter, example, parseArray, parseInteger, trace, type Algorithm, type Frame } from '../shared/trace'
+import { tr, type Lang, type Probe } from '../shared/course'
 
 function describe(f: Frame, algorithm: Algorithm, target: number, l: Lang) {
   const t = tr(l)
@@ -42,11 +42,13 @@ function describe(f: Frame, algorithm: Algorithm, target: number, l: Lang) {
   return value + (action === 'left' ? ' < ' : ' > ') + target + ' · ' + move
 }
 
-export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: Lang; showCounter: boolean }) {
+export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: Lang; showCounter?: Probe }) {
   const t = tr(l)
-  const [input, setInput] = useState(showCounter ? counter : example[algorithm])
+  const [input, setInput] = useState(
+    showCounter ? counter[showCounter === 'pointer' ? 'pointer' : algorithm] : example[algorithm],
+  )
   const [index, setIndex] = useState(0)
-  const [running, setRunning] = useState(showCounter)
+  const [running, setRunning] = useState(Boolean(showCounter))
   const [invalid, setInvalid] = useState(false)
   const frames = trace(algorithm, input.values, input.target)
   const f = frames[index]
@@ -55,11 +57,13 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
   useEffect(() => {
     if (!running) return
     const timer = setTimeout(() => {
-      if (index + 2 >= frames.length) setRunning(false)
+      // Pause on the exact state described by the one-pass counterexample.
+      if (index + 2 >= frames.length || (input === counter.sort && index + 2 === input.values.length))
+        setRunning(false)
       if (!last) setIndex(index + 1)
     }, 850)
     return () => clearTimeout(timer)
-  }, [running, index, last, frames.length])
+  }, [running, index, last, frames.length, input])
   function reset(data = input) {
     setRunning(false)
     setInput(data)
@@ -175,7 +179,7 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
           <button
             className="lab-link"
             onClick={() => {
-              reset(counter)
+              reset(counter.pair)
               setRunning(true)
             }}
           >
@@ -200,8 +204,8 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
               e.preventDefault()
               const data = new FormData(e.currentTarget)
               const values = parseArray(String(data.get('values')))
-              const target = Number(data.get('target'))
-              if (!values || !Number.isInteger(target) || Math.abs(target) > 1998) {
+              const target = algorithm === 'sort' ? 0 : parseInteger(String(data.get('target')), 1998)
+              if (!values || target === null) {
                 setInvalid(true)
                 return
               }
@@ -216,7 +220,7 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
             {algorithm !== 'sort' && (
               <label>
                 {t('Target', 'लक्ष्य', 'लक्ष्य')}
-                <input type="number" name="target" min="-1998" max="1998" required defaultValue={input.target} />
+                <input inputMode="numeric" name="target" required defaultValue={input.target} />
               </label>
             )}
             <button className="play">{t('Apply', 'लागू करें', 'लागू करा')}</button>
@@ -227,6 +231,8 @@ export function Lab({ algorithm, l, showCounter }: { algorithm: Algorithm; l: La
                   '−999 से 999 तक के 2–10 पूर्णांक कॉमा से अलग करके लिखें।',
                   '−999 ते 999 मधील 2–10 पूर्णांक स्वल्पविरामाने वेगळे करा.',
                 )}
+                {algorithm !== 'sort' &&
+                  t(' Target range −1998 to 1998.', ' लक्ष्य −1998 से 1998 तक रखें।', ' लक्ष्य −1998 ते 1998 दरम्यान ठेवा.')}
               </p>
             )}
           </form>

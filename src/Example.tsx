@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { tr, type Lang, type Concept } from '../shared/course'
+import { tr, type Lang, type Concept, type Probe } from '../shared/course'
 import { Lab } from './Lab'
 
-export function Example({ id, l, showCounter }: { id: Concept; l: Lang; showCounter: boolean }) {
+export function Example({ id, l, showCounter }: { id: Concept; l: Lang; showCounter?: Probe }) {
   const t = tr(l)
   const [n, setN] = useState(3)
   const [clicks, setClicks] = useState(0)

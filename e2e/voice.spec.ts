@@ -46,7 +46,7 @@ test('Marathi speech fixture stays editable, playback pauses and replays and pee
   await page.getByRole('button', { name: 'पुन्हा ऐका' }).click()
   await expect(page.getByRole('button', { name: 'आवाज थांबवा' })).toBeVisible()
   await page.getByRole('radio', { name: 'चढत्या क्रमाने मांडा' }).check()
-  await page.getByRole('spinbutton', { name: 'तुमचे उत्तर' }).fill('1')
+  await page.getByLabel('तुमचे उत्तर', { exact: true }).fill('1')
   await page.getByRole('button', { name: 'उत्तर तपासा' }).click()
   await expect(page.getByText('कौशल्य सिद्ध झाले')).toBeVisible()
   await expect(page.getByText('1 / 3', { exact: true })).toBeVisible()

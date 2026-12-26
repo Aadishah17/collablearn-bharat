@@ -14,12 +14,29 @@ export const example = {
   binary: { values: [2, 5, 7, 11, 16, 21, 30], target: 16 },
   sort: { values: [6, 2, 8, 3, 5, 1], target: 0 },
 }
-export const counter = { values: [4, 1, 5, 3], target: 6 }
+export const counter = {
+  pair: { values: [4, 1, 5, 3], target: 6 },
+  pointer: { values: [1, 3, 6], target: 9 },
+  binary: { values: [9, 2, 5], target: 9 },
+  sort: { values: [3, 2, 1], target: 0 },
+}
+
+// Normalize only numeric fields. Keep explanations, program text and source quotes verbatim.
+export function parseInteger(raw: string, limit: number) {
+  const digits = raw
+    .trim()
+    .replace(/^−/, '-')
+    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+  if (!/^-?\d+$/.test(digits) || digits.replace(/^-/, '').length > String(limit).length) return null
+  const n = Number(digits)
+  return Math.abs(n) <= limit ? n : null
+}
 
 export function parseArray(raw: string) {
-  const parts = raw.split(',').map((v) => v.trim())
-  if (parts.length < 2 || parts.length > 10 || parts.some((n) => !/^-?\d{1,3}$/.test(n))) return null
-  return parts.map(Number)
+  const parts = raw.split(',')
+  if (parts.length < 2 || parts.length > 10) return null
+  const numbers = parts.map((part) => parseInteger(part, 999))
+  return numbers.every((n) => n !== null) ? numbers : null
 }
 
 export function trace(algorithm: Algorithm, input: number[], target: number) {

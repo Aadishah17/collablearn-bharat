@@ -2,7 +2,7 @@ import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { createHash, randomUUID } from 'node:crypto'
 import { z, ZodError } from 'zod'
-import { answer, explanation, profile, conceptId as topic } from '../shared/contracts.ts'
+import { answer, explanation, language, profile, conceptId as topic } from '../shared/contracts.ts'
 import { paths, prerequisite, type Concept, type Lang, type Probe } from '../shared/course.ts'
 import { maxBytes } from '../shared/audio.ts'
 import { lesson, sampleClaim } from '../shared/lessons.ts'
@@ -223,7 +223,7 @@ export function createApp({
   })
   function issue(guest: string, id: Concept, l: Lang, probe: Probe) {
     const { ticket, variant } = db.issue(guest, id, probe)
-    return { ticket, problem: problem(id, variant, l, probe) }
+    return { ticket, probe, problem: problem(id, variant, l, probe) }
   }
   api.post('/assess', limited, async (req, res) => {
     const guest = res.locals.guest
@@ -260,18 +260,21 @@ export function createApp({
     const p = current(res.locals.guest, id)
     res.status(201).json({ id: db.createChallenge(res.locals.guest, id, p.language) })
   })
-  function challenge(guest: string, id: string) {
+  function challenge(guest: string, id: string, requested?: Lang) {
     const c = db.challenge(guest, z.uuid().parse(id))
     if (!c) throw new Fault(404, 'not_found')
     const { variant, ...publicData } = c
+    const l = requested ?? c.language
     return {
       ...publicData,
-      problem: problem(c.conceptId, variant, c.language),
-      rubric: lesson(c.conceptId, c.language).criteria,
+      language: l,
+      problem: problem(c.conceptId, variant, l),
+      rubric: lesson(c.conceptId, l).criteria,
     }
   }
   api.get('/challenges/:id', (req, res) => {
-    res.json(challenge(res.locals.guest, req.params.id))
+    const requested = language.optional().parse(req.query.language)
+    res.json(challenge(res.locals.guest, req.params.id, requested))
   })
   api.delete('/challenges/:id', (req, res) => {
     if (!db.revoke(res.locals.guest, z.uuid().parse(req.params.id))) throw new Fault(404, 'not_found')
@@ -282,9 +285,10 @@ export function createApp({
     const { id } = challenge(guest, req.params.id)
     const attempt = answer
       .omit({ ticket: true })
-      .extend({ text: z.string().trim().min(3).max(600), share: z.boolean() })
+      .extend({ text: z.string().trim().min(3).max(600).optional(), share: z.boolean() })
+      .refine((a) => !a.share || !!a.text)
       .parse(req.body)
-    db.respond(guest, id, attempt.choice, attempt.value, attempt.share ? attempt.text : null)
+    db.respond(guest, id, attempt.choice, attempt.value, attempt.share ? (attempt.text ?? null) : null)
     res.json(challenge(guest, id))
   })
   api.delete('/challenges/:id/attempt', (req, res) => {

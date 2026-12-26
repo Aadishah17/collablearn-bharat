@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Copy, RefreshCw, UsersRound } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, Status, useAction } from './api'
@@ -7,6 +7,8 @@ import { Brand, Mode, Theme } from './Setup'
 import { Question } from './Question'
 import { lesson } from '../shared/lessons'
 import {
+  languages,
+  names,
   paths,
   nextConcept,
   tr,
@@ -113,16 +115,22 @@ export function Peers({ p, state }: { p: Profile; state: State }) {
   )
 }
 
-function Comparison({ c, attempt, own = false }: { c: Challenge; attempt: PeerAttempt; own?: boolean }) {
+function Comparison({ c, attempt, draft }: { c: Challenge; attempt: PeerAttempt; draft?: string }) {
   const t = tr(c.language)
   return (
     <article className="comparison-item">
       <h3>
-        {own ? t('Your approach', 'आपका तरीका', 'तुमची पद्धत') : t('Peer approach', 'साथी का तरीका', 'मित्राची पद्धत')}
+        {draft !== undefined
+          ? t('Your approach', 'आपका तरीका', 'तुमची पद्धत')
+          : t('Peer approach', 'साथी का तरीका', 'मित्राची पद्धत')}
       </h3>
       <p>
-        {attempt.text ??
-          t('Private · reasoning was not saved', 'निजी · तर्क सहेजा नहीं गया', 'खाजगी · तर्क जतन केलेला नाही')}
+        {attempt.text ?? draft}
+        {!attempt.text && (
+          <small className="block mt-2">
+            {t('Private · reasoning was not saved', 'निजी · तर्क सहेजा नहीं गया', 'खाजगी · तर्क जतन केलेला नाही')}
+          </small>
+        )}
       </p>
       <p>
         <b>{c.problem.options[attempt.choice]}</b> · {attempt.value}
@@ -153,11 +161,13 @@ export function ChallengePage({ state }: { state: State }) {
   const [share, setShare] = useState(false)
   const [revoke, setRevoke] = useState(false)
   const [copied, setCopied] = useState('')
+  const [language, setLanguage] = useState<Lang | undefined>(state.profile?.language)
   const task = useAction()
   const path = 'challenges/' + id
   const query = useQuery({
-    queryKey: ['challenge', id],
-    queryFn: ({ signal }) => api<Challenge>(path, undefined, signal),
+    queryKey: ['challenge', id, language],
+    queryFn: ({ signal }) => api<Challenge>(path + (language ? '?language=' + language : ''), undefined, signal),
+    placeholderData: keepPreviousData,
     retry: false,
     gcTime: 0,
   })
@@ -178,7 +188,7 @@ export function ChallengePage({ state }: { state: State }) {
   function submit(body: unknown) {
     void task.run(async (signal) => {
       await api(path + '/attempt', body, signal)
-      setText('')
+      if (share || body === null) setText('')
       setShare(false)
       await query.refetch({ throwOnError: true })
     })
@@ -245,7 +255,21 @@ export function ChallengePage({ state }: { state: State }) {
             </button>
           </div>
         )}
-        <h1>{titles(l)[c.conceptId]}</h1>
+        <div className="row spread flex-wrap challenge-title" aria-busy={query.isPlaceholderData}>
+          <h1>{titles(l)[c.conceptId]}</h1>
+          <select
+            aria-label={t('Challenge language', 'चुनौती की भाषा', 'आव्हानाची भाषा')}
+            value={language ?? c.language}
+            disabled={query.isFetching || task.busy}
+            onChange={(e) => setLanguage(e.target.value as Lang)}
+          >
+            {languages.map((lang) => (
+              <option key={lang} value={lang} lang={lang}>
+                {names[lang]}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="columns">
           <section className="panel stack">
             <h2>{t('Practice challenge', 'अभ्यास चुनौती', 'सरावाचे आव्हान')}</h2>
@@ -271,8 +295,8 @@ export function ChallengePage({ state }: { state: State }) {
               <Question
                 l={l}
                 problem={c.problem}
-                busy={task.busy}
-                submit={(choice, value) => submit({ choice, value, text, share })}
+                busy={task.busy || query.isPlaceholderData || text.trim().length < 3}
+                submit={(choice, value) => submit({ choice, value, text: share ? text : undefined, share })}
               >
                 <label className="mt-4">
                   {t('Your reasoning', 'आपका तर्क', 'तुमचा तर्क')}
@@ -280,13 +304,19 @@ export function ChallengePage({ state }: { state: State }) {
                     className="mt-2"
                     minLength={3}
                     maxLength={600}
+                    disabled={task.busy}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     required
                   />
                 </label>
                 <label className="row consent">
-                  <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
+                  <input
+                    type="checkbox"
+                    disabled={task.busy}
+                    checked={share}
+                    onChange={(e) => setShare(e.target.checked)}
+                  />
                   {t(
                     'Share my reasoning and answers with anyone who attempts this link.',
                     'मेरे तर्क और उत्तर इस लिंक का प्रयास करने वालों को दिखाएँ।',
@@ -295,9 +325,9 @@ export function ChallengePage({ state }: { state: State }) {
                 </label>
                 <small>
                   {t(
-                    'Use synthetic examples only. Leave personal information out.',
-                    'केवल काल्पनिक उदाहरण दें। निजी जानकारी न दें।',
-                    'फक्त काल्पनिक उदाहरणे वापरा. खाजगी माहिती टाकू नका.',
+                    'Use synthetic examples only. Unshared reasoning stays in this tab until you leave or reload.',
+                    'केवल काल्पनिक उदाहरण दें। बिना साझा किया तर्क पृष्ठ छोड़ने या दोबारा खोलने तक इसी टैब में रहता है।',
+                    'फक्त काल्पनिक उदाहरणे वापरा. शेअर न केलेला तर्क पान सोडेपर्यंत किंवा पुन्हा उघडेपर्यंत याच टॅबमध्ये राहतो.',
                   )}
                 </small>
               </Question>
@@ -353,7 +383,7 @@ export function ChallengePage({ state }: { state: State }) {
               </button>
             </div>
             <div className="responses">
-              <Comparison c={c} attempt={c.mine} own />
+              <Comparison c={c} attempt={c.mine} draft={text} />
               {c.others.length ? (
                 c.others.map((attempt, i) => <Comparison c={c} key={i} attempt={attempt} />)
               ) : (

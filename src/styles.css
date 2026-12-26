@@ -720,9 +720,13 @@ small,
   padding: 28px 0 60px;
   margin: auto;
 }
-.challenge h1,
+.challenge-title,
 .compare {
   margin-top: 26px;
+}
+.challenge-title select {
+  width: auto;
+  font-size: 0.94rem;
 }
 .challenge .columns {
   align-items: start;
@@ -983,8 +987,7 @@ small,
   gap: 8px;
   padding: 12px 0;
 }
-.lab input:not([type]),
-.lab input[type='number'] {
+.lab input:not([type]) {
   color: var(--ink);
 }
 .path small {

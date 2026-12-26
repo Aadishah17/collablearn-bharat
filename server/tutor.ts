@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { tr, names, titles, type Concept, type Profile } from '../shared/course.ts'
-import { lesson, focus } from '../shared/lessons.ts'
+import { lesson, focus, movementExample } from '../shared/lessons.ts'
 import { feedback } from '../shared/contracts.ts'
 import { Fault } from './fault.ts'
 import type { Sarvam } from './sarvam.ts'
@@ -25,11 +25,15 @@ function context(id: Concept, p: Profile) {
 }
 export async function assess(ai: Sarvam, id: Concept, p: Profile, text: string, signal: AbortSignal) {
   const unit = lesson(id, p.language)
+  const movement = id === 'pair' ? movementExample(p.language) : undefined
   const system =
     context(id, p) +
     `
 Evaluate only evidence in the learner’s explanation, including mixed language. Criteria in order (0-based): ${JSON.stringify(unit.criteria)}.
-Quote at least one exact nonempty substring as studentClaims. Only list supported criterion indices in met. List specific incorrect claims in misconceptions. Identify missing assumptions and explain the most important gap in 2 sentences. Give a short Socratic nextQuestion about that gap, without solving a check. "correct" requires all three supported; "incorrect" means an explicit central false claim; "partial" means some correct reasoning; "confused" means irrelevant or unclear. A verified counterexample is supplied separately: ${unit.counterexample} Do not invent a trace.`
+Quote at least one exact nonempty substring as studentClaims. Only list supported criterion indices in met. List specific incorrect claims in misconceptions. Identify missing assumptions and explain the most important gap in 2 sentences. Give a short Socratic nextQuestion about that gap, without solving a check. "correct" requires all three supported; "incorrect" means an explicit central false claim; "partial" means some correct reasoning; "confused" means irrelevant or unclear. A verified counterexample is supplied separately: ${unit.counterexample} Do not invent a trace.` +
+    (movement
+      ? ` If criterion 0 is met, focus on the pointer choice with this example instead: ${movement.counterexample}`
+      : '')
   const { value: v, usage } = await ai.chat('assessment', judgment, system, { studentExplanation: text }, signal)
   const met = new Set(v.met)
   if (
@@ -47,7 +51,7 @@ Quote at least one exact nonempty substring as studentClaims. Only list supporte
     missingPrerequisites: unit.criteria.filter((_, i) => !met.has(i)),
     misconceptions: v.misconceptions,
     explanation: v.explanation,
-    counterexample: unit.counterexample,
+    counterexample: movement && met.has(0) ? movement.counterexample : unit.counterexample,
     nextQuestion: v.nextQuestion,
     evidenceStatus: v.evidenceStatus,
     recommendedAction:

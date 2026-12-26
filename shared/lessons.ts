@@ -11,6 +11,22 @@ import {
 
 export type Lesson = ReturnType<typeof pairLesson>
 
+export function movementExample(l: Lang) {
+  const t = tr(l)
+  return {
+    counterexample: t(
+      'In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.',
+      '[1, 3, 6] में 9 के लिए 1 + 6 पर 6 हटाने से 3 + 6 छूटता है।',
+      '[1, 3, 6] मध्ये 9 साठी 1 + 6 नंतर 6 वगळल्यास 3 + 6 चुकते.',
+    ),
+    nextQuestion: t(
+      'Which end can you discard when the sum is too small?',
+      'योग कम हो तो कौन सा सिरा हटा सकते हैं?',
+      'बेरीज कमी असल्यास कोणते टोक वगळू शकता?',
+    ),
+  }
+}
+
 export function sampleClaim(id: Concept, l: Lang) {
   const t = tr(l)
   return {

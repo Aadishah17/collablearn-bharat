@@ -56,3 +56,28 @@ test('challenge validation and creator-only revocation', async (t) => {
   assert.equal((await request(path, null)).status, 200)
   assert.equal((await peer(path)).status, 404)
 })
+
+test('peers can work in different languages on the same graded input without uploading private text', async (t) => {
+  const { request, client } = await serve(t, { mode: 'demo' })
+  const peer = client()
+  await peer('state')
+  const { id } = await (await request('challenges', { conceptId: 'pair' })).json()
+  const path = 'challenges/' + id
+  const send = path + '/attempt'
+  const hi = await (await peer(path + '?language=hi')).json()
+  assert.equal(hi.language, 'hi')
+  assert.equal(hi.problem.options[0], 'बढ़ते क्रम में लगाएँ')
+  assert.equal(hi.rubric[0], 'मानों का क्रम')
+  assert.match(hi.problem.input, /\[9, 2, 7, 8\]/)
+  assert.equal((await peer(path + '?language=de')).status, 400)
+  assert.equal((await peer(send, { choice: 0, value: 2, share: true })).status, 400)
+  const result = await peer(send, { choice: 0, value: 2, share: false })
+  assert.equal(result.status, 200)
+  const en = await (await peer(path + '?language=en')).json()
+  assert.equal(en.mine.passed, true)
+  assert.equal(en.mine.text, null)
+  const owner = await (await request(send, { choice: 1, value: 3, text: 'मूळ क्रम', share: true })).json()
+  assert.equal(owner.language, 'mr')
+  assert.deepEqual(owner.others, [])
+  assert.equal((await (await peer(path + '?language=hi')).json()).others[0].text, 'मूळ क्रम')
+})

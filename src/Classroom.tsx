@@ -22,14 +22,14 @@ import { Listen, VoiceInput } from './Voice'
 import { CreateChallenge } from './Peers'
 import { Question } from './Question'
 
-type Review = { feedback: Feedback; problem: Check; ticket: string }
+type Review = { feedback: Feedback; problem: Check; ticket: string; probe: Probe }
 type Result = {
   passed: boolean
   decision: boolean
   calculation: boolean
   probe: Probe
   solution: Solution
-  retry: Pick<Review, 'ticket' | 'problem'> | null
+  retry: Omit<Review, 'feedback'> | null
 }
 export function Classroom({ p, reload, state }: { p: Profile; reload: () => Promise<void>; state: State }) {
   const l = p.language
@@ -110,7 +110,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
         )}
         <Listen key={material.body} text={material.body} id={conceptId} l={l} demo={demo} />
         <div ref={lab} className="example-wrap" tabIndex={-1}>
-          <Example key={counterRun} l={l} id={conceptId} showCounter={counterRun > 0} />
+          <Example key={counterRun} l={l} id={conceptId} showCounter={counterRun ? review?.probe : undefined} />
           {counterRun > 0 && review && !result && (
             <a className="link" href="#try-check">
               {t('Jump to check', 'प्रश्न पर जाएँ', 'प्रश्नाकडे जा')}
@@ -257,7 +257,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                   <Lightbulb size={19} />
                   <div>
                     {f.counterexample}
-                    {conceptId === 'pair' && f.counterexample === lesson.counterexample && (
+                    {p.skill === 'dsa' && (
                       <button className="link" onClick={() => showCounter((n) => n + 1)}>
                         {t('Run in lab', 'प्रयोगशाला में चलाएँ', 'प्रयोगशाळेत चालवा')}
                       </button>
@@ -342,6 +342,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
               onClick={() => {
                 setReview(undefined)
                 setResult(undefined)
+                showCounter(0)
               }}
             >
               {t('Revise explanation', 'स्पष्टीकरण बदलें', 'स्पष्टीकरण बदला')}

@@ -22,6 +22,8 @@ test('check includes a worked reason only after submission and keeps the relevan
     })
   ).json()
   assert.match(assessed.problem.question, /next sum/)
+  assert.equal(assessed.probe, 'pointer')
+  assert.match(assessed.feedback.counterexample, /\[1, 3, 6\]/)
   assert.equal(assessed.solution, undefined)
   assert.deepEqual(Object.keys(assessed.problem).sort(), ['input', 'options', 'question'])
   assert.deepEqual((await (await request('state')).json()).history, [])
@@ -30,6 +32,7 @@ test('check includes a worked reason only after submission and keeps the relevan
   assert.equal(first.calculation, true)
   assert.match(first.solution.work, /2 \+ 9 = 11/)
   assert.match(first.retry.problem.question, /next sum/)
+  assert.equal(first.retry.probe, 'pointer')
   const second = await (
     await request('check', {
       ticket: first.retry.ticket,

@@ -33,6 +33,8 @@ test('bounded array parser rejects blanks, decimals, oversized inputs and ignore
   for (const raw of ['1', '1,,2', '1,2,', '1.5,2', '1,12345', Array(14).fill(1).join(',')])
     assert.equal(parseArray(raw), null)
   assert.deepEqual(parseArray(' -3, 0, 10 '), [-3, 0, 10])
+  assert.deepEqual(parseArray(' −३, ०, 1०, ९९९ '), [-3, 0, 10, 999])
+  for (const raw of ['१, १e२', '१, २.५', '१, १०००', '३, ४, ']) assert.equal(parseArray(raw), null)
 })
 
 test('misconception in Marathi is evidence of a gap, never mastery', () => {

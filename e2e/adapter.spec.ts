@@ -86,7 +86,7 @@ test('mock provider through the live server · editable Marathi audio, rate reco
       await expect(page.getByRole('button', { name: 'आवाज थांबवा' })).toBeVisible()
       expect(plays).toBe(1)
       await page.getByRole('radio', { name: 'चढत्या क्रमाने मांडा' }).check()
-      await page.getByRole('spinbutton').fill('1')
+      await page.getByLabel('तुमचे उत्तर', { exact: true }).fill('1')
       await page.getByRole('button', { name: 'उत्तर तपासा' }).click()
       await expect(page.getByText('1 / 3', { exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'आव्हान तयार करा' })).toBeVisible()

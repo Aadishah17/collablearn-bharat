@@ -1,6 +1,6 @@
 import type { Concept, Lang } from '../shared/course.ts'
 import { tr } from '../shared/course.ts'
-import { lesson, sampleClaim } from '../shared/lessons.ts'
+import { lesson, movementExample, sampleClaim } from '../shared/lessons.ts'
 import { feedback } from '../shared/contracts.ts'
 
 // These are deliberately limited, visible demo rules. Only the separate check awards mastery.
@@ -93,6 +93,7 @@ export function demoAssess(id: Concept, l: Lang, text: string) {
         'चुकीचे टोक वगळल्यास योग्य जोडी चुकू शकते.',
       ),
     )
+  const followUp = id === 'pair' && met[0] ? movementExample(l) : unit
   return feedback.parse({
     conceptId: id,
     rubricCriteria: unit.criteria,
@@ -101,22 +102,8 @@ export function demoAssess(id: Concept, l: Lang, text: string) {
     misconceptions,
     missingPrerequisites: unit.criteria.filter((_, i) => !met[i]),
     explanation: met[0] ? unit.body : unit.failure,
-    counterexample:
-      wrongMove && met[0]
-        ? t(
-            'In [1, 3, 6] for 9, discarding 6 at 1 + 6 loses the pair 3 + 6.',
-            '[1, 3, 6] में 9 के लिए 1 + 6 पर 6 हटाने से 3 + 6 छूटता है।',
-            '[1, 3, 6] मध्ये 9 साठी 1 + 6 नंतर 6 वगळल्यास 3 + 6 चुकते.',
-          )
-        : unit.counterexample,
-    nextQuestion:
-      wrongMove && met[0]
-        ? t(
-            'Which end can you discard when the sum is too small?',
-            'योग कम हो तो कौन सा सिरा हटा सकते हैं?',
-            'बेरीज कमी असल्यास कोणते टोक वगळू शकता?',
-          )
-        : unit.nextQuestion,
+    counterexample: followUp.counterexample,
+    nextQuestion: followUp.nextQuestion,
     evidenceStatus: status,
     recommendedAction: status === 'correct' ? 'practice' : status === 'confused' ? 'clarify' : 'review',
   })
