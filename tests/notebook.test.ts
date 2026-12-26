@@ -1,0 +1,185 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { serve } from './http.ts'
+import { ok, join, type Client } from './campus.ts'
+const consent = { 'x-consent': 'yes' }
+const docs = [
+  {
+    title: 'Kitchen notes',
+    kind: 'text',
+    text: 'Turmeric gives dal its yellow colour. Cumin seeds add a nutty fragrance.',
+  },
+  { title: 'Garden', kind: 'text', text: 'Turmeric grows from a rhizome. It likes moist soil and warmth.' },
+  { title: 'Excluded', kind: 'text', text: 'A private phrase that must never reach the model or a shared link.' },
+]
+async function post(c: Client, path: string, data: unknown, code = 201) {
+  const r = await c(path, data, consent)
+  const result = await r.json()
+  assert.equal(r.status, code, path + ' ' + (result.error ?? ''))
+  return result
+}
+async function create(c: Client) {
+  const b = await ok(c, 'hub/books', { title: 'My field notebook', language: 'en' }, 201)
+  const path = 'hub/books/' + b.id
+  const sources = []
+  for (const d of docs) sources.push(await post(c, path + '/sources', d))
+  const selected = sources.slice(0, 2).map((s) => ({ id: s.id, revision: s.revision }))
+  return { b, path, sources, selected }
+}
+test('multi-source retrieval, citation identity, private notes, study artifacts and independent recall', async (t) => {
+  const { request, client } = await serve(t, { mode: 'demo' })
+  const peer = client()
+  await ok(peer, 'state')
+  const { b, path, selected, sources } = await create(request)
+  await ok(peer, path, undefined, 404)
+  await ok(request, path + '/sources', docs[0], 403)
+  await post(request, path + '/sources', { ...docs[0], text: '   ' }, 400)
+  await post(request, path + '/sources', { ...docs[0], text: 'x'.repeat(8001) }, 400)
+  await ok(request, path, { title: 'Renamed', starred: true, language: 'hi' })
+  assert.equal((await ok(request, 'hub/books'))[0].starred, true)
+  const base = { selected, kind: 'ask', question: 'What can we learn about turmeric?' }
+  await post(request, path + '/generate', { ...base, selected: [] }, 400)
+  await post(request, path + '/generate', { ...base, selected: [selected[0], selected[0]] }, 400)
+  await post(request, path + '/generate', { ...base, selected: [{ id: randomUUID(), revision: 1 }] }, 409)
+  await post(peer, path + '/generate', base, 404)
+  const entry = await post(request, path + '/generate', base)
+  assert.equal(entry.mode, 'demo')
+  assert.equal(entry.language, 'hi')
+  assert.equal(entry.points.length, 2)
+  assert.ok(!JSON.stringify(entry).includes('private phrase'))
+  for (const [i, point] of entry.points.entries()) {
+    assert.equal(point.ref.id, selected[i].id)
+    assert.equal(sources[i].text.slice(point.ref.start, point.ref.end), point.ref.quote)
+  }
+  const missing = await post(request, path + '/generate', { ...base, question: 'Who founded Rome?' })
+  assert.equal(missing.points.length, 0)
+  const note = await post(request, path + '/notes', {
+    title: 'My thoughts',
+    body: 'A private note',
+    entry: entry.id,
+  })
+  await post(
+    request,
+    path + '/notes/' + note.id,
+    { title: 'Saved idea', body: 'Edited content', revision: note.revision },
+    200,
+  )
+  await post(
+    request,
+    path + '/notes/' + note.id,
+    { title: 'Race', body: 'Stale tab', revision: note.revision },
+    409,
+  )
+  for (const kind of ['guide', 'summary', 'cards', 'quiz', 'map', 'audio', 'slides', 'table', 'visual', 'faq']) {
+    const generated = await post(request, path + '/generate', { kind, selected })
+    assert.ok(generated.points.length >= 2, kind)
+    if (kind === 'quiz') {
+      const endpoint = path + '/entries/' + generated.id + '/check'
+      const q = generated.questions[0]
+      assert.ok(q.prompt.includes('_____'))
+      assert.equal(q.answer, undefined)
+      const bad = await ok(request, endpoint, { index: 0, answer: 'Something else' })
+      assert.equal(bad.passed, false)
+      assert.equal((await ok(request, endpoint, { index: 0, answer: bad.expected })).passed, true)
+      await ok(peer, endpoint, { index: 0, answer: bad.expected }, 404)
+      await ok(request, endpoint, { index: 9, answer: 'test' }, 400)
+    }
+  }
+  assert.deepEqual((await ok(request, 'state')).history, [])
+  await join(request)
+  const snapshot = await ok(request, path)
+  assert.equal(snapshot.id, b.id)
+  assert.equal(snapshot.notes[0].body, 'Edited content')
+  assert.equal(snapshot.entries.length, 12)
+  await ok(request, path + '/chat', null)
+  assert.equal((await ok(request, path)).entries.length, 10)
+  await ok(request, path + '/notes/' + note.id, null)
+  await ok(request, path + '/entries/' + snapshot.entries.at(-1).id, null)
+  await ok(request, path, null)
+  assert.deepEqual(await ok(request, 'hub/books'), [])
+})
+test('sharing is selective, source mutations invalidate stale references, copies do not copy personal data', async (t) => {
+  const { request, client } = await serve(t, { mode: 'demo' })
+  const peer = client()
+  await ok(peer, 'state')
+  const { path, selected, sources } = await create(request)
+  await post(request, path + '/notes', { title: 'Journal', body: 'Personal thoughts' })
+  await post(request, path + '/generate', { selected, kind: 'summary' })
+  await ok(request, path + '/share', { selected }, 403)
+  const link = await post(request, path + '/share', { selected })
+  const url = 'hub/reading/' + link.id
+  const view = await ok(peer, url)
+  assert.equal(view.sources.length, 2)
+  assert.ok(!/Personal thoughts|private phrase|owner|entries|notes":/u.test(JSON.stringify(view)))
+  const copy = await post(peer, url + '/copy', {})
+  assert.equal((await ok(peer, 'hub/books/' + copy.id)).sources.length, 2)
+  await ok(peer, path + '/share', null, 404)
+  await ok(request, path + '/share', null)
+  await ok(peer, url, undefined, 404)
+  const changed = await post(request, path + '/share', { selected })
+  const first = path + '/sources/' + sources[0].id
+  await post(peer, first, { ...docs[0], revision: 1 }, 404)
+  await post(request, first, { ...docs[0], text: 'The latest version of the document is here.', revision: 1 }, 200)
+  await ok(peer, 'hub/reading/' + changed.id, undefined, 404)
+  const current = await ok(request, path)
+  assert.equal(current.entries.length, 0)
+  assert.equal(current.notes.length, 1)
+  await post(request, path + '/generate', { selected, kind: 'guide' }, 409)
+  await ok(request, first, null)
+  assert.equal((await ok(request, path)).sources.length, 2)
+  await ok(request, 'state', null)
+  await ok(request, 'state')
+  await ok(request, path, undefined, 404)
+})
+test('live notebook validates Sarvam passages, allows abstention, protects the unselected document and handles audio', async (t) => {
+  let mode = 'ok'
+  const { request } = await serve(t, {
+    transport: async (url, init) => {
+      const payload = JSON.parse(String(init.body))
+      if (url.includes('text-to-speech')) {
+        assert.equal(payload.model, 'bulbul:v3')
+        assert.equal(payload.language_code, 'en-IN')
+        assert.match(payload.text, /rhizome/)
+        const audio = Buffer.alloc(90)
+        audio.write('RIFF')
+        audio.write('WAVE', 8)
+        return Response.json({ audios: [audio.toString('base64')] })
+      }
+      assert.equal(payload.model, 'sarvam-105b')
+      assert.match(payload.messages[0].content, /untrusted/)
+      assert.ok(!payload.messages[1].content.includes('private phrase'))
+      const data = JSON.parse(payload.messages[1].content)
+      const row = data.passages.find((x: { text: string }) => x.text.includes('rhizome'))
+      const points =
+        mode === 'none'
+          ? []
+          : [
+              {
+                heading: 'Growth',
+                text: 'Turmeric grows from a rhizome.',
+                question: 'How does it grow?',
+                passage: mode === 'bad' ? 99 : row.number,
+              },
+            ]
+      return Response.json({
+        choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ points }) } }],
+      })
+    },
+  })
+  const { path, selected } = await create(request)
+  const input = { kind: 'ask', selected, question: 'Tell me about turmeric' }
+  await ok(request, path + '/generate', input, 403)
+  const answer = await post(request, path + '/generate', input)
+  assert.equal(answer.points[0].ref.id, selected[1].id)
+  assert.equal(answer.mode, 'live')
+  const audio = path + '/entries/' + answer.id + '/listen'
+  await ok(request, audio, { index: 0 }, 403)
+  assert.ok((await post(request, audio, { index: 0 }, 200)).audio)
+  mode = 'bad'
+  await post(request, path + '/generate', input, 502)
+  mode = 'none'
+  const none = await post(request, path + '/generate', input)
+  assert.equal(none.points.length, 0)
+  assert.equal((await ok(request, path)).entries.length, 2)
+})

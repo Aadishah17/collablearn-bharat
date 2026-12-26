@@ -61,3 +61,14 @@ Compare the [original CollabLearn web features](https://github.com/Aadishah17/Co
 - [ ] Cross-account, browser, language, regression, accessibility and secret checks. Refresh the local kit and GitHub source following verification.
 
 Checkpoint 2 was submitted separately. The final entry remains with the participant.
+
+## Source-based notebook · 26 December
+
+Original notebook workspace for Learn a New Skill. Keep Sarvam as the only live AI provider. Use Google NotebookLM as a functional reference and preserve the earlier CollabLearn repository and submitted checkpoint.
+
+- [ ] Private notebooks, language controls, bookmarks, reusable sample sources and full deletion.
+- [ ] Editable paste, text, Markdown, text PDF, scanned page and dictated sources with explicit consent.
+- [ ] Selected-source Q&A with persistent history, exact passage links, bounded context and refusal when evidence is missing.
+- [ ] Evidence-linked summaries, study guides, flashcards, quizzes, mind maps, slide decks, data tables, visuals, audio and Q&A. Save, export, edit and reuse personal notes.
+- [ ] Share an explicit set of sources through a revocable link without sharing personal notes, messages or attempts.
+- [ ] Verify using synthetic source material, privacy cases, mobile and desktop browsers, and current public hackathon instructions.
