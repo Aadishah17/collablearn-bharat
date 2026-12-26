@@ -5,6 +5,9 @@ import {
   BookOpen,
   Compass,
   LibraryBig,
+  MessageSquareText,
+  Mail,
+  Bell,
   Search,
   CalendarDays,
   GraduationCap,
@@ -20,6 +23,9 @@ import { Brand, Mode, Theme, usePageLanguage } from './Setup'
 import { Catalog, ModuleEditor, Viewer, CoursePlayer } from './campus/Library'
 import { Market, Teach, Booking } from './campus/Market'
 import { Calendar, MySessions, SessionPage } from './campus/Calendar'
+import { Community, PostPage, Notifications, Directory } from './campus/Community'
+import { Messages } from './campus/Messages'
+import { VideoCall } from './campus/VideoCall'
 import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
@@ -47,6 +53,8 @@ function Nav() {
     ['teach', 'Teach', GraduationCap],
     ['calendar', 'Calendar', CalendarDays],
   )
+  entries.push(['community', 'Community', MessageSquareText], ['messages', 'Messages', Mail])
+  if (me) entries.push(['notifications', 'Notifications', Bell])
   if (me) entries.push(['profile', 'My profile', UserRound])
   entries.push(['settings', 'Settings', Settings2])
   return (
@@ -128,6 +136,13 @@ function Shell() {
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/skill-sessions" element={<MySessions />} />
             <Route path="/skill-sessions/:id" element={<SessionPage />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/post/:id" element={<PostPage />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/people/:id?" element={<Directory />} />
+            <Route path="/messages/:id?" element={<Messages />} />
+            <Route path="/video-call/:roomID?" element={<VideoCall />} />
+            <Route path="/videocall/:roomID?" element={<VideoCall />} />
             <Route path="/signup" element={<Access register />} />
             <Route path="/login" element={<Access />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -181,6 +196,11 @@ function Home() {
         </div>
       </section>
       <div className="cards">
+        <Link className="panel stack card-link" to="/community">
+          <MessageSquareText />
+          <h2>{w('Community')}</h2>
+          <p>Ask a question or compare two ways to solve it.</p>
+        </Link>
         <Link className="panel stack card-link" to="/browse-skills">
           <Search />
           <h2>{w('Find skills')}</h2>

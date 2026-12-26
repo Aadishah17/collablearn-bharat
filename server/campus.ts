@@ -3,6 +3,8 @@ import type { Router } from 'express'
 import { readFileSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { Hub, guard, type Config } from './hub.ts'
+import { community } from './community.ts'
+import { messaging } from './messaging.ts'
 import { market } from './market.ts'
 import { sessions } from './sessions.ts'
 import { library } from './library.ts'
@@ -59,6 +61,8 @@ export class Campus extends Hub {
     library(hub, this, config)
     market(hub, this, config)
     sessions(hub, this, config)
+    community(hub, this, config)
+    messaging(hub, this, config)
     router.use('/hub', hub)
   }
 }

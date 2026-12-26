@@ -39,10 +39,10 @@ test('community discussion, notifications, a private reply and two-person video'
     await page.getByRole('link', { name: /AnilJ/ }).first().click()
     await page.getByLabel('Private message').fill('Compare our two approaches?')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
-    await expect(page.getByText('Compare our two approaches?')).toBeVisible()
+    await expect(page.getByRole('log').getByText('Compare our two approaches?')).toBeVisible()
     await other.goto('/messages')
     await other.getByRole('link', { name: /RiyaJ/ }).first().click()
-    await expect(other.getByText('Compare our two approaches?')).toBeVisible()
+    await expect(other.getByRole('log').getByText('Compare our two approaches?')).toBeVisible()
     if (browserName !== 'chromium') return
     await page.getByRole('link', { name: 'Video call' }).click()
     await page.getByRole('button', { name: 'Create private room' }).click()

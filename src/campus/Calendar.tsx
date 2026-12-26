@@ -429,7 +429,7 @@ export function SessionPage() {
                 <MessageCircle size={17} />
                 Message
               </Link>
-              <Link to={'/video-call/' + peer} className="outline">
+              <Link to={'/video-call?peer=' + peer} className="outline">
                 <Video size={17} />
                 Video room
               </Link>

@@ -67,6 +67,7 @@ export function useLoad<T>(path: string, refresh = false, enabled = true) {
     queryKey: ['hub', me?.id ?? 'guest', path],
     queryFn: ({ signal }) => api<T>('hub/' + path, undefined, signal),
     enabled,
+    gcTime: 0,
     retry: false,
     refetchInterval: refresh ? 6000 : false,
     refetchOnWindowFocus: refresh,
@@ -76,7 +77,7 @@ export function useLoad<T>(path: string, refresh = false, enabled = true) {
   ) : (
     <Busy />
   )
-  return { ...query, fallback }
+  return { ...query, data: query.isError ? undefined : query.data, fallback }
 }
 export function Busy() {
   return (

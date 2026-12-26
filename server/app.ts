@@ -82,7 +82,10 @@ export function createApp({
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
-      'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)',
+      'Permissions-Policy':
+        db.campus && !edge
+          ? 'camera=(self), geolocation=(), microphone=(self)'
+          : 'camera=(), geolocation=(), microphone=(self)',
       'X-Frame-Options': 'DENY',
     })
     next()
