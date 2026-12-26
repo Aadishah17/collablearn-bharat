@@ -1673,3 +1673,18 @@ small,
     width: 36px;
   }
 }
+
+.import-book {
+  margin-block: 10px;
+  max-width: 600px;
+  display: grid;
+  gap: 14px;
+}
+.import-book .consent {
+  margin-block: 0;
+}
+.import-book select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}

@@ -1,3 +1,4 @@
+import { UseSource } from './UseSource'
 import { useRef, useState } from 'react'
 import { BookOpenCheck, FileText, ScanLine, Upload } from 'lucide-react'
 import { tr, passages, termParts, type Lang, type RecallCard } from '../shared/course'
@@ -47,7 +48,7 @@ function Recall({ card, l, locate }: { card: RecallCard; l: Lang; locate: () => 
   )
 }
 
-export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
+export function Notes({ l, demo, canStore }: { l: Lang; demo: boolean; canStore: boolean }) {
   const t = tr(l)
   const [text, setText] = useState('')
   const [consent, setConsent] = useState(false)
@@ -191,6 +192,9 @@ export function Notes({ l, demo }: { l: Lang; demo: boolean }) {
           </button>
           <Status task={task} l={l} />
           <small>{t('12–6,000 characters. Notes are not saved. Leaving this page clears them.')}</small>
+          {canStore && text.trim().length >= 3 && (
+            <UseSource l={l} title={t('Study notes')} text={text} kind="note" />
+          )}
         </section>
         <section className="panel stack">
           <h2>{t('Recall from the source')}</h2>

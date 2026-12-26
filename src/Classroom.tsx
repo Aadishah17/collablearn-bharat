@@ -21,6 +21,7 @@ import { Example } from './Example'
 import { Listen, VoiceInput } from './Voice'
 import { CreateChallenge } from './Peers'
 import { Question } from './Question'
+import { UseSource } from './UseSource'
 
 type Review = { feedback: Feedback; problem: Check; ticket: string; probe: Probe }
 type Result = {
@@ -119,6 +120,9 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
             ))}
           </ul>
         </details>
+        {state.campus && !generated.isFetching && (
+          <UseSource l={l} title={titles(l)[conceptId]} text={material.body} kind="lesson" key={conceptId} />
+        )}
       </div>
       <section className="tutor panel">
         <h2 className="row">

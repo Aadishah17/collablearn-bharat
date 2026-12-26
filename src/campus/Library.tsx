@@ -5,6 +5,7 @@ import { chapters, categories, parseTags, safeSource, type Module, type CatalogI
 import { languages, names, paths, titles, tr, type Skill } from '../../shared/course'
 import { lesson } from '../../shared/lessons'
 import { skillTitles } from '../Setup'
+import { UseSource } from '../UseSource'
 import { api, useAction, Status } from '../api'
 import { Title, Share, Confirm, SignIn, readForm, fileDownload, useLoad, useSend, useDesk } from './common'
 const builtins = Object.keys(paths) as Skill[]
@@ -380,6 +381,7 @@ function Source({ url }: { url: string }) {
   )
 }
 export function Viewer() {
+  const { l } = useDesk()
   const { id } = useParams()
   const q = useLoad<Module>('modules/' + id)
   if (!q.data) return q.fallback
@@ -401,6 +403,7 @@ export function Viewer() {
       </div>
       <section className="panel stack">
         <Reading text={m.content} />
+        <UseSource l={l} title={m.title} text={m.content} kind="module" />
         <Source url={m.source} />
         <div className="row wrap spread">
           <Link className="primary" to={'/courses/' + id + '/learn'}>
@@ -456,6 +459,13 @@ export function CoursePlayer() {
           <h2>{current.title}</h2>
           {unit && <b className="positive">{unit.objective}</b>}
           <Reading text={current.body} />
+          <UseSource
+            key={current.key}
+            l={l}
+            title={current.title}
+            text={current.body}
+            kind={skill ? 'lesson' : 'module'}
+          />
           {unit && (
             <>
               <p className="caution">{unit.counterexample}</p>

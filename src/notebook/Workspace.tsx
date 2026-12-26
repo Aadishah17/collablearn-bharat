@@ -16,7 +16,7 @@ import {
   Share2,
   Trash2,
 } from 'lucide-react'
-import { tr, paths, titles, type Skill } from '../../shared/course'
+import { tr, paths, titles, type Lang, type Skill, type Concept } from '../../shared/course'
 import { lesson } from '../../shared/lessons'
 import {
   selectSources,
@@ -55,6 +55,7 @@ export function Workspace({ book, refresh }: Props) {
   )
   const selected = book.sources.filter((s) => !excluded.has(s.id))
   const list = selectSources(selected)
+  const practice = matchLesson(selected, book.language)
   const signature = JSON.stringify([list, book.language])
   const [permission, allow] = useState('')
   const allowed = demo || signature === permission
@@ -176,6 +177,7 @@ export function Workspace({ book, refresh }: Props) {
               <Welcome
                 book={book}
                 selected={selected}
+                practice={practice}
                 add={add}
                 fill={(question) => {
                   set(question)
@@ -196,6 +198,9 @@ export function Workspace({ book, refresh }: Props) {
               if (text.trim().length >= 2) create('ask')
             }}
           >
+            {conversation.length > 0 && practice && (
+              <ClassLink l={book.language} practice={practice} disabled={locked} />
+            )}
             {panel !== 'Studio' && notice}
             {panel !== 'Studio' && consent}
             <div className="nb-prompt">
@@ -283,34 +288,59 @@ export function Workspace({ book, refresh }: Props) {
     </div>
   )
 }
+type Match = { skill: Skill; id: Concept }
+function matchLesson(selected: Source[], l: Lang): Match | undefined {
+  const units = selected.filter((s) => s.kind === 'lesson')
+  if (!units.length) return
+  for (const skill of Object.keys(paths) as Skill[]) {
+    for (const id of paths[skill]) if (units.some((s) => s.text === lesson(id, l).body)) return { skill, id }
+  }
+}
+function ClassLink({ l, practice, disabled = false }: { l: Lang; practice: Match; disabled?: boolean }) {
+  const { state, reload } = useDesk()
+  const nav = useNavigate(),
+    task = useAction()
+  const { skill, id } = practice
+  function enter() {
+    void task.run(async (signal) => {
+      if (state.profile?.skill !== skill || state.profile?.language !== l) {
+        await api(
+          'profile',
+          { ...(state.profile ?? { level: 'beginner', goal: 'basics' }), language: l, skill },
+          signal,
+        )
+        await reload()
+      }
+      if (!signal.aborted) void nav('/class/' + id)
+    })
+  }
+  return (
+    <>
+      <button type="button" className="link" disabled={disabled || task.busy} onClick={enter}>
+        <BookOpen size={18} />
+        {words(l)('Practice in class')} · {titles(l)[id]}
+      </button>
+      <Status task={task} l={l} />
+    </>
+  )
+}
 function Welcome({
   book,
   selected,
+  practice,
   add,
   fill,
 }: {
   book: Notebook
   selected: Source[]
+  practice?: Match
   add: () => void
   fill: (s: string) => void
 }) {
-  const { state, reload } = useDesk()
-  const nav = useNavigate()
-  const task = useAction()
+  const { state } = useDesk()
   const l = book.language,
     w = words(l)
-  const skill = (Object.keys(paths) as Skill[]).find((k) =>
-    selected.some((s) => s.kind === 'lesson' && s.text === lesson(paths[k][0], l).body),
-  )
-  const unit = skill && lesson(paths[skill][0], l)
-  function teach(track: Skill) {
-    void task.run(async (signal) => {
-      const p = state.profile ?? { level: 'beginner', goal: 'basics' }
-      await api('profile', { ...p, language: l, skill: track }, signal)
-      await reload()
-      void nav('/class/' + paths[track][0])
-    })
-  }
+  const unit = practice && lesson(practice.id, l)
   return (
     <div className="nb-welcome">
       <img src="/mark.svg" alt="" width={54} height={54} />
@@ -336,13 +366,7 @@ function Welcome({
             {w('Summarize the key ideas.')}
             <ArrowRight size={16} />
           </button>
-          {skill && (
-            <button className="link" disabled={task.busy} onClick={() => teach(skill)}>
-              <BookOpen size={18} />
-              {w('Practice in class')} · {titles(l)[paths[skill][0]]}
-            </button>
-          )}
-          <Status task={task} l={l} />
+          {practice && <ClassLink l={l} practice={practice} />}
         </div>
       ) : (
         !book.sources.length && (

@@ -228,6 +228,9 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
                   {state.campus?.me
                     ? label(l, 'Permanently delete classroom progress and shared challenges?')
                     : t('Delete this guest’s history and shared challenges? This cannot be undone.')}
+                  {state.campus &&
+                    !state.campus.me &&
+                    ' ' + label(l, 'Guest notebooks, notes and reading links will also be deleted.')}
                 </p>
                 <div className="row spread">
                   <button type="button" className="link" onClick={() => setConfirm(false)}>

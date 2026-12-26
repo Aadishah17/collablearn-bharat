@@ -201,7 +201,7 @@ export function App() {
             <Route path="/" element={<Dashboard p={p} state={state.data} room={room} />} />
             <Route path="/roadmap" element={<Dashboard p={p} state={state.data} room={room} detail />} />
             <Route path="/peers" element={<Peers state={state.data} p={p} />} />
-            <Route path="/notes" element={<Notes l={l} demo={mode === 'demo'} />} />
+            <Route path="/notes" element={<Notes l={l} demo={mode === 'demo'} canStore={!!state.data.campus} />} />
             <Route
               path="/class/:id"
               element={<Classroom key={pathname} p={p} state={state.data} reload={reload} />}

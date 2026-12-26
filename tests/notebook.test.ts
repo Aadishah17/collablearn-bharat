@@ -248,3 +248,33 @@ test('all starter prompts return usable exact citations for 3 subjects in 11 lan
     }
   }
 })
+
+test('importing classroom notes is consented, atomic and moves with a new account', async (t) => {
+  const { request, client } = await serve(t, { mode: 'demo' })
+  await ok(request, 'state')
+  const draft = {
+    title: 'From class',
+    language: 'mr',
+    source: { kind: 'note', title: 'Field note', text: 'Review this text before saving.' },
+  }
+  await ok(request, 'hub/books', draft, 403)
+  await post(request, 'hub/books', { ...draft, source: { ...draft.source, text: ' ' } }, 400)
+  assert.equal((await ok(request, 'hub/books')).length, 0)
+  const saved = await post(request, 'hub/books', draft)
+  const b = await ok(request, 'hub/books/' + saved.id)
+  assert.equal(b.sources[0].text, draft.source.text)
+  const account = await join(request)
+  await ok(request, 'state', null)
+  assert.equal((await ok(request, 'hub/books')).length, 1)
+  await ok(request, 'hub/delete', { password: account.password })
+  const other = client()
+  await ok(other, 'state')
+  const fresh = await post(other, 'hub/books', draft)
+  const ref = await ok(other, 'hub/books/' + fresh.id)
+  const { id } = await post(other, 'hub/books/' + fresh.id + '/share', {
+    selected: [{ id: ref.sources[0].id, revision: 1 }],
+  })
+  await ok(other, 'state', null)
+  await ok(other, 'state')
+  await ok(other, 'hub/reading/' + id, undefined, 404)
+})

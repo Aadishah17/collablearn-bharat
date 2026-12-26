@@ -66,7 +66,7 @@ function Identity({ remove = false, alias }: { remove?: boolean; alias?: () => s
   )
 }
 export function Access({ register = false }: { register?: boolean }) {
-  const { info, me, w, state } = useDesk()
+  const { info, me, w } = useDesk()
   const { send, busy, notice } = useSend()
   const alias = useRef<HTMLInputElement>(null)
   if (me) return <Navigate replace to="/campus" />
@@ -113,9 +113,9 @@ export function Access({ register = false }: { register?: boolean }) {
           {register && (
             <small>Use at least {info.passwordLength} characters. Use a new password for this server.</small>
           )}
-          {!register && state.profile && (
+          {!register && (
             <p className="caution">
-              Signing in switches to your saved account. This guest’s work will not transfer. To keep it, create a
+              Signing in replaces access to guest notebooks and progress in this browser. To keep them, create a
               new account.
             </p>
           )}
@@ -346,8 +346,8 @@ export function Settings() {
                 }}
               >
                 <p className="caution">
-                  Deleting your account removes saved plans, progress, authored content, shared sessions and
-                  messages. This cannot be undone.
+                  Deleting your account removes notebooks, reading links, plans, progress, authored content, shared
+                  sessions and messages. This cannot be undone.
                 </p>
                 {me.google ? (
                   <Identity remove />

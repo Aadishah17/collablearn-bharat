@@ -172,8 +172,9 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
     ),
   )
   r.post('/books', (req, res) => {
-    const data = create.parse(req.body)
-    res.status(201).json(add(h, res.locals.guest, data))
+    const { source, ...data } = create.extend({ source: input.optional() }).parse(req.body)
+    if (source) consent(req)
+    res.status(201).json(add(h, res.locals.guest, data, source ? [source] : []))
   })
   r.post('/books/sample', (req, res) => {
     const { skill, language: l } = z.strictObject({ skill: profile.shape.skill, language }).parse(req.body)
