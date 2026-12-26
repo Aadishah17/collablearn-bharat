@@ -4,6 +4,8 @@
 
 Built for **Learn a New Skill** at the [Sarvam AI Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon).
 
+[![Windows and Ubuntu classroom tests](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml)
+
 A learner says, “दोन पॉइंटर्स कोणत्याही array वर चालतात.” They believe this pair-sum rule works on any array. The classroom runs it on `[4, 1, 5, 3]` with target `6`. It discards `5` too soon, missing `1 + 5`. The learner can restart and step through the comparisons, sort the input and try a different problem. Only a correct method **and** a correct calculation advance the roadmap.
 
 ![Marathi classroom showing the missed pair, the learner's claim, feedback and a separate check](docs/screenshots/countermr.png)
@@ -12,9 +14,11 @@ A learner says, “दोन पॉइंटर्स कोणत्याह�
 
 ## Run locally
 
-Use Node.js 24.14 or newer with npm. The verified versions are 24.24.0 and 26.3.1. From the repository root, run these commands in PowerShell or a POSIX shell.
+Use Node.js 24.14 or newer with npm. The verified versions are 24.24.0 and 26.3.1. In PowerShell or a POSIX shell, run the following commands. Skip the first two lines if you are already in the repository.
 
 ```sh
+git clone https://github.com/Aadishah17/collablearn-bharat.git
+cd collablearn-bharat
 npm ci --ignore-scripts
 npm run build
 npm start

@@ -37,5 +37,6 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 - [ ] **Blocked by missing `SARVAM_API_KEY`.** Verify successful requests per enabled product with authorized existing credits and record service evidence separately from the demo benchmark.
 - [ ] **Participant verification.** Confirm registration, contributors and current Discord rules, including the final submission procedure.
 - [x] Confirm approval to create and maintain a new public repository for this project.
-- [ ] Publish the source and verify both hosted CI jobs. Deployment and video hosting each require separate authorization.
+- [x] Publish the [source](https://github.com/Aadishah17/collablearn-bharat), reproduce the build from an anonymous clone and verify [Windows and Ubuntu CI](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180).
+- [ ] Provide an approved live link or hosted walkthrough. Deployment and video hosting each require separate authorization.
 - [ ] **Participant only.** Submit the final entry before the deadline. Leaderboard updates and social posts are separate.

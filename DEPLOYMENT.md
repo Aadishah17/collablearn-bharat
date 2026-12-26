@@ -1,6 +1,6 @@
 # Release and submission checklist
 
-**Local build ready for review.** Publishing the source, hosting the app and entering the event are separate steps. This repository contains no hosted project ID or stored service credentials.
+**[Source published](https://github.com/Aadishah17/collablearn-bharat) · local app and captioned walkthrough ready.** Hosting the app and entering the event are separate steps. This repository contains no hosted project ID or stored service credentials.
 
 ## Organizer review
 
@@ -17,10 +17,10 @@ Public rules checked again on 26 December 2026 against [Sarvam’s event page](h
 
 - [x] Confirm approval, owner and availability for `Aadishah17/collablearn-bharat`. Do not change the earlier repository.
 - [x] From a fresh copy, repeat [TESTING.md](TESTING.md). Check `git status --short --branch`, `git remote -v`, `git log --oneline --all`, `git diff --check` and `git diff --cached --check`. For a first push, inspect the full tracked tree. For subsequent pushes, review the change from the last published commit.
-- [ ] Run a redacted secret scan on all Git history and an unpacked `git archive` of the chosen commit. Review screenshots, media, authorship and generated evaluation data. Ensure no keys, private participant information, databases, recordings from real people, browser state, temporary URLs or beta documents appear.
+- [x] Run a redacted secret scan on all Git history and an unpacked `git archive` of the chosen commit. Review screenshots, media, authorship and generated evaluation data. Repeat before every release.
 - [ ] Confirm the owner’s licensing choice and rights to public assets. Keep dependency and font notices with redistributed builds. Review the provenance section of [the README](README.md).
-- [ ] Create an **empty new** repository only with approval. Confirm the remote owner, slug and URL before sending `main`. Preserve the actual commit timestamps. No force push, rebasing for points, backdating or empty activity.
-- [ ] Watch the two GitHub Actions jobs. Confirm a clean clone reproduces the build and all relative README links work. The [organizer](https://www.sarvam.ai/year-end-hackathon) inspects public code and genuine build days. A local commit alone does not establish leaderboard credit.
+- [x] Create a new public repository under `Aadishah17` and push only `main` with its original timestamps and independent history. The original CollabLearn repository is unchanged.
+- [x] Verify [both GitHub Actions jobs](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180), a fresh anonymous clone, local document links and all eight published screenshots. The [organizer](https://www.sarvam.ai/year-end-hackathon) inspects public code and genuine build days. A public commit alone does not establish leaderboard credit.
 
 ## Running on one host
 
@@ -56,7 +56,8 @@ A hosted demo is optional when the organizer accepts a video. The app is designe
 
 ## Final handoff for the participant
 
-- [ ] Confirm a public GitHub URL and a working link or accessible walkthrough video, plus the setup README. The [organizer’s stage definitions](https://www.sarvam.ai/year-end-hackathon) also require final submission before marking the project shipped.
+- [x] Verify the public GitHub URL and setup README from a signed-out session.
+- [ ] Supply an approved working demo URL or an accessible walkthrough video. The [organizer’s stage definitions](https://www.sarvam.ai/year-end-hackathon) also require final submission before marking the project shipped.
 - [ ] Verify that judges can open the approved links while signed out. Check captions and sound. Use the [2:42 script](DEMO_SCRIPT.md) for a fresh recording if switching to live mode.
 - [ ] Recheck team, track, deadline and final fields in the [organizer’s Discord instructions linked from the FAQ](https://www.sarvam.ai/year-end-hackathon/faq). Record any changed conditions. A leaderboard progress update is separate from the entry.
 - [ ] **The participant submits the final entry personally** before the cutoff and retains confirmation. No submission, social posting or progress updates are automated.

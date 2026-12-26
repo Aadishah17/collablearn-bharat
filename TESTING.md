@@ -49,6 +49,12 @@ Recorded 26 December 2026 UTC. Both clean runs used Git archives of `6f8f3ed`. T
 
 The built JavaScript was 410.01 kB (127.01 kB gzip) and CSS 28.99 kB (8.28 kB gzip) on both systems. The tests used Playwright 1.66.1 with one worker. The Ubuntu run unpacked the verified Node distribution and browser runtime dependencies into a temporary directory without modifying the system installation. Coverage is measured by Node’s test runner over loaded `server/*.ts` and `shared/*.ts` modules. The bootstrap entry point, scripts and browser code are outside that percentage. The test command enforces 80% each for lines, branches and functions.
 
+### Public repository verification
+
+[GitHub Actions run 51908185180](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180) verified the first public revision `891ebb0` on 26 December 2026. Both jobs passed the pinned install, dependency audit, formatting, lint, type check, production build, coverage, benchmark and Chromium suite. Both recorded 37 passing Node tests, 0 failures, 98.08% line coverage and the same 15 and 21 label matches. The [Ubuntu job](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180/job/160487085047) ran all 23 browser tests in 36.6 seconds. The [Windows job](https://github.com/Aadishah17/collablearn-bharat/actions/runs/51908185180/job/160487085315) took 46.4 seconds for the same suite.
+
+A clean public clone with credential helpers disabled matched `891ebb0`, rebuilt on Windows and passed all 37 Node and 23 Chromium tests. The public README rendered while signed out. All eight screenshots, the example WAV, README, demo script and evaluation snapshot matched the corresponding Git blobs when fetched anonymously. See the [latest workflow runs](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml) for later revisions.
+
 ## What passed
 
 | Scope | Evidence |
@@ -91,4 +97,4 @@ gitleaks dir --no-banner --redact=100 path-to-unpacked-release
 
 Both `npm run smoke:live -- --include-scan` and `npm run benchmark -- --live` were executed with no server key present. Each exited **2** before any provider request, reporting `BLOCKED · SARVAM_API_KEY is missing. No requests were sent.` No credits were purchased.
 
-Real Sarvam response schemas, quality, latency, token usage and credit availability remain unverified. Physical microphones, real iOS and Android devices, a screen reader audit, public HTTPS deployment and hosted CI remain outside the measured results. Follow [DEPLOYMENT.md](DEPLOYMENT.md) before reporting any of them as successful.
+Real Sarvam response schemas, quality, latency, token usage and credit availability remain unverified. Physical microphones, real iOS and Android devices, a screen reader audit and public HTTPS deployment remain outside the measured results. Follow [DEPLOYMENT.md](DEPLOYMENT.md) before reporting any of them as successful.
