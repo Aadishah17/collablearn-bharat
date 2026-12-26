@@ -7,9 +7,17 @@ import { Sarvam, type Transport } from '../server/sarvam.ts'
 
 export async function serve(
   t: TestContext,
-  options: { transport?: Transport; key?: string; timeout?: number; mode?: 'live' | 'demo'; limit?: number } = {},
+  options: {
+    sandbox?: boolean
+    filename?: string
+    transport?: Transport
+    key?: string
+    timeout?: number
+    mode?: 'live' | 'demo'
+    limit?: number
+  } = {},
 ) {
-  const db = new Store(':memory:')
+  const db = new Store(options.filename ?? ':memory:', { sandbox: options.sandbox })
   const ai = new Sarvam(
     options.key ?? 'synthetic-placeholder',
     options.transport ??
