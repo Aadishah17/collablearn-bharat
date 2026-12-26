@@ -96,7 +96,7 @@ function Shell() {
       <a className="skip" href="#desk">
         {tr(l)('Skip to content')}
       </a>
-      <aside className="rail">
+      <aside aria-label="Campus navigation" className="rail">
         <Brand />
         <Nav />
       </aside>

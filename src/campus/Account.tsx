@@ -229,7 +229,7 @@ export function ProfilePage() {
           {notice}
         </form>
         <div className="stack">
-          <aside className="panel stack">
+          <aside className="panel stack" aria-label="Picture">
             <h2>Profile picture</h2>
             <label>
               Choose a photo
@@ -250,7 +250,7 @@ export function ProfilePage() {
               </button>
             )}
           </aside>
-          <aside className="panel stack">
+          <aside className="panel stack" aria-label="Account details">
             <h2>Account</h2>
             <small>Profile ID · {me.id}</small>
             <div className="row">

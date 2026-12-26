@@ -1,4 +1,4 @@
-import express from 'express'
+import { serveClient } from '../server/web'
 import { once } from 'node:events'
 import { createApp } from '../server/app'
 import { Sarvam, type Transport } from '../server/sarvam'
@@ -15,11 +15,7 @@ export async function withClassroom(
     mode === 'demo'
       ? createApp({ db, mode })
       : createApp({ db, mode: 'live', ai: new Sarvam('synthetic-placeholder', mode) })
-  app.use(express.static('dist'))
-  app.get('/{*page}', (req, res) => {
-    if (req.accepts('html') && !req.path.includes('.')) res.sendFile('index.html', { root: 'dist' })
-    else res.sendStatus(404)
-  })
+  serveClient(app)
   const server = app.listen(0, '127.0.0.1')
   try {
     await once(server, 'listening')

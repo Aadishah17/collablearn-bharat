@@ -83,15 +83,17 @@ export function Tools({ p }: Pick) {
             </>
           )}
           {chosen === 'Mind map' && (
-            <div className="branch" role="tree" aria-label={p.topic}>
+            <div className="branch">
               <h3>{p.topic}</h3>
-              {p.steps.map((s) => (
-                <div role="treeitem" key={s.title}>
-                  <b>{s.title}</b>
-                  <p>{s.objective}</p>
-                  <small>{s.practice}</small>
-                </div>
-              ))}
+              <ol aria-label={p.topic}>
+                {p.steps.map((s) => (
+                  <li key={s.title}>
+                    <b>{s.title}</b>
+                    <p>{s.objective}</p>
+                    <small>{s.practice}</small>
+                  </li>
+                ))}
+              </ol>
             </div>
           )}
           {chosen === 'Notes' && <Notes p={p} />}

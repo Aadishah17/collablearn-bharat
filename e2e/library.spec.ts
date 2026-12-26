@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './campus-fixture'
 import { randomUUID } from 'node:crypto'
 test('write a module and read the published course from another browser', async ({ page, browser }) => {
   await page.goto('/signup')

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './campus-fixture'
 import { randomUUID } from 'node:crypto'
 test('a guest joins, edits a profile and returns on a second login without losing the classroom', async ({
   page,

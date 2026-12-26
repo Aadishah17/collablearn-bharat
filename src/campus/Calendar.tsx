@@ -310,7 +310,17 @@ export function Calendar() {
             return (
               <button
                 key={key}
-                aria-label={key + ', ' + items.length + ' sessions, ' + blocks.length + ' blocks'}
+                aria-label={
+                  weekdays[slotDay(stamp)] +
+                  ' ' +
+                  Number(key.slice(-2)) +
+                  ' ' +
+                  (items.length ? items.length + ' ' : '') +
+                  'sessions, ' +
+                  blocks.length +
+                  ' blocks, ' +
+                  key
+                }
                 aria-pressed={date === key}
                 onClick={() => pick(key)}
               >

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './campus-fixture'
 import { randomUUID } from 'node:crypto'
 async function ready(page: Page, name: string) {
   await page.goto('/signup')
@@ -29,7 +29,7 @@ test('community discussion, notifications, a private reply and two-person video'
     await page.getByRole('button', { name: 'Publish discussion' }).click()
     await expect(page.getByRole('heading', { name: 'Testing loop limits' })).toBeVisible()
     await other.goto(page.url())
-    await other.getByRole('button', { name: 'Like discussion' }).click()
+    await other.getByRole('button', { name: /Like discussion/ }).click()
     await other.getByLabel('Write a reply').fill('Try the smallest list.')
     await other.getByRole('button', { name: 'Post reply' }).click()
     await expect(page.getByText('Try the smallest list.')).toBeVisible({ timeout: 9500 })

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './campus-fixture'
 test('build and revisit a study plan, use all nine tools and ask the mentor', async ({ page }) => {
   await page.goto('/ai-learning')
   await page.getByLabel('Skill to learn').fill('DSA', { timeout: 3000 })
@@ -21,7 +21,7 @@ test('build and revisit a study plan, use all nine tools and ask the mentor', as
   await tool('Report')
   await expect(page.getByText('Recommended next step')).toBeVisible()
   await tool('Mind map')
-  await expect(page.getByRole('treeitem')).toHaveCount(3)
+  await expect(page.locator('.branch').getByRole('listitem')).toHaveCount(3)
   await tool('Notes')
   await page.getByLabel('Private notes').fill('A sorted array matters.')
   await tool('Save notes')

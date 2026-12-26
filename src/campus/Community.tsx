@@ -93,7 +93,7 @@ function Reactions({ post }: { post: Discussion }) {
       {me ? (
         <button
           className="outline"
-          aria-label="Like discussion"
+          aria-label={'Like discussion · ' + post.likes}
           aria-pressed={post.liked}
           disabled={busy}
           onClick={() => void send('posts/' + post.id + '/like', { liked: !post.liked })}
@@ -252,7 +252,9 @@ export function Community() {
               authors.map(({ writer, count }) => (
                 <div className="row spread wrap" key={writer.id}>
                   <By author={writer} />
-                  <small>{count} posts</small>
+                  <small>
+                    {count} {count === 1 ? 'post' : 'posts'}
+                  </small>
                 </div>
               ))
             ) : (

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from './campus-fixture'
 import { randomUUID } from 'node:crypto'
 async function join(page: Page, name: string) {
   await page.goto('/signup')
