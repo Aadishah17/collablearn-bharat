@@ -1,0 +1,75 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { serve } from './http.ts'
+import { join, ok } from './campus.ts'
+
+test('guest upgrade rotates the session and preserves private history across devices', async (t) => {
+  const { request, client, db } = await serve(t, { mode: 'demo' })
+  const rival = client()
+  const before = await request('state')
+  assert.equal((await before.json()).campus?.me, null)
+  const owner = db.database.prepare('SELECT id FROM guests').get()!.id as string
+  const { ticket } = await db.issue(owner, 'pair', 'core')
+  await db.check(owner, ticket, 0, 1)
+  const raw = client()
+  const original = (await raw('state')).headers.get('set-cookie')!.split(';')[0]
+  await join(raw, 'Second')
+  assert.equal((await raw('hub/mine', undefined, { Cookie: original })).status, 401)
+  const { id, name, email, password } = await join(request)
+  const state = await ok(request, 'state')
+  assert.equal(state.campus.me.name, name)
+  assert.equal(state.campus.me.role, 'learner')
+  assert.equal(state.campus.me.id, id)
+  assert.equal(state.history.length, 1)
+  assert.equal(state.profile.language, 'mr')
+  assert.ok(!JSON.stringify(state).includes(password))
+  await ok(rival, 'state')
+  await ok(rival, 'hub/mine', undefined, 401)
+  await ok(request, 'hub/profile', {
+    name: 'Asha',
+    bio: 'A learning journal',
+    listed: false,
+    allowMessages: false,
+  })
+  await ok(rival, 'hub/people/' + id, undefined, 404)
+  await ok(request, 'hub/profile', { name: 'Asha', bio: 'I like Python', listed: true, allowMessages: true })
+  const peer = await ok(rival, 'hub/people/' + id)
+  assert.equal(peer.bio, 'I like Python')
+  assert.ok(!JSON.stringify(peer).includes(email))
+  assert.equal(peer.history, undefined)
+  await ok(rival, 'hub/login', { email, password: password.trim() }, 401)
+  await ok(rival, 'hub/login', { email: email.toUpperCase(), password })
+  assert.equal((await ok(rival, 'state')).history.length, 1)
+  await ok(request, 'hub/logout', {})
+  assert.equal((await ok(request, 'state')).campus.me, null)
+  assert.equal((await ok(rival, 'state')).campus.me.name, 'Asha')
+  await ok(rival, 'state', null)
+  assert.equal((await ok(rival, 'state')).campus.me.id, id)
+  assert.equal((await ok(rival, 'state')).history.length, 0)
+  await ok(rival, 'hub/delete', { password: password.trim() }, 401)
+  await ok(rival, 'hub/delete', { password })
+  await ok(request, 'hub/login', { email, password }, 401)
+  assert.equal((await ok(rival, 'state')).campus.me, null)
+})
+test('account boundaries reject role injection, invalid identifiers, blocked sessions and unconfigured external login', async (t) => {
+  const { request, client } = await serve(t)
+  const { name, email, password } = await join(request)
+  const other = client()
+  await ok(other, 'state')
+  await ok(other, 'hub/register', { name, email, password, role: 'owner' }, 400)
+  await ok(other, 'hub/register', { name, email, password: 'short' }, 400)
+  await ok(other, 'hub/register', { name, email, password }, 409)
+  await ok(other, 'hub/login', { email: 'broken', password }, 400)
+  await ok(other, 'hub/google', { credential: 'not-an-id-token' }, 503)
+  await ok(other, 'hub/people/bad-id', undefined, 400)
+  await ok(request, 'hub/profile', { name, bio: '', listed: true, allowMessages: true, role: 'admin' }, 400)
+  await ok(request, 'hub/avatar', { png: 'broken' }, 400)
+  await ok(request, 'hub/avatar', { png: null })
+  await ok(request, 'hub/login', { email, password }, 409)
+  await ok(request, 'hub/sandbox', { role: 'admin' }, 403)
+  await ok(request, 'hub/become-mentor', {})
+  assert.equal((await ok(request, 'state')).campus.me.role, 'instructor')
+  assert.equal((await ok(request, 'state')).campus.me.verified, false)
+  await ok(request, 'hub/logout-all', {})
+  await ok(request, 'hub/mine', undefined, 401)
+})

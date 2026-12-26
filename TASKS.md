@@ -46,3 +46,18 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 - [x] Publish the [source](https://github.com/Aadishah17/collablearn-bharat), reproduce the build from an anonymous clone and verify [Windows and Ubuntu CI](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml).
 - [x] Publish the approved [demo classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/), [online player](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) and [video release](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review).
 - [ ] **Participant only.** Submit the final entry before the deadline. Leaderboard updates and social posts are separate.
+
+## Reference feature expansion · 26 December
+
+Compare the [original CollabLearn web features](https://github.com/Aadishah17/CollabLearn) with this independent implementation. Keep the original repository and checkpoint assets unchanged. Continue the central guest journey in all eleven languages. The broader campus runs with the Node server and SQLite.
+
+- [ ] Optional accounts, private progress continuity, profile, preferences, sessions, avatar and deletion.
+- [ ] Custom roadmaps, timed sprints, nine study tools and contextual mentor with explicit Sarvam consent.
+- [ ] Courses, authoring, reading, rich modules, external lessons, progress and sharing.
+- [ ] Teaching offers, learning requests, recommendations, availability, calendar, booking decisions, session resources, reviews and creator estimates.
+- [ ] Discussions, filters, tags, replies, reactions, profiles, contributors, notifications, messaging and peer video rooms.
+- [ ] Career tracks, advisers, competitions, achievements, membership and a clearly marked test checkout.
+- [ ] Restricted management of accounts, platform policies, reports, analytics, privacy-safe health and AI diagnostics.
+- [ ] Cross-account, browser, language, regression, accessibility and secret checks. Refresh the local kit and GitHub source following verification.
+
+Checkpoint 2 was submitted separately. The final entry remains with the participant.
