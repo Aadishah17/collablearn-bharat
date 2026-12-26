@@ -1,0 +1,184 @@
+WEBVTT
+
+1
+00:00:00.200 --> 00:00:03.520
+Can two pointers find a pair in any array?
+
+2
+00:00:03.520 --> 00:00:07.070
+Let's test that idea with CollabLearn Bharat.
+
+3
+00:00:08.200 --> 00:00:13.910
+Choose Marathi, data structures and algorithms,
+and a learning goal.
+
+4
+00:00:13.910 --> 00:00:15.680
+No account is needed.
+
+5
+00:00:16.200 --> 00:00:19.140
+The roadmap begins with two pointers.
+
+6
+00:00:19.140 --> 00:00:22.390
+A successful check unlocks binary search.
+
+7
+00:00:23.000 --> 00:00:26.680
+The lesson explains a rule for ascending arrays.
+
+8
+00:00:26.680 --> 00:00:29.980
+Every step in this lab is computed by code.
+
+9
+00:00:31.000 --> 00:00:35.180
+Fifteen is too large, even with the smallest partner.
+
+10
+00:00:35.180 --> 00:00:38.170
+Move the right pointer one place left.
+
+11
+00:00:38.700 --> 00:00:43.380
+The student can type, record, or upload a short clip.
+
+12
+00:00:43.380 --> 00:00:46.910
+Here we use a synthetic Marathi example.
+
+13
+00:00:47.400 --> 00:00:50.830
+“Two pointers work on any array.”
+
+14
+00:00:51.900 --> 00:00:54.440
+This is a fixed demo transcript.
+
+15
+00:00:54.440 --> 00:00:58.100
+We can edit it before sending the explanation.
+
+16
+00:00:58.900 --> 00:01:01.350
+The rule needs sorted values.
+
+17
+00:01:01.350 --> 00:01:04.640
+Demo feedback flags that misconception.
+
+18
+00:01:04.640 --> 00:01:08.440
+Live mode uses Sarvam one hundred and five B.
+
+19
+00:01:08.900 --> 00:01:13.170
+The search sees four plus three, then four plus five.
+
+20
+00:01:13.170 --> 00:01:17.850
+Each sum is too high, so it discards both right
+endpoints.
+
+21
+00:01:18.400 --> 00:01:20.320
+It misses a real pair.
+
+22
+00:01:20.320 --> 00:01:22.160
+One plus five is six.
+
+23
+00:01:22.160 --> 00:01:25.740
+An independent scan verifies the mistake.
+
+24
+00:01:26.200 --> 00:01:34.300
+Without order, a valid pair can be skipped.
+
+25
+00:01:35.500 --> 00:01:37.380
+Sort the same values.
+
+26
+00:01:37.380 --> 00:01:41.140
+The first comparison is now one plus five.
+
+27
+00:01:41.140 --> 00:01:42.840
+An immediate match.
+
+28
+00:01:43.300 --> 00:01:45.210
+Now try a different array.
+
+29
+00:01:45.210 --> 00:01:50.740
+Choose the preparation step, then calculate the
+smaller member of the pair.
+
+30
+00:01:51.800 --> 00:01:55.840
+The student chooses ascending order and enters one.
+
+31
+00:01:55.840 --> 00:01:59.160
+The server verifies both parts separately.
+
+32
+00:01:59.700 --> 00:02:01.570
+Here is the calculation.
+
+33
+00:02:01.570 --> 00:02:03.910
+Mastery comes from this check.
+
+34
+00:02:03.910 --> 00:02:07.580
+A tutor's opinion alone cannot change progress.
+
+35
+00:02:08.200 --> 00:02:10.470
+Create a challenge for a friend.
+
+36
+00:02:10.470 --> 00:02:14.870
+The link opens a new problem with the same
+reasoning criteria.
+
+37
+00:02:15.700 --> 00:02:17.110
+Sharing is optional.
+
+38
+00:02:17.110 --> 00:02:22.820
+Both students have to attempt the problem before
+they see each other's reasoning.
+
+39
+00:02:23.700 --> 00:02:28.790
+A second guest found the correct numbers but kept
+the original order.
+
+40
+00:02:28.790 --> 00:02:32.260
+The comparison shows why that method is unsafe.
+
+41
+00:02:32.800 --> 00:02:37.430
+The roadmap remembers the check and opens binary
+search.
+
+42
+00:02:37.430 --> 00:02:38.670
+Learn together.
+
+43
+00:02:38.670 --> 00:02:39.740
+Think deeper.
+
+44
+00:02:39.740 --> 00:02:41.640
+Learn in your language.

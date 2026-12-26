@@ -11,6 +11,34 @@ async function checkPage(page: Page) {
 }
 
 test.use({ reducedMotion: 'reduce' })
+
+test('the public walkthrough has three caption tracks and opens without creating a guest', async ({ page }) => {
+  const apiCalls: string[] = []
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/api/')) apiCalls.push(r.url())
+  })
+  await page.setViewportSize({ width: 320, height: 690 })
+  await page.goto('/demo?lang=mr')
+  const film = page.locator('video[controls]')
+  await expect(film).toBeVisible()
+  await expect(film.locator('track[default]')).toHaveAttribute('srclang', 'mr')
+  await expect(film.locator('track[kind=captions]')).toHaveCount(3)
+  for (const lang of ['en', 'hi', 'mr']) {
+    const path = await film.locator('track[srclang=' + lang + ']').getAttribute('src')
+    const file = await page.request.get(path!)
+    expect(file.headers()['content-type']).toContain('text/vtt')
+    expect((await file.text()).match(/ --> /g)).toHaveLength(44)
+  }
+  const part = await page.request.get((await film.getAttribute('src'))!, { headers: { Range: 'bytes=0-31' } })
+  expect(part.status()).toBe(206)
+  expect((await part.body()).toString('ascii', 4, 8)).toBe('ftyp')
+  await checkPage(page)
+  expect(apiCalls).toEqual([])
+  await page.getByRole('link', { name: 'शिकायला सुरुवात करा' }).click()
+  await expect(page.getByRole('radio', { name: 'मराठी' })).toBeChecked()
+  await page.getByRole('link', { name: /व्हिडिओ/ }).click()
+  await expect(film).toBeVisible()
+})
 test('small screen keyboard journey, Marathi feedback, counterexample and check', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))

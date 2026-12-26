@@ -1,5 +1,5 @@
 import express from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { rateLimit, ipKeyGenerator, MemoryStore, type Options } from 'express-rate-limit'
 import { createHash, randomUUID } from 'node:crypto'
 import { z, ZodError } from 'zod'
 import { answer, explanation, language, profile, conceptId as topic } from '../shared/contracts.ts'
@@ -13,7 +13,23 @@ import { Sarvam } from './sarvam.ts'
 import { ask, assess, demoHint, generateLesson } from './tutor.ts'
 import { demoAssess } from './demo.ts'
 import { problem, solution, selectProbe } from './checks.ts'
-import { guestLifetime, type Store } from './store.ts'
+import { guestLifetime, type LearningStore } from './repository.ts'
+
+// Workers cannot schedule global cleanup timers. Reset each isolate on the first hit of a new window.
+class EdgeLimits extends MemoryStore {
+  private end = 0
+  override init({ windowMs }: Options) {
+    this.windowMs = windowMs
+  }
+  override async increment(key: string) {
+    if (Date.now() >= this.end) {
+      this.end = Date.now() + this.windowMs
+      await this.resetAll()
+    }
+    const { totalHits } = await super.increment(key)
+    return { totalHits, resetTime: new Date(this.end) }
+  }
+}
 
 function requestSignal(res: express.Response) {
   const controller = new AbortController()
@@ -24,16 +40,25 @@ export function createApp({
   db,
   mode,
   origin,
+  edge = false,
   ai = new Sarvam(),
   limit = 180,
 }: {
-  db: Store
+  db: LearningStore
   mode: 'demo' | 'live'
   origin?: string
+  edge?: boolean
   ai?: Sarvam
   limit?: number
 }) {
   const app = express()
+  const client = () =>
+    edge
+      ? {
+          store: new EdgeLimits(),
+          keyGenerator: (req: express.Request) => ipKeyGenerator(req.get('cf-connecting-ip') ?? '127.0.0.1'),
+        }
+      : {}
   const playback = new Playback()
   app.disable('x-powered-by')
   app.use((_req, res, next) => {
@@ -52,6 +77,7 @@ export function createApp({
   })
   api.use(
     rateLimit({
+      ...client(),
       windowMs: 60000,
       limit,
       standardHeaders: 'draft-7',
@@ -61,6 +87,8 @@ export function createApp({
   )
   api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store')
+    // The worker verifies the request URL before bridging it to the Node HTTP handler.
+    if (edge) return next()
     const source = req.get('origin')
     const host = req.get('host')?.toLowerCase() ?? ''
     const validHost = origin
@@ -91,17 +119,17 @@ export function createApp({
     next()
   })
   api.use(express.json({ limit: '32kb', inflate: false }))
-  api.use((req, res, next) => {
-    db.purge()
+  api.use(async (req, res, next) => {
+    await db.purge()
     let token = /(?:^|; *)bharat=([a-f0-9-]{36})(?:;|$)/.exec(req.get('cookie') ?? '')?.[1]
     const hash = (raw: string) => createHash('sha256').update(raw).digest('hex')
-    if (!token || !db.has(hash(token))) {
+    if (!token || !(await db.has(hash(token)))) {
       if (req.path !== '/state' || req.method !== 'GET') throw new Fault(401, 'session')
       token = randomUUID()
-      db.add(hash(token))
+      await db.add(hash(token))
       res.cookie('bharat', token, {
         httpOnly: true,
-        secure: origin?.startsWith('https://'),
+        secure: edge || origin?.startsWith('https://'),
         sameSite: 'lax',
         maxAge: guestLifetime,
         path: '/',
@@ -110,42 +138,44 @@ export function createApp({
     res.locals.guest = hash(token)
     next()
   })
-  api.get('/state', (_req, res) => {
+  api.get('/state', async (_req, res) => {
     const guest = res.locals.guest
-    res.json({ mode, profile: db.profile(guest), history: db.history(guest) })
+    const [profile, history] = await Promise.all([db.profile(guest), db.history(guest)])
+    res.json({ mode, profile, history })
   })
-  api.post('/profile', (req, res) => {
+  api.post('/profile', async (req, res) => {
     const p = profile.parse(req.body)
-    db.save(res.locals.guest, p)
+    await db.save(res.locals.guest, p)
     res.json(p)
   })
-  api.delete('/state', (_req, res) => {
-    db.remove(res.locals.guest)
+  api.delete('/state', async (_req, res) => {
+    await db.remove(res.locals.guest)
     playback.remove(res.locals.guest)
     res.clearCookie('bharat', { path: '/' }).json({ deleted: true })
   })
   const limited = rateLimit({
+    ...client(),
     windowMs: 60000,
     limit: mode === 'live' ? 18 : 90,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { error: 'rate' },
   })
-  function current(guest: string, id?: Concept) {
-    const p = db.profile(guest)
+  async function current(guest: string, id?: Concept) {
+    const p = await db.profile(guest)
     if (!p || (id && !paths[p.skill].some((c) => c === id))) throw new Fault(400, 'profile')
     return p
   }
   api.post('/lesson', limited, async (req, res) => {
     const { conceptId: id } = z.strictObject({ conceptId: topic }).parse(req.body)
-    const p = current(res.locals.guest, id)
+    const p = await current(res.locals.guest, id)
     const { objective, body } =
       mode === 'live' ? await generateLesson(ai, id, p, requestSignal(res)) : lesson(id, p.language)
     res.json({ objective, body })
   })
   api.post('/ask', limited, async (req, res) => {
     const { conceptId: id, text } = explanation.parse(req.body)
-    const p = current(res.locals.guest, id)
+    const p = await current(res.locals.guest, id)
     res.json(mode === 'live' ? await ask(ai, id, p, text, requestSignal(res)) : { answer: demoHint(id, p, text) })
   })
   const consent: express.RequestHandler = (req, _res, next) => {
@@ -159,7 +189,7 @@ export function createApp({
     express.raw({ type: 'text/plain', limit: '16kb', inflate: false }),
     express.raw({ type: 'image/png', limit: '2mb', inflate: false }),
     async (req, res) => {
-      const p = current(res.locals.guest)
+      const p = await current(res.locals.guest)
       if (req.is('text/plain')) {
         res.json({ text: extractText(req.body) })
         return
@@ -171,7 +201,7 @@ export function createApp({
     },
   )
   api.post('/notes', limited, consent, async (req, res) => {
-    current(res.locals.guest)
+    await current(res.locals.guest)
     const { text } = note.parse(req.body)
     res.json(await studyCards(text, mode === 'live' ? ai : undefined, requestSignal(res)))
   })
@@ -184,7 +214,7 @@ export function createApp({
       const query = z
         .strictObject({ conceptId: topic.optional(), question: z.literal('1').optional() })
         .parse(req.query)
-      const { language: l, skill } = current(res.locals.guest, query.conceptId)
+      const { language: l, skill } = await current(res.locals.guest, query.conceptId)
       const id = query.conceptId ?? paths[skill][0]
       const file = wav(req.body)
       const transcript =
@@ -208,11 +238,11 @@ export function createApp({
         delivery: z.literal('media').optional(),
       })
       .parse(req.body)
-    const { language: l } = current(res.locals.guest, id)
+    const { language: l } = await current(res.locals.guest, id)
     if (mode === 'live') {
       const audio = await ai.speak(text, l, requestSignal(res))
       if (res.destroyed) return
-      if (!db.has(res.locals.guest)) throw new Fault(401, 'session')
+      if (!(await db.has(res.locals.guest))) throw new Fault(401, 'session')
       res.json(delivery === 'media' ? { playback: playback.put(res.locals.guest, audio) } : { audio })
     } else {
       const unit = lesson(id, l)
@@ -221,47 +251,48 @@ export function createApp({
       res.json({ fixture: '/spoken/' + l + '-' + id + '-' + part + '.mp3' })
     }
   })
-  function issue(guest: string, id: Concept, l: Lang, probe: Probe) {
-    const { ticket, variant } = db.issue(guest, id, probe)
+  async function issue(guest: string, id: Concept, l: Lang, probe: Probe) {
+    const { ticket, variant } = await db.issue(guest, id, probe)
     return { ticket, probe, problem: problem(id, variant, l, probe) }
   }
   api.post('/assess', limited, async (req, res) => {
     const guest = res.locals.guest
     const { conceptId, text } = explanation.parse(req.body)
-    const p = current(guest, conceptId)
-    if (prerequisite(p.skill, conceptId, db.history(guest))) throw new Fault(409, 'prerequisite')
+    const p = await current(guest, conceptId)
+    if (prerequisite(p.skill, conceptId, await db.history(guest))) throw new Fault(409, 'prerequisite')
     const feedback =
       mode === 'live'
         ? (await assess(ai, conceptId, p, text, requestSignal(res))).value
         : demoAssess(conceptId, p.language, text)
     if (res.destroyed) return
-    if (!db.has(guest)) throw new Fault(401, 'session')
-    res.json({ feedback, ...issue(guest, conceptId, p.language, selectProbe(feedback)) })
+    if (!(await db.has(guest))) throw new Fault(401, 'session')
+    const check = await issue(guest, conceptId, p.language, selectProbe(feedback))
+    res.json({ feedback, ...check })
   })
-  api.post('/check', (req, res) => {
+  api.post('/check', async (req, res) => {
     const { ticket, choice, value } = answer.parse(req.body)
-    const result = db.check(res.locals.guest, ticket, choice, value)
+    const result = await db.check(res.locals.guest, ticket, choice, value)
     if (!result) throw new Fault(409, 'expired')
-    const p = current(res.locals.guest)
+    const p = await current(res.locals.guest)
     const { conceptId, variant, probe, ...evidence } = result
     res.json({
       ...evidence,
       conceptId,
       probe,
       solution: solution(conceptId, variant, p.language, probe),
-      retry: !result.passed ? issue(res.locals.guest, conceptId, p.language, probe) : null,
+      retry: !result.passed ? await issue(res.locals.guest, conceptId, p.language, probe) : null,
     })
   })
-  api.get('/challenges', (_req, res) => {
-    res.json(db.invites(res.locals.guest))
+  api.get('/challenges', async (_req, res) => {
+    res.json(await db.invites(res.locals.guest))
   })
-  api.post('/challenges', (req, res) => {
+  api.post('/challenges', async (req, res) => {
     const { conceptId: id } = z.strictObject({ conceptId: topic }).parse(req.body)
-    const p = current(res.locals.guest, id)
-    res.status(201).json({ id: db.createChallenge(res.locals.guest, id, p.language) })
+    const p = await current(res.locals.guest, id)
+    res.status(201).json({ id: await db.createChallenge(res.locals.guest, id, p.language) })
   })
-  function challenge(guest: string, id: string, requested?: Lang) {
-    const c = db.challenge(guest, z.uuid().parse(id))
+  async function challenge(guest: string, id: string, requested?: Lang) {
+    const c = await db.challenge(guest, z.uuid().parse(id))
     if (!c) throw new Fault(404, 'not_found')
     const { variant, ...publicData } = c
     const l = requested ?? c.language
@@ -272,29 +303,29 @@ export function createApp({
       rubric: lesson(c.conceptId, l).criteria,
     }
   }
-  api.get('/challenges/:id', (req, res) => {
+  api.get('/challenges/:id', async (req, res) => {
     const requested = language.optional().parse(req.query.language)
-    res.json(challenge(res.locals.guest, req.params.id, requested))
+    res.json(await challenge(res.locals.guest, req.params.id, requested))
   })
-  api.delete('/challenges/:id', (req, res) => {
-    if (!db.revoke(res.locals.guest, z.uuid().parse(req.params.id))) throw new Fault(404, 'not_found')
+  api.delete('/challenges/:id', async (req, res) => {
+    if (!(await db.revoke(res.locals.guest, z.uuid().parse(req.params.id)))) throw new Fault(404, 'not_found')
     res.json({ deleted: true })
   })
-  api.post('/challenges/:id/attempt', (req, res) => {
+  api.post('/challenges/:id/attempt', async (req, res) => {
     const guest = res.locals.guest
-    const { id } = challenge(guest, req.params.id)
+    const { id } = await challenge(guest, req.params.id)
     const attempt = answer
       .omit({ ticket: true })
       .extend({ text: z.string().trim().min(3).max(600).optional(), share: z.boolean() })
       .refine((a) => !a.share || !!a.text)
       .parse(req.body)
-    db.respond(guest, id, attempt.choice, attempt.value, attempt.share ? (attempt.text ?? null) : null)
-    res.json(challenge(guest, id))
+    await db.respond(guest, id, attempt.choice, attempt.value, attempt.share ? (attempt.text ?? null) : null)
+    res.json(await challenge(guest, id))
   })
-  api.delete('/challenges/:id/attempt', (req, res) => {
+  api.delete('/challenges/:id/attempt', async (req, res) => {
     const guest = res.locals.guest
-    db.withdraw(guest, z.uuid().parse(req.params.id))
-    res.json(challenge(guest, req.params.id))
+    await db.withdraw(guest, z.uuid().parse(req.params.id))
+    res.json(await challenge(guest, req.params.id))
   })
   api.use((_req, res) => {
     res.status(404).json({ error: 'not_found' })

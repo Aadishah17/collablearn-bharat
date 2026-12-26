@@ -30,7 +30,7 @@ if (dev) {
   })
   app.use(express.static('dist'))
   app.get('/{*path}', (req, res) => {
-    if (req.path.startsWith('/assets/') || req.path.startsWith('/spoken/') || !req.accepts('html')) {
+    if (/^\/(assets|spoken|walkthrough)\//.test(req.path) || !req.accepts('html')) {
       res.status(404).end()
       return
     }

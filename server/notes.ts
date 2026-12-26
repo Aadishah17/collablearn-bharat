@@ -1,6 +1,8 @@
+import { Buffer } from 'node:buffer'
 import { crc32 } from 'node:zlib'
 import { z } from 'zod'
 import { Fault } from './fault.ts'
+import { isBuffer } from './binary.ts'
 import type { Sarvam } from './sarvam.ts'
 import { passages as splitPassages, type RecallCard } from '../shared/course.ts'
 
@@ -14,7 +16,7 @@ export const note = z.strictObject({
 })
 
 export function extractText(input: unknown) {
-  if (!Buffer.isBuffer(input)) throw new Fault(415, 'extraction')
+  if (!isBuffer(input)) throw new Fault(415, 'extraction')
   try {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(input)
     if (text.startsWith('%PDF-')) throw new Error()
@@ -33,7 +35,7 @@ export function clean(text: string) {
 // Keep only image chunks. Neither user filenames nor PNG text/location metadata leave the app.
 export function scan(input: unknown) {
   const invalid = new Fault(415, 'extraction')
-  if (!Buffer.isBuffer(input) || input.length < 57 || input.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a')
+  if (!isBuffer(input) || input.length < 57 || input.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a')
     throw invalid
   const parts = [input.subarray(0, 8)]
   let pixels = false

@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
 import type { Lang, Concept } from '../shared/course.ts'

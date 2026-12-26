@@ -1,9 +1,13 @@
 import { useState } from 'react'
-import { ArrowRight, Braces, Check, Code2, Globe2, Laptop, LockKeyhole, Moon, Sun } from 'lucide-react'
+import { ArrowRight, Braces, Check, CirclePlay, Code2, Globe2, Laptop, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { languages, names, tr, type Lang, type Profile, type Skill, type State } from '../shared/course'
 import { api, Status, useAction } from './api'
 
 export const skillIcons = { dsa: Braces, python: Code2, web: Laptop }
+export function preferredLanguage(): Lang {
+  const lang = new URLSearchParams(location.search).get('lang')
+  return languages.find((l) => l === lang) ?? 'en'
+}
 export function skillTitles(l: Lang) {
   const t = tr(l)
   return {
@@ -56,7 +60,7 @@ export function Mode({ mode, l }: { mode: State['mode']; l: Lang }) {
 }
 export function Setup({ state, done, cancel }: { state: State; done: () => Promise<void>; cancel?: () => void }) {
   const [p, update] = useState<Profile>(
-    state.profile ?? { language: 'en', skill: 'dsa', level: 'beginner', goal: 'basics' },
+    state.profile ?? { language: preferredLanguage(), skill: 'dsa', level: 'beginner', goal: 'basics' },
   )
   const task = useAction()
   const [confirm, setConfirm] = useState(false)
@@ -188,6 +192,12 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
                 'या सर्व्हरवर तुमची प्रगती 30 दिवस खाजगी राहील.',
               )}
             </p>
+          )}
+          {!cancel && (
+            <a className="link mt-2" href={'/demo?lang=' + l}>
+              <CirclePlay size={17} />
+              {t('Watch demo', 'डेमो वीडियो देखें', 'डेमो व्हिडिओ पाहा')} · 2:42
+            </a>
           )}
           {cancel &&
             (confirm ? (

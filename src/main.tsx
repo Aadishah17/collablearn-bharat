@@ -6,13 +6,14 @@ import '@fontsource-variable/noto-sans-devanagari/wght.css'
 import '@fontsource-variable/fraunces/wght.css'
 import './styles.css'
 import { App } from './App'
+import { Walkthrough } from './Walkthrough'
 
 document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <QueryClientProvider client={client}>
-      <App />
+      {location.pathname === '/demo' || location.pathname === '/demo/' ? <Walkthrough /> : <App />}
     </QueryClientProvider>
   </BrowserRouter>,
 )

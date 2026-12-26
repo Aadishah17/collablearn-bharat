@@ -449,6 +449,32 @@ small,
   margin-top: 17px;
   text-align: center;
 }
+.walkthrough {
+  width: min(90%, 1040px);
+  margin: 0 auto;
+  padding: 1.5rem 0 3rem;
+}
+.walkthrough .brand {
+  color: var(--ink);
+}
+.walkthrough .brand small {
+  color: var(--ochre);
+}
+.walkthrough header {
+  flex-wrap: wrap;
+  margin-bottom: clamp(1.5rem, 4vh, 3rem);
+}
+.walkthrough h1 {
+  margin-bottom: 0.6rem;
+}
+.walkthrough video {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  margin-block: 1.35rem;
+  border-radius: 0.85rem;
+  background: var(--navy);
+  box-shadow: 0 8px 28px #11293e1c;
+}
 .workspace {
   display: grid;
   grid-template-columns: 229px minmax(0, 1fr);

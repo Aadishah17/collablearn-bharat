@@ -99,7 +99,7 @@ test('practice plans adapt to level, goal, prerequisites and failed evidence wit
   )
 })
 
-test('SQLite restart preserves independent check evidence, expired tickets are purged and deletion cascades', (t) => {
+test('SQLite restart preserves independent check evidence, expired tickets are purged and deletion cascades', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'bharat-test-'))
   const file = join(dir, 'test.sqlite')
   let db = new Store(file)
@@ -107,24 +107,24 @@ test('SQLite restart preserves independent check evidence, expired tickets are p
     db.close()
     rmSync(dir, { recursive: true, force: true })
   })
-  db.add('learner')
-  db.save('learner', p)
-  const ticket = db.issue('learner', 'pair', 'pointer').ticket
-  const old = db.issue('learner', 'pair', 'core').ticket
+  await db.add('learner')
+  await db.save('learner', p)
+  const ticket = (await db.issue('learner', 'pair', 'pointer')).ticket
+  const old = (await db.issue('learner', 'pair', 'core')).ticket
   db.database.prepare('UPDATE tickets SET created=0 WHERE id=?').run(old)
   db.close()
   db = new Store(file)
-  assert.deepEqual(db.profile('learner'), p)
-  assert.equal(db.check('learner', old, 1, 1), null)
-  assert.equal(db.check('learner', ticket, 0, 11)?.passed, true)
-  db.issue('learner', 'binary', 'core')
+  assert.deepEqual(await db.profile('learner'), p)
+  assert.equal(await db.check('learner', old, 1, 1), null)
+  assert.equal((await db.check('learner', ticket, 0, 11))?.passed, true)
+  await db.issue('learner', 'binary', 'core')
   assert.equal(db.database.prepare('SELECT id FROM tickets WHERE id=?').get(old), undefined)
   db.close()
   db = new Store(file)
-  assert.equal(db.history('learner')[0].probe, 'pointer')
-  assert.equal(db.history('learner')[0].passed, true)
-  db.remove('learner')
-  assert.equal(db.has('learner'), false)
+  assert.equal((await db.history('learner'))[0].probe, 'pointer')
+  assert.equal((await db.history('learner'))[0].passed, true)
+  await db.remove('learner')
+  assert.equal(await db.has('learner'), false)
   assert.equal(db.database.prepare('SELECT COUNT(*) AS n FROM tickets').get()?.n, 0)
-  assert.deepEqual(db.history('learner'), [])
+  assert.deepEqual(await db.history('learner'), [])
 })

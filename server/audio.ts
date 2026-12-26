@@ -1,10 +1,12 @@
+import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
 import { maxBytes, sampleRate } from '../shared/audio.ts'
 import { Fault } from './fault.ts'
+import { isBuffer } from './binary.ts'
 
 export function wav(data: unknown) {
   if (
-    !Buffer.isBuffer(data) ||
+    !isBuffer(data) ||
     data.length <= 44 ||
     data.length > maxBytes ||
     data.length % 2 ||

@@ -10,6 +10,8 @@ test-results/
 playwright-report/
 output/
 graphify-out/
+.openai/
+.wrangler/
 *.log
 *.tsbuildinfo
 .DS_Store
