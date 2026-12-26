@@ -1630,3 +1630,46 @@ small,
     gap: 5px;
   }
 }
+
+.notebook-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #73b8ad;
+  border-radius: 12px;
+  background: #143b4b;
+  padding: 13px 18px;
+  width: fit-content;
+  max-width: 80%;
+  color: #fff;
+  font-size: 0.94rem;
+  font-weight: 690;
+  margin: 1.75rem 10.5% 0;
+}
+.notebook-enter svg:first-child {
+  color: #91e1ca;
+}
+.notebook-enter:hover {
+  background: #215456;
+  transform: translateY(-2px);
+}
+@media (max-width: 980px) {
+  .notebook-enter {
+    margin: 0 6% 18px;
+    max-width: 70%;
+    font-size: 0.84rem;
+    padding: 11px 14px;
+  }
+}
+@media (max-width: 400px) {
+  .top:has(.campus-mobile) {
+    padding-inline: 9px;
+  }
+  .top:has(.campus-mobile) .row .mode {
+    padding-inline: 7px;
+    white-space: normal;
+  }
+  .top:has(.campus-mobile) .icon {
+    width: 36px;
+  }
+}

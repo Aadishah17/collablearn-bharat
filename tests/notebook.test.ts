@@ -195,7 +195,7 @@ test('source offsets survive Unicode and sentence splitting, including a long un
   assert.ok(parts.length > 3)
   for (const ref of parts) {
     assert.ok(excerpt(source, ref))
-    assert.equal(ref.quote.isWellFormed(), true)
+    assert.equal(Buffer.from(ref.quote).toString('utf8'), ref.quote)
   }
   assert.equal(retrieve([source], 'पहिला')[0].ref.passage, 1)
 })

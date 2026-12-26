@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Braces, Check, CirclePlay, Code2, Globe2, Laptop, LockKeyhole, Moon, Sun } from 'lucide-react'
+import {
+  ArrowRight,
+  Braces,
+  Check,
+  CirclePlay,
+  Code2,
+  Globe2,
+  Laptop,
+  LockKeyhole,
+  Moon,
+  NotepadText,
+  Sun,
+} from 'lucide-react'
 import { languages, names, tr, type Lang, type Profile, type Skill, type State } from '../shared/course'
 import { Link } from 'react-router'
 import { label } from './campus/labels'
@@ -84,6 +96,13 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
           <br />
           {t('Learn in your language.')}
         </h1>
+        {state.campus && (
+          <Link to={'/notebooks?lang=' + l} className="notebook-enter">
+            <NotepadText size={19} />
+            {label(l, 'Open notebooks')}
+            <ArrowRight size={16} />
+          </Link>
+        )}
         <img className="landscape" src="/garden.svg" alt="" />
       </div>
       <div className="setup-right">

@@ -57,7 +57,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy, noteboo
   }, [task.busy, onBusy])
   function insert(s: string, from: 'fixture' | 'saaras') {
     const combined = draft.trim() ? draft.trimEnd() + ' ' + s : s
-    if (combined.length > 1200) throw Error('length')
+    if (combined.length > (notebook && !asking ? 8000 : 1200)) throw Error('length')
     onText(combined)
     setSource(from)
     setOpen(false)

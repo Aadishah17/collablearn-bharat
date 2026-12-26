@@ -9,6 +9,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Lock,
+  NotepadText,
   Route as MapIcon,
   Settings2,
   UserRound,
@@ -26,7 +27,7 @@ import { names, nextConcept, paths, titles, tr, type Profile, type State } from 
 import { label } from './campus/labels'
 const Campus = lazy(() => import('./Campus'))
 const campusPaths = new Set(
-  'campus login career competitions achievements get-premium payment admin status dashboard community post messages people notifications video-call videocall browse-skills teach skill-recommendations calendar book-session skill-sessions courses modules signup profile settings ai-learning'.split(
+  'campus login career competitions achievements get-premium payment admin status dashboard community post messages people notifications video-call videocall browse-skills teach skill-recommendations calendar book-session skill-sessions courses modules signup profile settings ai-learning notebooks reading'.split(
     ' ',
   ),
 )
@@ -150,10 +151,16 @@ export function App() {
             <span className="short">{t('Plan')}</span>
           </NavLink>
           {state.data.campus && (
-            <NavLink className="campus-nav" to="/campus">
-              <Compass />
-              <span>{label(l, 'Explore campus')}</span>
-            </NavLink>
+            <>
+              <NavLink className="campus-nav" to="/notebooks">
+                <NotepadText />
+                <span>{label(l, 'Notebooks')}</span>
+              </NavLink>
+              <NavLink className="campus-nav" to="/campus">
+                <Compass />
+                <span>{label(l, 'Explore campus')}</span>
+              </NavLink>
+            </>
           )}
         </nav>
         <div className="side-user row">
@@ -176,9 +183,14 @@ export function App() {
           <Brand />
           <div className="row">
             {state.data.campus && (
-              <Link className="icon campus-mobile" to="/campus" aria-label={label(l, 'Explore campus')}>
-                <Compass size={19} />
-              </Link>
+              <>
+                <Link className="icon campus-mobile" to="/notebooks" aria-label={label(l, 'Notebooks')}>
+                  <NotepadText size={19} />
+                </Link>
+                <Link className="icon campus-mobile" to="/campus" aria-label={label(l, 'Explore campus')}>
+                  <Compass size={19} />
+                </Link>
+              </>
             )}
             <Mode mode={mode} l={l} />
             <Theme l={l} />

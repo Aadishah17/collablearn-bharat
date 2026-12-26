@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import {
   ArrowLeft,
@@ -39,6 +40,7 @@ import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
 import './campus/campus.css'
+const Notebooks = lazy(() => import('./notebook/Notebooks'))
 
 export default function Campus({ state, l, reload }: Pick<Desk, 'l' | 'reload'> & { state: State }) {
   const info = state.campus!
@@ -54,6 +56,7 @@ function Nav() {
   const { me, w } = useDesk()
   const entries: Entry[] = [
     ['campus', 'Campus', Compass],
+    ['notebooks', 'Notebooks', NotebookPen],
     ['ai-learning', 'Study studio', LibraryBig],
   ]
   entries.push(['courses', 'Courses', BookCopy], ['modules', 'Modules', NotebookPen])
@@ -91,6 +94,7 @@ function Nav() {
 function Shell() {
   const { me, w, l, info, state } = useDesk()
   const { pathname } = useLocation()
+  if (/^\/(notebooks|reading)(\/|$)/.test(pathname)) return <Notebooks key={pathname} />
   return (
     <div className="campus">
       <a className="skip" href="#desk">
@@ -221,6 +225,11 @@ function Home() {
       </section>
       <DashboardSummary />
       <div className="cards">
+        <Link className="panel stack card-link" to="/notebooks">
+          <NotebookPen />
+          <h2>{w('Notebooks')}</h2>
+          <p>Ask about your sources, trace a citation and practice with a quiz.</p>
+        </Link>
         <Link className="panel stack card-link" to="/community">
           <MessageSquareText />
           <h2>{w('Community')}</h2>

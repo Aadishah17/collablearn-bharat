@@ -25,7 +25,15 @@ async function ask(page: Page, text: string) {
   await expect(page.getByLabel('Ask your sources')).toHaveValue('')
 }
 async function accessible(page: Page) {
-  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished),
+    )
+  })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
@@ -80,7 +88,7 @@ test('studio builds practice from source text, checks an attempt and reopens the
   page,
 }) => {
   await page.goto('/notebooks')
-  await button(page, 'Explore two pointers').click()
+  await button(page, 'Explore DSA Two pointers').click()
   await expect(page.getByRole('heading', { name: 'Two pointers', exact: true })).toBeVisible()
   await accessible(page)
   for (const name of [
@@ -151,14 +159,16 @@ test('text extraction errors preserve drafts. A readable PDF can become a cited 
   })
   await page.getByLabel('Store this source').check()
   await button(page, 'Save source').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await ask(page, 'What evidence do we compare?')
   await expect(page.getByRole('log')).toContainText('Compare evidence in the original guide.')
 })
 test('phone notebook supports source, discussion, study and dark mode', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 760 })
   await page.goto('/notebooks')
+  await button(page, 'Explore DSA Two pointers').waitFor()
   await accessible(page)
-  await button(page, 'Explore two pointers').click()
+  await button(page, 'Explore DSA Two pointers').click()
   await page.getByLabel('Ask your sources').waitFor()
   await button(page, 'Dark mode').click()
   await accessible(page)
