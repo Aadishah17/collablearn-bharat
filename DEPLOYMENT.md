@@ -1,22 +1,22 @@
 # Release and submission checklist
 
-**Local build ready for review.** Publication, deployment and submission are separate decisions. This repository contains no hosted project ID or stored service credentials.
+**Local build ready for review.** Publishing the source, hosting the app and entering the event are separate steps. This repository contains no hosted project ID or stored service credentials.
 
 ## Organizer review
 
-Public rules checked 25 December 2026 against [Sarvam’s event page](https://www.sarvam.ai/year-end-hackathon) and [official FAQ](https://www.sarvam.ai/year-end-hackathon/faq). Recheck them and the organizer’s Discord before release.
+Public rules checked again on 26 December 2026 against [Sarvam’s event page](https://www.sarvam.ai/year-end-hackathon) and [official FAQ](https://www.sarvam.ai/year-end-hackathon/faq). Recheck them and the organizer’s Discord before final submission.
 
 - [x] Select **Learn a New Skill**, Resolution 04. A tutor and a practice environment fit the [published track](https://www.sarvam.ai/year-end-hackathon).
 - [x] The [event page](https://www.sarvam.ai/year-end-hackathon) requires at least one Sarvam product. Source includes three core adapters and an optional document workflow. Live success is pending. Present any offline evidence as such.
 - [x] The [FAQ](https://www.sarvam.ai/year-end-hackathon/faq) places the sprint from **25 December 00:00 IST** to **30 December 00:00 IST**. The cutoff is **29 December 18:30 UTC**. Target a feature freeze by **29 December 18:00 IST** to reserve six hours.
 - [ ] Confirm individual Luma registration and the final team list. Registration is closed. Solo work or up to four people is allowed, and each teammate needs prior registration. See the [registration and teams FAQ](https://www.sarvam.ai/year-end-hackathon/faq).
 - [ ] Read the latest Discord `#rules` and the organizer’s final instructions. Check any conditions about prior ideas, AI-assisted work, licensing or team eligibility. Private-channel instructions and registration were unavailable for this review.
-- [ ] Record actual contributions and any required disclosures. The original CollabLearn supplied conceptual inspiration. This is a separate implementation. Leave its old repository and history untouched.
+- [x] Record current contributions and [conceptual inspiration](README.md#origin-and-credits). Only the earlier project's README was consulted for the reference. Recheck disclosures if the team or organizer requirements change.
 
-## Before creating a public repository
+## Public repository
 
-- [ ] Obtain explicit permission for the new public repository and its initial push. Suggested name is `Aadishah17/collablearn-bharat`. Verify ownership and availability first. If occupied, pause and choose another name. Never replace an existing repository.
-- [ ] From a fresh copy, repeat [TESTING.md](TESTING.md). Check `git status --short --branch`, `git remote -v`, `git log --oneline --all`, `git diff --check` and `git diff --cached --check`. For a first push, inspect the full tracked tree. For subsequent pushes, review the change from the last published commit.
+- [x] Confirm approval, owner and availability for `Aadishah17/collablearn-bharat`. Do not change the earlier repository.
+- [x] From a fresh copy, repeat [TESTING.md](TESTING.md). Check `git status --short --branch`, `git remote -v`, `git log --oneline --all`, `git diff --check` and `git diff --cached --check`. For a first push, inspect the full tracked tree. For subsequent pushes, review the change from the last published commit.
 - [ ] Run a redacted secret scan on all Git history and an unpacked `git archive` of the chosen commit. Review screenshots, media, authorship and generated evaluation data. Ensure no keys, private participant information, databases, recordings from real people, browser state, temporary URLs or beta documents appear.
 - [ ] Confirm the owner’s licensing choice and rights to public assets. Keep dependency and font notices with redistributed builds. Review the provenance section of [the README](README.md).
 - [ ] Create an **empty new** repository only with approval. Confirm the remote owner, slug and URL before sending `main`. Preserve the actual commit timestamps. No force push, rebasing for points, backdating or empty activity.

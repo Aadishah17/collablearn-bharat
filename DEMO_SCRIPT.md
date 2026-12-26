@@ -26,6 +26,8 @@ The key moment is a learner seeing exactly which decision lost a valid pair. Kee
 
 ### Presenter reference
 
+Answers accept either `1` or `१`. On the challenge page each learner can switch languages while keeping the same input and their draft. Try a Hindi question alongside the original Marathi explanation. The local video was recorded before this language switcher was added. It has selectable English, Hindi and Marathi captions.
+
 The first ordering check in a fresh guest session is `[8, 1, 6, 7]`, target `7`. The verified solution is `[1, 6, 7, 8] → 1 + 6 = 7`. The worked answer appears after the attempt. If the learner already mentioned sortedness, the system may ask which pointer moves instead. Follow the displayed problem. For the first movement check, `[1, 2, 4, 6, 9]` with target `13`, the first move is `L + 1` and the next sum is `11`.
 
 The first new two-pointer challenge in a fresh session uses `[9, 2, 7, 8]` with target `9`. To keep the demo short, prepare these synthetic explanations for pasting. Submit each independently, with the sharing checkbox selected only for this demonstration.

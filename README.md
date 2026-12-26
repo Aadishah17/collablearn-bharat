@@ -29,7 +29,7 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). Express serves the producti
 1. Choose **मराठी**, **DSA**, beginner and daily practice. Start the first lesson.
 2. Type `दोन पॉइंटर्स कोणत्याही array वर चालतात.` or open voice input. To exercise upload, consent and choose [the synthetic Marathi recording](public/spoken/mr-example.wav). Edit the transcript before sending.
 3. Check the explanation. Run the counterexample, listen to feedback and solve the new method-and-value check. A failed attempt yields a worked solution and a fresh problem.
-4. Create a challenge. Open its link in a second browser profile on the same machine. Both learners attempt the problem. Opt in to sharing reasoning, then refresh the comparison.
+4. Create a challenge. Open its link in a second browser profile on the same machine. Switch the second learner to Hindi or English. Both learners attempt the same problem. Opt in to sharing reasoning, then refresh the comparison.
 
 For the complete 2–3 minute sequence, including the Marathi button labels and expected numbers, use [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
 
@@ -41,7 +41,9 @@ For the complete 2–3 minute sequence, including the Marathi button labels and 
 | Python | `range()` → list indexing → accumulators | Change inputs, predict bounds and trace variable values. |
 | Web development | Semantic HTML → CSS box model → click events | Explore keyboard focus, width calculations and listener behavior. |
 
-English, हिन्दी and मराठी cover onboarding, the classroom, progress, peer challenges and notes. The learner chooses their level and goal. These change the activity and lesson guidance. Each path has a stable prerequisite order. The next activity reflects whether the latest mistake involved the method or the value.
+English, हिन्दी and मराठी cover onboarding, the classroom, progress, peer challenges and notes. Lab inputs and answers accept both `123` and `१२३`. Each learner’s level and goal shape the lesson guidance. Each path has a stable prerequisite order. The next activity reflects whether the latest mistake involved the method or the value.
+
+**Run in lab** replays the exact example in DSA feedback. For two pointers, the lab tests either the ordering assumption or the choice of endpoint. Binary search shows the index it missed. Bubble sort pauses after one pass so the learner can check which values are still out of order.
 
 **Study notes** accepts pasted text or a UTF-8 `.txt` file up to 16 KiB. Review the extracted text, then turn 12–6,000 characters into up to four short lessons and fill-in questions. A passage button selects the exact source. Live mode also accepts a single PNG page with additional consent. Try the [synthetic sample page](public/sample-page.png) in English. Leaving notes clears the draft.
 
@@ -67,7 +69,7 @@ The [server adapter](server/sarvam.ts) uses public endpoints at `https://api.sar
 - An HttpOnly guest cookie identifies the current browser profile. The server stores a hashed identifier, plan, check evidence and challenge records in SQLite. Guests expire after 30 days. **Edit plan → Delete progress → Delete permanently** removes the guest, owned challenges and their responses. Clearing a cookie alone loses access to that guest.
 - The app does not persist raw recordings, tutor submissions, generated responses or imported notes. Live processing sends the requested content to Sarvam. [Document AI retains files and results for 45 days by default](https://docs.sarvam.ai/doc-ai/resources/data-retention). Use synthetic material only in demonstrations.
 - Browsers without Web Audio play synthesized speech through a random link that expires within two minutes. Anyone with that URL could hear the clip while it is active. Keep it private. The app holds only this generated audio in memory for playback.
-- Each challenge has a random link. Any holder can attempt it. Only opted-in reasoning and the associated answer appear to other respondents after their attempt. Withdraw an attempt or revoke an owned link at any time. A local link works on the host device. Public access requires a shared HTTPS deployment.
+- Each challenge has a random link. Any holder can attempt it in their own language. The browser keeps unshared reasoning in the current tab. Only opted-in reasoning and the associated answer appear to other respondents after their attempt. The app preserves the author's exact wording. Withdraw an attempt or revoke an owned link at any time. A local link works on the host device. Public access requires a shared HTTPS deployment.
 
 ## Screens from the working app
 
@@ -101,6 +103,6 @@ The [24-case offline benchmark](EVALUATION.md) recorded **15/24** label matches 
 
 ## Origin and credits
 
-Aadi Shah supplied the product direction, requirements and judging scenario. The earlier CollabLearn project inspired the idea of learning with peers. This repository is a fresh implementation with its own source, assets and Git history. Codex assisted with implementation, educational examples, illustration, evaluation, verification and documentation.
+Aadi Shah supplied the product direction, requirements and judging scenario. [CollabLearn](https://github.com/Aadishah17/CollabLearn) inspired the personalized roadmaps and peer-learning concept. Its README served as a reference. CollabLearn Bharat is a fresh implementation with independent code, artwork and Git history. Codex assisted with implementation, educational examples, illustration, evaluation, verification and documentation.
 
 The app uses React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Lucide, Express, Zod and Node’s SQLite module. Fontsource supplies Fraunces, Plus Jakarta Sans and Noto Sans Devanagari. The book and campus artwork is original SVG. Offline clips were synthesized with eSpeak NG and encoded with FFmpeg. All sample learners, notes and attempts are synthetic.

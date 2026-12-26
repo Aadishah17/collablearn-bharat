@@ -17,7 +17,7 @@ We ask when eliminating an endpoint is safe in the ascending two-pointer pair-su
 
 ### Observed run
 
-Captured 25 December 2026 at 17:49 UTC on Windows with Node 26.3.1. The rubric and baseline are development implementations. The cases were used while improving them, so these are regression results, with no held-out test set.
+Captured 26 December 2026 at 06:08 UTC on Windows with Node 26.3.1. The rubric and baseline are development implementations. The cases were used while improving them, so these are regression results, with no held-out test set.
 
 | Input group | Cases | One shot matched | Guided matched |
 | --- | ---: | ---: | ---: |
@@ -31,7 +31,7 @@ Captured 25 December 2026 at 17:49 UTC on Windows with Node 26.3.1. The rubric a
 | --- | ---: | ---: |
 | False “correct” labels | 7 | 0 |
 | Execution errors | 0 | 0 |
-| Median local evaluation | 0.00040 ms | 0.00350 ms |
+| Median local evaluation | 0.00050 ms | 0.00410 ms |
 | Tokens | N/A | N/A |
 
 The script alternates the order of the two arms. For offline timing, each case runs 51 times per arm and the table reports the median of those per-case medians. This is a local microbenchmark with timer and runtime noise. It excludes HTTP, UI, rendering and speech. Live mode uses one observation per arm per example, records elapsed wall time and saves provider-reported usage when present. Missing usage stays `null`. Failed calls receive a separate error label and count against agreement.

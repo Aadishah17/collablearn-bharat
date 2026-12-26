@@ -12,18 +12,18 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 
 - [x] Three skill paths, prerequisites, adaptive next step, mastery map, timeline, deletion.
 - [x] Nine lessons, explicit criteria, exact quoted claims, missing assumptions, remediation and follow-ups. Method and computed value independently validated before mastery.
-- [x] Deterministic two pointers, binary search and sorting with controls, inputs, invariants and a real counterexample. Independently tested against exhaustive small inputs.
+- [x] Deterministic two pointers, binary search and sorting with controls, inputs, invariants and runnable feedback examples. Independently tested against exhaustive small inputs.
 - [x] Original 24-case paired [benchmark](EVALUATION.md) with measured demo results, error analysis, raw rows and live-mode runner.
 
 ## 27 December · Languages, models and voice
 
-- [x] English, Hindi, Marathi, code-mixed text, typed Q&A, editable speech, pause/replay in demo.
+- [x] English, Hindi, Marathi, code-mixed text, Devanagari numeric input, typed Q&A, editable speech, pause/replay in demo.
 - [x] Validate public Sarvam 105B, Saaras v4 and Bulbul contracts with mocked HTTP and browser transports. Label demo output. Timeouts, aborts, error handling and bounded retries exercised.
 - [x] Short recording with final chunk handling, upload fallback, consent and server-side PCM validation. Generated speech has a text equivalent and independent playback controls.
 
 ## 28 December · Peers, source practice and polish
 
-- [x] Invite peers via challenge links, private attempts, compare reasoning with consent and revocation.
+- [x] Invite peers via challenge links, independent language selection, tab-only private reasoning, comparison with consent and revocation.
 - [x] Editable plain-text import, extractive lessons, exact source links and failure handling. Live-only single PNG Document AI path tested with mocks.
 - [x] Light/dark responsive design, keyboard access, reduced motion, loading, failure and retry states.
 - [x] Same-origin checks, bounded uploads, rate limits, private sessions, no permanent raw audio and guest deletion.
@@ -36,5 +36,6 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 - [x] Check public event rules, inspect Git history, run a dependency audit and redacted secret scan.
 - [ ] **Blocked by missing `SARVAM_API_KEY`.** Verify successful requests per enabled product with authorized existing credits and record service evidence separately from the demo benchmark.
 - [ ] **Participant verification.** Confirm registration, contributors and current Discord rules, including the final submission procedure.
-- [ ] **Permission required.** Create and push the new public GitHub repository only with explicit approval. Verify hosted CI after publishing. Deployment and video hosting each require separate authorization.
+- [x] Confirm approval to create and maintain a new public repository for this project.
+- [ ] Publish the source and verify both hosted CI jobs. Deployment and video hosting each require separate authorization.
 - [ ] **Participant only.** Submit the final entry before the deadline. Leaderboard updates and social posts are separate.
