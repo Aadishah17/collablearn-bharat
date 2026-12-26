@@ -1,5 +1,5 @@
 import { build } from 'vite'
-import { readFile, mkdir, copyFile, cp } from 'node:fs/promises'
+import { readFile, mkdir, copyFile, cp, rename, unlink } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 
 // Keep worker bundles out of the Node server's public asset directory.
@@ -7,6 +7,11 @@ const site = existsSync('.openai/hosting.json')
 const dir = site ? 'dist' : 'output/site'
 await build({ build: { outDir: dir + '/client' } })
 const html = await readFile(dir + '/client/index.html', 'utf8')
+// Static matches bypass the worker. Send HTML and seekable media through its handlers.
+await unlink(dir + '/client/index.html')
+await mkdir(dir + '/client/media/walkthrough', { recursive: true })
+await rename(dir + '/client/spoken', dir + '/client/media/spoken')
+await rename(dir + '/client/walkthrough/classroom.mp4', dir + '/client/media/walkthrough/classroom.mp4')
 await build({
   configFile: false,
   publicDir: false,

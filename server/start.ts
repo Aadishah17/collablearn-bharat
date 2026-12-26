@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import express from 'express'
 import { Store } from './store.ts'
@@ -8,6 +8,7 @@ const port = Number(process.env.PORT ?? 4173)
 const filename = process.env.DATABASE_PATH ?? 'data/bharat.sqlite'
 const mode = process.env.BHARAT_MODE ?? 'demo'
 const origin = process.env.PUBLIC_ORIGIN
+if (existsSync('dist/server/index.js')) throw new Error('Build the Node client with npm run build before starting')
 if (mode !== 'demo' && mode !== 'live') throw new Error('Choose BHARAT_MODE=demo or live')
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT')
 if (origin && (!origin.startsWith('https://') || new URL(origin).origin !== origin))

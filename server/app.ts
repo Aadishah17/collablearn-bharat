@@ -1,4 +1,5 @@
 import express from 'express'
+import type { Buffer } from 'node:buffer'
 import { rateLimit, ipKeyGenerator, MemoryStore, type Options } from 'express-rate-limit'
 import { createHash, randomUUID } from 'node:crypto'
 import { z, ZodError } from 'zod'
@@ -29,6 +30,22 @@ class EdgeLimits extends MemoryStore {
     const { totalHits } = await super.increment(key)
     return { totalHits, resetTime: new Date(this.end) }
   }
+}
+
+export function sendMedia(req: express.Request, res: express.Response, clip: Buffer) {
+  res.set({ 'Cross-Origin-Resource-Policy': 'same-origin', 'Accept-Ranges': 'bytes' })
+  const ranges = req.range(clip.length)
+  if (!ranges) return res.send(clip)
+  if (typeof ranges === 'number' || ranges.type !== 'bytes' || ranges.length !== 1)
+    return res
+      .status(416)
+      .set('Content-Range', 'bytes */' + clip.length)
+      .end()
+  const { start, end } = ranges[0]
+  return res
+    .status(206)
+    .set('Content-Range', `bytes ${start}-${end}/${clip.length}`)
+    .send(clip.subarray(start, end + 1))
 }
 
 function requestSignal(res: express.Response) {
@@ -99,20 +116,7 @@ export function createApp({
   })
   api.get('/playback/:id', (req, res) => {
     if (req.get('Sec-Fetch-Site') === 'cross-site') throw new Fault(403, 'origin')
-    const clip = playback.get(req.params.id)
-    res.set({ 'Cross-Origin-Resource-Policy': 'same-origin', 'Accept-Ranges': 'bytes' }).type('audio/wav')
-    const ranges = req.range(clip.length)
-    if (!ranges) return res.send(clip)
-    if (typeof ranges === 'number' || ranges.type !== 'bytes' || ranges.length !== 1)
-      return res
-        .status(416)
-        .set('Content-Range', 'bytes */' + clip.length)
-        .end()
-    const { start, end } = ranges[0]
-    res
-      .status(206)
-      .set('Content-Range', `bytes ${start}-${end}/${clip.length}`)
-      .send(clip.subarray(start, end + 1))
+    sendMedia(req, res.type('audio/wav'), playback.get(req.params.id))
   })
   api.use((req, _res, next) => {
     if (req.get('x-bharat') !== '1') throw new Fault(403, 'origin')
