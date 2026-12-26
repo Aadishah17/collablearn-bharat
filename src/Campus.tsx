@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Compass,
+  LibraryBig,
   Menu,
   Settings2,
   UserRound,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react'
 import { type State, tr } from '../shared/course'
 import { Brand, Mode, Theme, usePageLanguage } from './Setup'
+import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
 import './campus/campus.css'
@@ -27,7 +29,10 @@ export default function Campus({ state, l, reload }: Pick<Desk, 'l' | 'reload'> 
 type Entry = [string, string, LucideIcon]
 function Nav() {
   const { me, w } = useDesk()
-  const entries: Entry[] = [['campus', 'Campus', Compass]]
+  const entries: Entry[] = [
+    ['campus', 'Campus', Compass],
+    ['ai-learning', 'Study studio', LibraryBig],
+  ]
   if (me) entries.push(['profile', 'My profile', UserRound])
   entries.push(['settings', 'Settings', Settings2])
   return (
@@ -68,6 +73,7 @@ function Shell() {
           </details>
           <span className="bar-title">{info.platform}</span>
           <div className="row">
+            <Mentor key={pathname + location.search} />
             <Mode l={l} mode={state.mode} />
             <Theme l={l} />
             {me ? (
@@ -94,6 +100,7 @@ function Shell() {
           )}
           <Routes>
             <Route path="/campus" element={<Home />} />
+            <Route path="/ai-learning" element={<Studio />} />
             <Route path="/signup" element={<Access register />} />
             <Route path="/login" element={<Access />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -146,6 +153,13 @@ function Home() {
           )}
         </div>
       </section>
+      <div className="cards">
+        <Link className="panel stack card-link" to="/ai-learning">
+          <LibraryBig />
+          <h2>{w('Study studio')}</h2>
+          <p>Build a plan and turn milestones into flashcards, audio and a quiz.</p>
+        </Link>
+      </div>
       {info.sandbox && !me && (
         <section className="panel stack">
           <h2>Try a synthetic account</h2>

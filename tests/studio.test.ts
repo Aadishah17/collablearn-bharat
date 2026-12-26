@@ -97,3 +97,17 @@ test('live custom plans and mentoring use validated responses, consent and no id
   assert.equal((await ok(request, 'hub/plans')).length, 1)
   await ok(request, 'hub/mentor', { question: 'Why?', plan: randomUUID(), language: 'en' }, 403)
 })
+
+import { localPlan, course, progress, weeksFor, csvText, type Roadmap } from '../shared/study.ts'
+test('plan templates, study budget, exported cells and week boundaries', () => {
+  const input = { ...draft, level: 'beginner', language: 'en' } as const
+  const plan: Roadmap = { ...input, ...localPlan(input), id: randomUUID(), notes: '', created: 1 }
+  assert.equal(course('python 3'), 'python')
+  assert.equal(course('Web development'), 'web')
+  assert.deepEqual(progress(plan), { total: 30, next: 0, percent: 0, count: 0 })
+  assert.equal(weeksFor(plan, 2), '5–6')
+  assert.equal(weeksFor({ ...plan, weeks: 3 }, 2), '3')
+  for (const level of ['beginner', 'advanced'] as const)
+    assert.ok(localPlan({ ...input, level, topic: 'Sketching' }).steps.length)
+  assert.equal(csvText([['=1+1', '  +2', 'Comma, "test"']]), `"'=1+1","'  +2","Comma, ""test"""`)
+})

@@ -70,6 +70,18 @@ export class Hub {
       throw error
     }
   }
+  session(digest: string): string | null {
+    const row = this.one(
+      `SELECT m.owner FROM signins s JOIN members m ON m.id=s.member
+   WHERE s.digest=? AND s.expires>? AND m.blocked=0
+   UNION ALL SELECT g.id FROM guests g WHERE g.id=? AND g.expires>? AND NOT EXISTS(SELECT 1 FROM members m WHERE m.owner=g.id)`,
+      digest,
+      Date.now(),
+      digest,
+      Date.now(),
+    )
+    return row ? String(row.owner) : null
+  }
   settings() {
     const r = required(this.one('SELECT * FROM preferences WHERE id=1'))
     return { platform: String(r.platform), maintenance: !!r.maintenance, passwordLength: Number(r.passwordLength) }

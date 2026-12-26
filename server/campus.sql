@@ -18,3 +18,9 @@ CREATE TABLE IF NOT EXISTS preferences (
  maintenance INTEGER NOT NULL DEFAULT 0, passwordLength INTEGER NOT NULL DEFAULT 12
 );
 INSERT OR IGNORE INTO preferences(id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS roadmaps (
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES guests(id) ON DELETE CASCADE,
+ created INTEGER NOT NULL, plan TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS roadmap_owner ON roadmaps(owner,created DESC);

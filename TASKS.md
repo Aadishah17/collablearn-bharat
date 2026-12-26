@@ -52,7 +52,7 @@ Track **Learn a New Skill**. Target freeze 29 December 2026 by 18:00 IST. The [o
 Compare the [original CollabLearn web features](https://github.com/Aadishah17/CollabLearn) with this independent implementation. Keep the original repository and checkpoint assets unchanged. Continue the central guest journey in all eleven languages. The broader campus runs with the Node server and SQLite.
 
 - [x] Optional accounts, private progress continuity, profile, preferences, sessions, avatar and deletion.
-- [ ] Custom roadmaps, timed sprints, nine study tools and contextual mentor with explicit Sarvam consent.
+- [x] Custom roadmaps, timed sprints, nine study tools and contextual mentor with explicit Sarvam consent.
 - [ ] Courses, authoring, reading, rich modules, external lessons, progress and sharing.
 - [ ] Teaching offers, learning requests, recommendations, availability, calendar, booking decisions, session resources, reviews and creator estimates.
 - [ ] Discussions, filters, tags, replies, reactions, profiles, contributors, notifications, messaging and peer video rooms.
