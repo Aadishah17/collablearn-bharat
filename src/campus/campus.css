@@ -837,3 +837,11 @@
 .campus .stat small {
   line-height: 1.4;
 }
+
+.campus .numbered {
+  list-style: decimal;
+  padding-left: 22px;
+}
+.numbered li {
+  margin-bottom: 10px;
+}

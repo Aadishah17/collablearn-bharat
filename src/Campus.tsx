@@ -5,6 +5,10 @@ import {
   BookOpen,
   Compass,
   LibraryBig,
+  Trophy,
+  BriefcaseBusiness,
+  Award,
+  Star,
   Shield,
   MessageSquareText,
   Mail,
@@ -29,6 +33,8 @@ import { Messages } from './campus/Messages'
 import { VideoCall } from './campus/VideoCall'
 import { canManage } from '../shared/campus'
 import { Admin, Service } from './campus/Administration'
+import { Discover, Achievements, DashboardSummary } from './campus/Explore'
+import { Membership, Payment } from './campus/Membership'
 import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
@@ -58,6 +64,12 @@ function Nav() {
   )
   entries.push(['community', 'Community', MessageSquareText], ['messages', 'Messages', Mail])
   if (canManage(me?.role)) entries.push(['admin', 'Administration', Shield])
+  entries.push(
+    ['achievements', 'Achievements', Award],
+    ['career', 'Career tracks', BriefcaseBusiness],
+    ['competitions', 'Competitions', Trophy],
+    ['get-premium', 'Membership', Star],
+  )
   if (me) entries.push(['notifications', 'Notifications', Bell])
   if (me) entries.push(['profile', 'My profile', UserRound])
   entries.push(['settings', 'Settings', Settings2])
@@ -150,6 +162,11 @@ function Shell() {
             <Route path="/status" element={<Service />} />
             <Route path="/admin/:section?" element={<Admin />} />
             <Route path="/dashboard" element={<Home />} />
+            <Route path="/achievements" element={<Achievements />} />
+            <Route path="/career/:slug?" element={<Discover career />} />
+            <Route path="/competitions/:slug?" element={<Discover />} />
+            <Route path="/get-premium" element={<Membership />} />
+            <Route path="/payment" element={<Payment />} />
             <Route path="/signup" element={<Access register />} />
             <Route path="/login" element={<Access />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -202,6 +219,7 @@ function Home() {
           )}
         </div>
       </section>
+      <DashboardSummary />
       <div className="cards">
         <Link className="panel stack card-link" to="/community">
           <MessageSquareText />
