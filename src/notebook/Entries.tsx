@@ -230,7 +230,7 @@ export function Narration({ entry, index, book }: { entry: Entry; index: number;
     </div>
   )
 }
-function Check({ book, entry, index, locate }: { index: number } & Study) {
+export function Check({ book, entry, index, locate }: { index: number } & Study) {
   const item = entry.questions[index]
   const [text, set] = useState('')
   const [attempt, show] = useState(item.attempt)

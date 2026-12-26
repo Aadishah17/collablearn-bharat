@@ -15,6 +15,7 @@ import {
   Plus,
   Share2,
   Trash2,
+  Eraser,
 } from 'lucide-react'
 import { tr, paths, titles, type Lang, type Skill, type Concept } from '../../shared/course'
 import { lesson } from '../../shared/lessons'
@@ -33,7 +34,7 @@ import { VoiceInput } from '../Voice'
 import { useDesk, useSend, Confirm, fileDownload } from '../campus/common'
 import { Heading, Sheet, words, type Close } from './shared'
 import { ReadingLink, Sources, SourceEditor, SourceView, type Locate } from './Sources'
-import { formats, Artifact, Citation, activityTitle, SaveEntry, Narration } from './Entries'
+import { Check as RecallCheck, formats, Artifact, Citation, activityTitle, SaveEntry, Narration } from './Entries'
 
 type Props = { book: Notebook; refresh: () => Promise<void> }
 type SourceModal = { show: Source; point?: Reference } | { edit?: Source; draft?: SourceDraft }
@@ -56,17 +57,28 @@ export function Workspace({ book, refresh }: Props) {
   const selected = book.sources.filter((s) => !excluded.has(s.id))
   const list = selectSources(selected)
   const practice = matchLesson(selected, book.language)
-  const signature = JSON.stringify([list, book.language])
+  const t = tr(book.language)
+  const [explain, mode] = useState(false)
+  const signature = JSON.stringify([list, book.language, explain])
   const [permission, allow] = useState('')
   const allowed = demo || signature === permission
   const { send, notice, busy } = useSend()
-  const [text, set] = useState('')
+  const [questionDraft, setQuestion] = useState('')
+  const [explanation, setExplanation] = useState('')
+  const text = explain ? explanation : questionDraft
+  const set = explain ? setExplanation : setQuestion
+  const minLength = explain ? 3 : 2
+  const sendLabel = explain ? t('Check explanation') : w('Send question')
   const [dictating, record] = useState(false)
   const locked = busy || dictating
   const conversation = book.entries.filter((e) => e.kind === 'ask')
   const latest = conversation.at(-1)
   const context =
-    latest && latest.language === book.language && JSON.stringify(latest.selected) === JSON.stringify(list)
+    latest &&
+    !latest.explain &&
+    !explain &&
+    latest.language === book.language &&
+    JSON.stringify(latest.selected) === JSON.stringify(list)
       ? latest.id
       : undefined
   const scroller = useRef<HTMLDivElement>(null)
@@ -96,7 +108,13 @@ export function Workspace({ book, refresh }: Props) {
     const question = kind === 'ask' ? text.trim() : undefined
     void send<Entry>(
       'books/' + book.id + '/generate',
-      { kind, selected: list, question, context: question ? context : undefined },
+      {
+        kind,
+        selected: list,
+        question,
+        context: question ? context : undefined,
+        explain: question && explain ? true : undefined,
+      },
       async (result) => {
         await refresh()
         if (question) {
@@ -116,7 +134,9 @@ export function Workspace({ book, refresh }: Props) {
         onChange={(e) => allow(e.target.checked ? signature : '')}
         disabled={locked}
       />
-      {w('Send selected passages, my question and the previous question on the same sources to Sarvam.')}
+      {explain
+        ? w('Send the selected passages and my explanation to Sarvam.')
+        : w('Send selected passages, my question and the previous question on the same sources to Sarvam.')}
     </label>
   )
   const props = { book, refresh }
@@ -157,34 +177,80 @@ export function Workspace({ book, refresh }: Props) {
         />
         <section className="nb-pane nb-chat">
           <div className="nb-pane-title row spread">
-            <h2>{w('Ask')}</h2>
+            <h2 className="sr-only">{w('Ask')}</h2>
+            <div className="row nb-choice">
+              <button
+                className="nb-toggle"
+                disabled={locked}
+                aria-pressed={!explain}
+                onClick={() => {
+                  mode(false)
+                  allow('')
+                }}
+              >
+                {t('Ask a question')}
+              </button>
+              <button
+                className="nb-toggle"
+                disabled={locked}
+                aria-pressed={explain}
+                onClick={() => {
+                  mode(true)
+                  allow('')
+                }}
+              >
+                {t('Explain')}
+              </button>
+            </div>
             {conversation.length ? (
               <Confirm
                 prompt={w('Remove all questions and answers?')}
                 action={() => void send('books/' + book.id + '/chat', null)}
               >
-                {w('Clear chat')}
+                <Eraser size={17} />
+                <span className="sr-only">{w('Clear chat')}</span>
               </Confirm>
             ) : (
-              <small className="row">
+              <small className="row nb-private">
                 <LockKeyhole size={14} />
                 {w('Private')}
               </small>
             )}
           </div>
           <div className="nb-chat-scroll" ref={scroller}>
-            {!conversation.length && (
-              <Welcome
-                book={book}
-                selected={selected}
-                practice={practice}
-                add={add}
-                fill={(question) => {
-                  set(question)
-                  input.current?.focus()
-                }}
-              />
-            )}
+            {!conversation.length &&
+              (!explain ? (
+                <Welcome
+                  book={book}
+                  selected={selected}
+                  practice={practice}
+                  add={add}
+                  fill={(question) => {
+                    set(question)
+                    input.current?.focus()
+                  }}
+                />
+              ) : (
+                <div className="nb-welcome">
+                  <img src="/mark.svg" width={52} height={52} alt="" />
+                  <div className="nb-name">{t('In your words')}</div>
+                  <p>
+                    {practice
+                      ? lesson(practice.id, book.language).ask
+                      : w('Explain this passage in your own words.')}
+                  </p>
+                  <b>{t('Assessment criteria')}</b>
+                  <p>
+                    {t('On track')} · {t('Misconception')} · {t('Missing')}
+                  </p>
+                  {practice && <small>{lesson(practice.id, book.language).criteria.join(' · ')}</small>}
+                  <small>
+                    {demo
+                      ? w('Demo finds matching text. No AI calls.')
+                      : w('Check every answer against the cited passage.')}
+                  </small>
+                </div>
+              ))}
             <div role="log" aria-label={w('Questions and answers')} aria-relevant="additions" className="nb-log">
               {conversation.map((entry) => (
                 <Response key={entry.id} book={book} entry={entry} locate={locate} />
@@ -195,7 +261,7 @@ export function Workspace({ book, refresh }: Props) {
             className="nb-composer"
             onSubmit={(e) => {
               e.preventDefault()
-              if (text.trim().length >= 2) create('ask')
+              if (text.trim().length >= minLength) create('ask')
             }}
           >
             {conversation.length > 0 && practice && (
@@ -209,14 +275,14 @@ export function Workspace({ book, refresh }: Props) {
                 disabled={locked}
                 rows={2}
                 maxLength={1200}
-                placeholder={w('Ask your sources')}
-                aria-label={w('Ask your sources')}
+                placeholder={explain ? t('Explain in your own words…') : w('Ask your sources')}
+                aria-label={explain ? t('Your explanation') : w('Ask your sources')}
                 value={text}
                 onChange={(e) => set(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault()
-                    if (text.trim().length >= 2) create('ask')
+                    if (text.trim().length >= minLength) create('ask')
                   }
                 }}
               />
@@ -226,9 +292,9 @@ export function Workspace({ book, refresh }: Props) {
                 </small>
                 <button
                   className="nb-send"
-                  disabled={locked || !allowed || !list.length || text.trim().length < 2}
-                  aria-label={w('Send question')}
-                  title={w('Send question')}
+                  disabled={locked || !allowed || !list.length || text.trim().length < minLength}
+                  aria-label={sendLabel}
+                  title={sendLabel}
                 >
                   <ArrowUp size={20} />
                 </button>
@@ -237,10 +303,11 @@ export function Workspace({ book, refresh }: Props) {
             {!busy && (
               <VoiceInput
                 notebook
-                id="pair"
+                key={String(explain)}
+                id={practice?.id ?? 'pair'}
                 l={book.language}
                 demo={demo}
-                asking
+                asking={!explain}
                 draft={text}
                 onText={set}
                 onBusy={record}
@@ -401,7 +468,8 @@ function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locat
         <>
           {entry.points.map((p, i) => (
             <div className="nb-answer" key={i}>
-              {!d && <h3>{p.heading}</h3>}
+              {(!d || entry.explain) && <h3>{p.heading}</h3>}
+              {p.claim && p.claim !== entry.question && <blockquote className="nb-quote">{p.claim}</blockquote>}
               <p className="nb-text">{p.text}</p>
               <Citation book={book} point={p} locate={locate} />
             </div>
@@ -412,6 +480,16 @@ function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locat
               {w('Listen')}
             </button>
           </div>
+          {entry.explain && (
+            <>
+              <p className="nb-quote">{entry.points[0].question}</p>
+              {entry.questions.length > 0 && (
+                <div className="nb-drill">
+                  <RecallCheck index={0} book={book} entry={entry} locate={locate} />
+                </div>
+              )}
+            </>
+          )}
           {playing && (
             <div className="stack">
               {entry.points.map((p, i) => (

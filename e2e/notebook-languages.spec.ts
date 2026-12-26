@@ -11,7 +11,9 @@ async function fits(page: Page) {
         'button, a, label, input[type=checkbox], h1,h2,h3,.nb-pane,.nb-sheet,.nb-layout',
       ),
     )
-      .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 3 && el.tagName !== 'H1')
+      .filter(
+        (el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 3 && !el.matches('.sr-only,.nb-left h1'),
+      )
       .map((el) => el.tagName + ' ' + el.className + ' ' + el.textContent?.slice(0, 25))
     return [document.documentElement.scrollWidth - innerWidth, ...failures]
   })

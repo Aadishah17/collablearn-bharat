@@ -40,12 +40,23 @@ function pauseOthers(player?: HTMLAudioElement) {
 
 type Dictation = Props & {
   notebook?: boolean
+  maxLength?: number
   asking: boolean
   draft: string
   onText: (s: string) => void
   onBusy: (busy: boolean) => void
 }
-export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy, notebook = false }: Dictation) {
+export function VoiceInput({
+  l,
+  demo,
+  id,
+  asking,
+  draft,
+  onText,
+  onBusy,
+  notebook = false,
+  maxLength = 1200,
+}: Dictation) {
   const t = tr(l)
   const [open, setOpen] = useState(false)
   const [allowed, setAllowed] = useState(false)
@@ -57,7 +68,7 @@ export function VoiceInput({ l, demo, id, asking, draft, onText, onBusy, noteboo
   }, [task.busy, onBusy])
   function insert(s: string, from: 'fixture' | 'saaras') {
     const combined = draft.trim() ? draft.trimEnd() + ' ' + s : s
-    if (combined.length > (notebook && !asking ? 8000 : 1200)) throw Error('length')
+    if (combined.length > maxLength) throw Error(maxLength === 1200 ? 'length' : 'large')
     onText(combined)
     setSource(from)
     setOpen(false)

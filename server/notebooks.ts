@@ -40,8 +40,11 @@ const action = z
     kind: z.enum(activities),
     question: paragraph(1200, 2).optional(),
     context: id.optional(),
+    explain: z.literal(true).optional(),
   })
-  .refine((d) => (d.kind === 'ask' ? !!d.question : !d.question && !d.context))
+  .refine((d) =>
+    d.kind === 'ask' ? !!d.question && !(d.explain && d.context) : !d.question && !d.context && !d.explain,
+  )
 const bookFields = `SELECT b.id,b.title,b.created,b.updated,b.language,b.starred,(SELECT COUNT(*) FROM sources WHERE book=b.id) sourceCount,(SELECT COUNT(*) FROM memos WHERE book=b.id) noteCount FROM notebooks b WHERE owner=?`
 function consent(req: Request) {
   guard(req.get('X-Consent') === 'yes', 403, 'consent')
@@ -265,7 +268,10 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
     if (data.context) {
       const prior = entry(h, b.id, data.context).value
       guard(
-        prior.kind === 'ask' && JSON.stringify(prior.selected) === JSON.stringify(selectSources(docs)),
+        prior.kind === 'ask' &&
+          !prior.explain &&
+          prior.language === b.language &&
+          JSON.stringify(prior.selected) === JSON.stringify(selectSources(docs)),
         409,
         'conflict',
       )
@@ -283,6 +289,7 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
       data.question ?? '',
       previous,
       signal(res),
+      data.explain,
     )
     if (res.destroyed) return
     guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
@@ -332,7 +339,7 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
     const b = privateBook(h, res, req.params.book)
     const { value, answers } = entry(h, b.id, req.params.entry)
     const { index, answer } = z.strictObject({ index: z.int().min(0).max(5), answer: line(80) }).parse(req.body)
-    guard(value.kind === 'quiz' && value.questions[index] && answers[index], 400, 'invalid')
+    guard((value.kind === 'quiz' || value.explain) && value.questions[index] && answers[index], 400, 'invalid')
     const attempt = { passed: answer.normalize() === answers[index].normalize(), answer, expected: answers[index] }
     value.questions[index].attempt = attempt
     h.run('UPDATE study_entries SET payload=? WHERE id=? AND book=?', JSON.stringify(value), value.id, b.id)

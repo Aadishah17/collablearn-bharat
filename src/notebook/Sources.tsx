@@ -202,6 +202,7 @@ export function SourceEditor({
         </div>
         {!busy && !task.busy && (
           <VoiceInput
+            maxLength={8000}
             notebook
             id="pair"
             l={l}

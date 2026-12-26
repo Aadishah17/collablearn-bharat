@@ -28,7 +28,7 @@ export interface Source extends SourceDraft {
 }
 export type Selected = Pick<Source, 'id' | 'revision'>
 export type Reference = Selected & { start: number; end: number; quote: string; passage: number }
-export type Point = { heading: string; text: string; question: string; ref: Reference }
+export type Point = { claim?: string; heading: string; text: string; question: string; ref: Reference }
 export interface Recall {
   prompt: string
   alternatives: string[]
@@ -39,6 +39,7 @@ export interface Entry {
   kind: Activity
   question: string
   language: Lang
+  explain?: true
   mode: 'demo' | 'live'
   created: number
   points: Point[]

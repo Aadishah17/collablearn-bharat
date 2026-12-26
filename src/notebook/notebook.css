@@ -946,3 +946,41 @@
     text-wrap: wrap;
   }
 }
+
+.nb-choice {
+  gap: 3px;
+}
+.nb-chat .nb-pane-title > .link {
+  min-width: 38px;
+}
+.nb-quote {
+  padding: 12px 15px;
+  border-inline-start: 3px solid var(--accent);
+  color: var(--accent);
+  background: var(--wash);
+  border-radius: 0 8px 8px 0;
+  font-weight: 630;
+}
+.nb-drill {
+  padding: 18px;
+  border-radius: 15px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.nb-answer blockquote {
+  margin-block: 9px;
+}
+@media (max-width: 600px) {
+  .nb-chat .nb-pane-title {
+    padding: 8px 10px;
+    min-height: 52px;
+  }
+  .nb-private {
+    display: none;
+  }
+  .nb-choice .nb-toggle {
+    padding: 5px 9px;
+    font-size: 0.82rem;
+    min-height: 36px;
+  }
+}
