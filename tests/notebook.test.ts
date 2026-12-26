@@ -282,3 +282,57 @@ test('importing classroom notes is consented, atomic and moves with a new accoun
   await ok(other, 'state')
   await ok(other, 'hub/reading/' + id, undefined, 404)
 })
+
+test('the starter question gets a native-language subject only with the selected matching lesson, including when phrased without its subject', async (t) => {
+  const requests: { question: string; studyPrompt?: string }[] = []
+  const { request } = await serve(t, {
+    transport: async (_url, init) => {
+      requests.push(JSON.parse(JSON.parse(String(init.body)).messages[1].content))
+      return Response.json({
+        choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ points: [] }) } }],
+      })
+    },
+  })
+  const { id } = await ok(request, 'hub/books/sample', { skill: 'dsa', language: 'mr' }, 201)
+  const path = 'hub/books/' + id
+  const b: Notebook = await ok(request, path)
+  const question = lesson('pair', 'mr').ask
+  for (const source of b.sources.slice(0, 2)) {
+    const result = await post(request, path + '/generate', {
+      kind: 'ask',
+      question,
+      selected: [{ id: source.id, revision: source.revision }],
+    })
+    assert.equal(result.points.length, 0)
+  }
+  assert.equal(requests[0].question, question)
+  assert.match(requests[0].studyPrompt ?? '', /दोन पॉइंटर्स/)
+  assert.equal(requests[1].studyPrompt, undefined)
+})
+
+import { Sarvam } from '../server/sarvam.ts'
+test('source tutor rejects generic response templates and wrong scripts, but accepts technical terms in local prose', async () => {
+  let point = { passage: 1, text: 'Explanation 1', heading: 'Heading 1', question: 'Question 1' }
+  const ai = new Sarvam('synthetic-placeholder', async () =>
+    Response.json({
+      choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ points: [point] }) } }],
+    }),
+  )
+  for (const l of languages) {
+    const sources = starter('dsa', l).sources.map((s, i) => ({ ...s, id: String(i), revision: 1, created: 0 }))
+    const ask = () => generate(ai, sources, 'ask', l, lesson('pair', l).ask, '', AbortSignal.timeout(4000))
+    point = { passage: 1, text: 'Explanation 1', heading: 'Heading 1', question: 'Question 1' }
+    await assert.rejects(ask, /response/)
+    const other = lesson('pair', l === 'en' ? 'mr' : 'en')
+    point = {
+      passage: 1,
+      text: other.failure.replace(/[a-zA-Z]/g, l === 'en' ? '' : 'a'),
+      heading: 'L',
+      question: other.ask,
+    }
+    await assert.rejects(ask, /response/)
+    const unit = lesson('pair', l)
+    point = { passage: 1, text: unit.body, heading: 'L', question: unit.nextQuestion }
+    assert.equal((await ask()).entry.points[0].text, unit.body)
+  }
+})

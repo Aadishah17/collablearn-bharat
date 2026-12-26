@@ -113,3 +113,64 @@ test('Sarvam teach-back evaluates the quoted claim. Fabricated claims and refere
   assert.equal(none.questions.length, 0)
   assert.equal((await ok(request, path)).entries.length, 2)
 })
+
+test('selected ordered-search lessons keep the prerequisite authoritative even when a provider returns a false endorsement', async (t) => {
+  let reply: object = {}
+  let provider = ''
+  const { request } = await serve(t, {
+    transport: async (_url, init) => {
+      provider = JSON.parse(String(init.body)).response_format.json_schema.name
+      return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(reply) } }] })
+    },
+  })
+  const { id } = await ok(request, 'hub/books/sample', { skill: 'dsa', language: 'mr' }, 201)
+  const path = 'hub/books/' + id
+  const book: Notebook = await ok(request, path)
+  const question = sampleClaim('pair', 'mr')
+  const unit = lesson('pair', 'mr')
+  const data = { kind: 'ask', question, explain: true, selected: selectSources(book.sources) }
+  const run = async () => (await send(request, path + '/generate', data)) as Entry
+  reply = {
+    points: [
+      {
+        claim: question,
+        verdict: 'supported',
+        passage: 1,
+        text: unit.body,
+        question: "'explanation': 'चढता क्रम', 'followup': '",
+      },
+    ],
+  }
+  const fallback = await run()
+  assert.equal(provider, 'source_followup')
+  assert.equal(fallback.mode, 'rule')
+  assert.equal(fallback.aiQuestion, undefined)
+  assert.equal(fallback.points[0].heading, tr('mr')('Misconception'))
+  assert.equal(fallback.points[0].text, unit.failure)
+  assert.equal(fallback.points[0].question, unit.nextQuestion)
+  assert.equal(fallback.points[1].text, unit.counterexample)
+  assert.ok(excerpt(book.sources[1], fallback.points[0].ref))
+  const prompt = 'चुकीच्या क्रमामुळे कोणती जोडी सुटू शकते?'
+  reply = { question: prompt }
+  const guided = await run()
+  assert.equal(guided.aiQuestion, true)
+  assert.equal(guided.points[0].question, prompt)
+  assert.equal(guided.questions.length, 1)
+  reply = { points: [] }
+  const unmatched = await send(request, path + '/generate', { ...data, selected: data.selected.slice(0, 1) })
+  assert.equal(provider, 'source_feedback')
+  assert.equal(unmatched.mode, 'live')
+  assert.deepEqual(unmatched.points, [])
+  reply = {
+    points: [
+      {
+        claim: question,
+        verdict: 'conflict',
+        passage: 1,
+        text: unit.body,
+        question: "'explanation': 'चढता क्रम', 'followup': 'का?'",
+      },
+    ],
+  }
+  await send(request, path + '/generate', { ...data, selected: data.selected.slice(0, 1) }, 502)
+})

@@ -7,6 +7,7 @@ test('Marathi demo starts in the notebook and ends with mastery and a private pe
   await b('प्रश्न पाठवा').click()
   await expect(page.getByRole('log')).toContainText('array')
   await page.getByRole('button', { name: /वर्गात सराव करा/ }).click({ timeout: 3500 })
+  await expect(page).toHaveURL(/\/class\/pair$/)
   await b('आवाज वापरा').click()
   await b('नमुना मजकूर वापरा').click()
   await expect(page.getByLabel('तुमचे स्पष्टीकरण')).toHaveValue('दोन पॉइंटर्स कोणत्याही array वर चालतात.')

@@ -40,7 +40,8 @@ export interface Entry {
   question: string
   language: Lang
   explain?: true
-  mode: 'demo' | 'live'
+  mode: 'demo' | 'live' | 'rule'
+  aiQuestion?: true
   created: number
   points: Point[]
   selected: Selected[]
@@ -116,7 +117,13 @@ export function toMarkdown(b: Notebook, entry: Entry) {
   return [
     '# ' + b.title,
     entry.question || entry.kind,
-    entry.mode === 'live' ? 'Sarvam 105B' : 'Local demo',
+    entry.mode === 'rule'
+      ? entry.aiQuestion
+        ? 'Lesson rule · Sarvam 105B follow-up'
+        : 'Lesson rule · Local follow-up'
+      : entry.mode === 'live'
+        ? 'Sarvam 105B'
+        : 'Local demo',
     ...entry.points.map((p, i) => '## ' + pointText(p) + ' [' + (i + 1) + ']'),
     '---',
     ...refs,

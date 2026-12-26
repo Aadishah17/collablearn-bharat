@@ -462,7 +462,8 @@ function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locat
       <p className="nb-question nb-text">{entry.question}</p>
       <small className="row">
         <img src="/mark.svg" width={22} height={22} alt="" />
-        {d ? w('Local demo') : 'Sarvam 105B'} · {entry.selected.length} {w('Sources')}
+        {d ? w('Local demo') : entry.mode === 'rule' ? w('Lesson rule') : 'Sarvam 105B'} · {entry.selected.length}{' '}
+        {w('Sources')}
       </small>
       {!entry.points.length ? (
         <p>{w('I could not find enough evidence in these sources. Try another question or add a source.')}</p>
@@ -484,7 +485,12 @@ function Response({ entry, book, locate }: { entry: Entry; book: Notebook; locat
           </div>
           {entry.explain && (
             <>
-              <p className="nb-quote">{entry.points[0].question}</p>
+              <p className="nb-quote">
+                {entry.mode === 'rule' && (
+                  <small>{entry.aiQuestion ? 'Sarvam 105B' : w('Local follow-up')} · </small>
+                )}
+                {entry.points[0].question}
+              </p>
               {entry.questions.length > 0 && (
                 <div className="nb-drill">
                   <RecallCheck index={0} book={book} entry={entry} locate={locate} />
