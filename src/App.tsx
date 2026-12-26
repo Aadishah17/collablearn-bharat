@@ -25,7 +25,11 @@ import { names, nextConcept, paths, titles, tr, type Profile, type State } from 
 
 import { label } from './campus/labels'
 const Campus = lazy(() => import('./Campus'))
-const campusPaths = new Set('campus login courses modules signup profile settings ai-learning'.split(' '))
+const campusPaths = new Set(
+  'campus login browse-skills teach skill-recommendations calendar book-session skill-sessions courses modules signup profile settings ai-learning'.split(
+    ' ',
+  ),
+)
 export function App() {
   const state = useQuery({ queryKey: ['state'], queryFn: ({ signal }) => api<State>('state', undefined, signal) })
   useEffect(() => {

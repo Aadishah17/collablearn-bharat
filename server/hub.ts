@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite'
 import type { Response, Router } from 'express'
 import { z } from 'zod'
@@ -81,6 +82,27 @@ export class Hub {
       Date.now(),
     )
     return row ? String(row.owner) : null
+  }
+  blocked(a: string, b: string) {
+    return !!this.one(
+      'SELECT 1 FROM blocked_pairs WHERE (member=? AND peer=?) OR (member=? AND peer=?)',
+      a,
+      b,
+      b,
+      a,
+    )
+  }
+  notify(member: string, actor: string, event: string, path: string) {
+    if (member === actor || this.blocked(member, actor)) return
+    this.run(
+      'INSERT INTO notices(id,member,actor,event,path,created) VALUES(?,?,?,?,?,?)',
+      randomUUID(),
+      member,
+      actor,
+      event,
+      path,
+      Date.now(),
+    )
   }
   settings() {
     const r = required(this.one('SELECT * FROM preferences WHERE id=1'))

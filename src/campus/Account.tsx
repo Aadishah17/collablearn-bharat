@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { ArrowRight, CheckCircle, LockKeyhole, Shield, UserRound } from 'lucide-react'
+import { MySkills } from './Market'
 import { Theme } from '../Setup'
 import { Avatar, Title, useSend, useDesk, guestDone, loginDone, readForm, SignIn } from './common'
 
@@ -263,6 +264,21 @@ export function ProfilePage() {
           </aside>
         </div>
       </div>
+      <div className="row wrap spread">
+        <h2>My skills</h2>
+        <div className="row wrap">
+          <Link className="outline" to="/teach">
+            Offer a skill
+          </Link>
+          <Link className="outline" to="/browse-skills">
+            Learning goals
+          </Link>
+          <Link className="outline" to="/calendar">
+            Availability
+          </Link>
+        </div>
+      </div>
+      <MySkills />
     </>
   )
 }

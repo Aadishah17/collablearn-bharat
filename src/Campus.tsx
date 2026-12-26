@@ -5,6 +5,9 @@ import {
   BookOpen,
   Compass,
   LibraryBig,
+  Search,
+  CalendarDays,
+  GraduationCap,
   BookCopy,
   NotebookPen,
   Menu,
@@ -15,6 +18,8 @@ import {
 import { type State, tr } from '../shared/course'
 import { Brand, Mode, Theme, usePageLanguage } from './Setup'
 import { Catalog, ModuleEditor, Viewer, CoursePlayer } from './campus/Library'
+import { Market, Teach, Booking } from './campus/Market'
+import { Calendar, MySessions, SessionPage } from './campus/Calendar'
 import { Studio, Mentor } from './campus/Studio'
 import { Access, ProfilePage, Settings } from './campus/Account'
 import { DeskContext, Avatar, Title, useDesk, useSend, loginDone, type Desk } from './campus/common'
@@ -37,6 +42,11 @@ function Nav() {
     ['ai-learning', 'Study studio', LibraryBig],
   ]
   entries.push(['courses', 'Courses', BookCopy], ['modules', 'Modules', NotebookPen])
+  entries.push(
+    ['browse-skills', 'Find skills', Search],
+    ['teach', 'Teach', GraduationCap],
+    ['calendar', 'Calendar', CalendarDays],
+  )
   if (me) entries.push(['profile', 'My profile', UserRound])
   entries.push(['settings', 'Settings', Settings2])
   return (
@@ -111,6 +121,13 @@ function Shell() {
             <Route path="/modules/create" element={<ModuleEditor />} />
             <Route path="/modules/:id" element={<ModuleEditor />} />
             <Route path="/modules/:id/view" element={<Viewer />} />
+            <Route path="/browse-skills" element={<Market />} />
+            <Route path="/skill-recommendations" element={<Market recommended />} />
+            <Route path="/teach" element={<Teach />} />
+            <Route path="/book-session" element={<Booking />} />
+            <Route path="/calendar" element={<Calendar />} />
+            <Route path="/skill-sessions" element={<MySessions />} />
+            <Route path="/skill-sessions/:id" element={<SessionPage />} />
             <Route path="/signup" element={<Access register />} />
             <Route path="/login" element={<Access />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -164,6 +181,11 @@ function Home() {
         </div>
       </section>
       <div className="cards">
+        <Link className="panel stack card-link" to="/browse-skills">
+          <Search />
+          <h2>{w('Find skills')}</h2>
+          <p>Compare mentors or publish a learning goal.</p>
+        </Link>
         <Link className="panel stack card-link" to="/courses">
           <BookCopy />
           <h2>{w('Courses')}</h2>

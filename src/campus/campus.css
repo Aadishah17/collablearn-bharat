@@ -665,3 +665,76 @@
     max-height: none;
   }
 }
+
+.campus .preserve {
+  white-space: pre-wrap;
+}
+.campus .hours {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: minmax(65px, 1fr) repeat(2, minmax(0, 1.5fr));
+}
+.campus .hours select {
+  padding: 7px;
+}
+.schedule {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.schedule.single {
+  display: block;
+}
+.schedule button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  gap: 4px;
+  padding: 8px;
+  min-height: 88px;
+  min-width: 0;
+}
+.schedule button:hover,
+.schedule button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.schedule button span {
+  border-radius: 40px;
+  background: #086a5f;
+  color: white;
+  padding: 2px 7px;
+  font-size: 0.8rem;
+}
+.schedule button i {
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--ochre);
+}
+.booking {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.campus input[type='range'] {
+  padding: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 510px) {
+  .schedule {
+    gap: 3px;
+  }
+  .schedule button {
+    padding: 6px 1px;
+    font-size: 0.9rem;
+  }
+  .schedule small {
+    font-size: 0.68rem;
+  }
+}
