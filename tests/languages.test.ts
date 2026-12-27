@@ -334,6 +334,8 @@ test('sorting first, sorting twice and unrelated negation do not mean the same t
   ])
     assert.ok(deniesOrder(claim), claim)
   for (const claim of [
+    'If the input is already sorted, there is no need to sort it.',
+    'No need to sort it, if the input is already sorted.',
     'I do not agree that there is no need to sort the array.',
     'It is not true that there is no need to sort the array.',
     'There is no need to sort an already sorted array.',
@@ -347,4 +349,72 @@ test('sorting first, sorting twice and unrelated negation do not mean the same t
     'Kisi bhi array par ye rule nahi chalega. Input sorted hona chahiye.',
   ])
     assert.equal(deniesOrder(claim), false, claim)
+})
+
+test('a conditional pointer move cannot excuse an explicit sorting denial', () => {
+  for (const [l, denial, sorted, move] of [
+    [
+      'en',
+      'There is no need to sort.',
+      'The array is already sorted.',
+      'If the sum is too small, move the left pointer because even the largest partner is insufficient.',
+    ],
+    [
+      'hi',
+      'array को सॉर्ट करने की जरूरत नहीं है।',
+      'यह array पहले से बढ़ते क्रम में है।',
+      'अगर योग कम हो तो बाएँ पॉइंटर को बढ़ाएँ क्योंकि दाईं ओर सबसे बड़ी संख्या है।',
+    ],
+    [
+      'mr',
+      'सॉर्ट करण्याची गरज नाही.',
+      'हा array आधीच चढत्या क्रमात आहे.',
+      'जर बेरीज कमी असेल तर डावा पॉइंटर हलवा कारण उजवीकडे सर्वात मोठी संख्या आहे.',
+    ],
+  ] as const) {
+    const claim = denial + ' ' + move
+    assert.equal(deniesOrder(denial.slice(0, -1) + ', ' + move), true, claim)
+    assert.equal(deniesOrder(claim), true, claim)
+    assert.equal(demoAssess('pair', l, claim).evidenceStatus, 'incorrect', claim)
+    const qualified = sorted + ' ' + claim
+    assert.equal(deniesOrder(qualified), false, qualified)
+    assert.equal(demoAssess('pair', l, qualified).evidenceStatus, 'correct', qualified)
+  }
+})
+
+test('comparisons with the target distinguish the two pointer moves in both directions', () => {
+  for (const [l, low, high, left, right] of [
+    [
+      'en',
+      'In a sorted array, move the left pointer when sum < target even with the largest partner.',
+      'In a sorted array, move the right pointer when sum > target even with the smallest partner.',
+      'left pointer',
+      'right pointer',
+    ],
+    [
+      'en',
+      'In a sorted array, move the left pointer when the sum is less than the target even with the largest partner.',
+      'In a sorted array, move the right pointer when the sum is greater than the target even with the smallest partner.',
+      'left pointer',
+      'right pointer',
+    ],
+    [
+      'hi',
+      'बढ़ते क्रम में सबसे बड़ी संख्या के साथ भी योग लक्ष्य से कम हो तो बाएँ पॉइंटर को बढ़ाएँ।',
+      'बढ़ते क्रम में सबसे छोटी संख्या के साथ भी योग लक्ष्य से अधिक हो तो दाएँ पॉइंटर को हटाएँ।',
+      'बाएँ पॉइंटर',
+      'दाएँ पॉइंटर',
+    ],
+    [
+      'mr',
+      'चढत्या क्रमात सर्वात मोठ्या संख्येसोबतही बेरीज लक्ष्यापेक्षा कमी असेल तर डावा पॉइंटर हलवा.',
+      'चढत्या क्रमात सर्वात लहान संख्येसोबतही बेरीज लक्ष्यापेक्षा जास्त असेल तर उजवा पॉइंटर हलवा.',
+      'डावा पॉइंटर',
+      'उजवा पॉइंटर',
+    ],
+  ] as const) {
+    for (const claim of [low, high]) assert.equal(demoAssess('pair', l, claim).evidenceStatus, 'correct', claim)
+    for (const claim of [low.replace(left, right), high.replace(right, left)])
+      assert.equal(demoAssess('pair', l, claim).evidenceStatus, 'incorrect', claim)
+  }
 })

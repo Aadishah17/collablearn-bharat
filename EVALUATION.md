@@ -27,7 +27,9 @@ The revised rubric used 12,233 of the 18,817 reported tokens. It selected ten or
 
 ### Offline replay after the rerun
 
-A [server rule](server/checks.ts) now marks the order criterion wrong for explicit claims that the search works on any array. We [replayed the 24 stored decisions](tests/benchmark.test.ts) through that rule. Only cases 4 and 14 changed, both from partial to incorrect. That yields **16/24 on replay**. No new model call was made, the saved results still show 14 matches and the rule does not rewrite the generated prose. This was developed against known examples. Quotation, negation and novel phrasing can still cause mistakes.
+A [server rule](server/checks.ts) now marks the order criterion wrong for explicit claims that the search works on any array. We [replayed the 24 stored decisions](tests/benchmark.test.ts) through that rule. Only cases 4 and 14 changed labels, both from partial to incorrect. That yields **16/24 on replay**. The stored live results still show 14 matches.
+
+On 27 December we also checked the feedback a learner sees when the model overlooks the order error. On replay, cases 4, 14 and 15 use the labeled lesson correction and follow-up. Case 15 already had an incorrect label. The other 21 explanations and questions matched the saved text. A [mocked browser check](e2e/adapter.spec.ts) verifies that the correction on screen is also the text sent for speech. Neither check used new model calls. This was developed against known examples. Quotation, negation and novel phrasing can still cause mistakes.
 
 The later [language review](LANGUAGE_REVIEW.md) changed the trusted lesson text used in some prompts. The two live observations remain historical snapshots. The refreshed demo run below uses the reviewed lesson text. All 48 offline classifications matched the prior demo run.
 

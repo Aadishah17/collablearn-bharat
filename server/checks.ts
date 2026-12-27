@@ -27,7 +27,7 @@ const anyOrder =
 // Veto only explicit denials. A question or a counterclaim is not evidence against the learner.
 export function deniesOrder(text: string) {
   const s = text.toLowerCase().normalize()
-  if (conditional.test(s) && ordered.test(s)) return false
+  if (s.split(/[.,।;!\n]/u).some((part) => conditional.test(part) && ordered.test(part))) return false
   if (
     /[?？“”"]|\b(?:false|incorrect|myth|wrong|but|unless|cannot|never|fails?|hash map|brute force)\b|needs? (?:a )?sorted|चुकीच|गलत/.test(
       s,

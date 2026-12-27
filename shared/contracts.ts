@@ -24,6 +24,7 @@ export const feedback = z.strictObject({
   correctElements: points,
   misconceptions: points,
   missingPrerequisites: points,
+  lessonRuleLabel: phrase.optional(),
   explanation: z.string().trim().min(1).max(750),
   counterexample: phrase,
   nextQuestion: phrase,

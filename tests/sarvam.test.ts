@@ -73,6 +73,7 @@ test('mocked live chat, voice and editable transcript follow current public cont
   assert.equal(review.probe, 'core')
   assert.deepEqual(review.feedback.rubricCriteria, lesson('pair', 'mr').criteria)
   assert.equal(review.feedback.explanation, judged.explanation)
+  assert.equal(review.feedback.lessonRuleLabel, undefined)
   assert.equal(review.feedback.evidenceStatus, 'incorrect')
   assert.deepEqual(review.feedback.studentClaims, [input.text])
   assert.deepEqual(review.feedback.misconceptions, ['हा नियम कोणत्याही array वर चालतो.'])
@@ -131,7 +132,15 @@ test('the server derives the evidence label and the exact quote without trusting
 })
 
 test('explicit claims of arbitrary order cannot earn the order criterion or a movement check', async (t) => {
-  const { request } = await serve(t, { transport: async () => chat({ ...judged, first: 'met' }) })
+  const { request } = await serve(t, {
+    transport: async () =>
+      chat({
+        ...judged,
+        first: 'met',
+        explanation: 'Any array works.',
+        nextQuestion: 'Why would you skip sorting?',
+      }),
+  })
   for (const text of [
     input.text,
     'Any array works with this pair-sum rule.',
@@ -142,6 +151,9 @@ test('explicit claims of arbitrary order cannot earn the order criterion or a mo
     const { feedback, probe } = await (await request('assess', { conceptId: 'pair', text })).json()
     assert.equal(feedback.evidenceStatus, 'incorrect', text)
     assert.equal(probe, 'core')
+    assert.equal(feedback.lessonRuleLabel, 'धड्यातील नियम')
+    assert.equal(feedback.explanation, lesson('pair', 'mr').failure)
+    assert.equal(feedback.nextQuestion, lesson('pair', 'mr').nextQuestion)
     assert.ok(feedback.missingPrerequisites.includes(feedback.rubricCriteria[0]))
     assert.equal(feedback.correctElements.length, 0)
     assert.match(feedback.counterexample, /\[4, 1, 5, 3\]/)

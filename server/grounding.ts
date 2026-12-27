@@ -18,9 +18,21 @@ import { deniesOrder } from './checks.ts'
 import { Fault } from './fault.ts'
 type Candidate = { source: Source; ref: Reference; score: number }
 const ignored = new Set(
-  'what about tell these there why where would should which does how have when this those with learn some from explain please and the for can not are use more show who will give these answer could need any how know also each क्या में क्यों कैसे मुझे बताओ और है आहे हे का काय कसे कोण'.split(
-    ' ',
-  ),
+  [
+    'what about tell these there why where would should which does how have when this those with learn some from explain please and the for can not are use more show who will give answer could need any know also each',
+    'क्या में क्यों कैसे मुझे बताओ और है हैं की के का किस को से पर यह कौन',
+    'आहे आहेत हे काय कसे कोण कोणता कोणती आणि मला सांगा',
+    'எது என்ன எப்படி எந்த ஏன் ஒரு',
+    'ఏది ఏమిటి ఎలా ఎందుకు',
+    'কী কি আছে কেন এবং',
+    'છે કઈ શું કેવી રીતે અને',
+    'ಯಾವುದು ಏನು ಹೇಗೆ ಮತ್ತು',
+    'ഏതാണ് എന്താണ് എങ്ങനെ',
+    'ਹੈ ਹਨ ਦਾ ਦੀ ਦੇ ਕੀ ਕਿਵੇਂ ਅਤੇ',
+    'କଣ କିପରି ଏବଂ ଅଛି',
+  ]
+    .join(' ')
+    .split(' '),
 )
 function tokens(value: string) {
   return [
@@ -78,7 +90,7 @@ export function segments(source: Source): Reference[] {
 function wordMatch(word: string, text: string) {
   if (/[a-z0-9]/iu.test(word))
     return new RegExp('(?:^|[^a-z0-9_])' + word + '(?:s|es|ed|ing)?(?:[^a-z0-9_]|$)', 'iu').test(text)
-  return text.includes(word)
+  return word.length <= 2 ? termParts(text, word).length > 1 : text.includes(word)
 }
 export function retrieve(sources: Source[], question: string) {
   const keys = tokens(question)

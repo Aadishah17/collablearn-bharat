@@ -222,6 +222,7 @@ export function Classroom({ p, reload, state }: { p: Profile; reload: () => Prom
                   </p>
                 )}
                 <div>
+                  {f.lessonRuleLabel && <b>{f.lessonRuleLabel}</b>}
                   <p>{f.explanation}</p>
                   <Listen text={f.explanation} id={conceptId} l={l} demo={demo} feedback />
                 </div>

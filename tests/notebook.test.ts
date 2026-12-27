@@ -375,6 +375,43 @@ test('a summary request about an unsupported topic does not return unrelated les
   }
 })
 
+test('particles and parts of longer words do not count as source evidence across languages', async () => {
+  const questions = {
+    en: ['What is the capital of India?', 'The capital of India is New Delhi.'],
+    hi: ['भारत की राजधानी क्या है?', 'भारत की राजधानी नई दिल्ली है।'],
+    mr: ['भारताची राजधानी कोणती आहे?', 'भारताची राजधानी नवी दिल्ली आहे.'],
+    ta: ['இந்தியாவின் தலைநகரம் எது?', 'இந்தியாவின் தலைநகரம் புது தில்லி.'],
+    te: ['భారతదేశ రాజధాని ఏది?', 'భారతదేశ రాజధాని న్యూఢిల్లీ.'],
+    bn: ['ভারতের রাজধানী কী?', 'ভারতের রাজধানী নয়াদিল্লি।'],
+    gu: ['ભારતની રાજધાની કઈ છે?', 'ભારતની રાજધાની નવી દિલ્હી છે.'],
+    kn: ['ಭಾರತದ ರಾಜಧಾನಿ ಯಾವುದು?', 'ಭಾರತದ ರಾಜಧಾನಿ ನವದೆಹಲಿ.'],
+    ml: ['ഇന്ത്യയുടെ തലസ്ഥാനം ഏതാണ്?', 'ഇന്ത്യയുടെ തലസ്ഥാനം ന്യൂഡൽഹിയാണ്.'],
+    pa: ['ਭਾਰਤ ਦੀ ਰਾਜਧਾਨੀ ਕੀ ਹੈ?', 'ਭਾਰਤ ਦੀ ਰਾਜਧਾਨੀ ਨਵੀਂ ਦਿੱਲੀ ਹੈ।'],
+    or: ['ଭାରତର ରାଜଧାନୀ କ’ଣ?', 'ଭାରତର ରାଜଧାନୀ ନୂଆଦିଲ୍ଲୀ।'],
+  }
+  for (const l of languages) {
+    const [question, text] = questions[l]
+    const ask = async (sources: Source[]) =>
+      (await generate(undefined, sources, 'ask', l, question, '', AbortSignal.timeout(4000))).entry.points
+    for (const skill of ['dsa', 'python', 'web'] as const) {
+      const sources = starter(skill, l).sources.map((s, i) => ({ ...s, id: String(i), revision: 1, created: 0 }))
+      assert.deepEqual(await ask(sources), [], l + ' ' + skill)
+    }
+    const source: Source = {
+      title: 'Study notes',
+      kind: 'text',
+      text,
+      id: '1',
+      revision: 1,
+      created: 0,
+    }
+    assert.ok(
+      (await ask([source])).some((p) => p.ref.quote === text && excerpt(source, p.ref)),
+      l,
+    )
+  }
+})
+
 test('source tutor rejects generic response templates and wrong scripts, but accepts technical terms in local prose', async () => {
   let point = { passage: 1, text: 'Explanation 1', heading: 'Heading 1', question: 'Question 1' }
   const ai = new Sarvam('synthetic-placeholder', async () =>

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { withClassroom } from './server'
+import { lesson } from '../shared/lessons'
 
 const chat = (value: unknown) =>
   Response.json({ choices: [{ message: { content: JSON.stringify(value) }, finish_reason: 'stop' }] })
@@ -12,13 +13,13 @@ test('mock provider through the live server · editable Marathi audio, rate reco
   const transcript = 'दोन पॉइंटर्स ' + quote + '.'
   const audio = 'public/spoken/mr-example.wav'
   const attempts: string[] = []
-  let plays = 0
+  const spoken: string[] = []
   await withClassroom(
     async (url, init) => {
       const path = new URL(url).pathname
       if (path === '/speech-to-text') return Response.json({ transcript })
       if (path === '/text-to-speech') {
-        plays++
+        spoken.push(JSON.parse(String(init.body)).text)
         return Response.json({ audios: [readFileSync(audio).toString('base64')] })
       }
       const req = JSON.parse(String(init.body))
@@ -31,7 +32,7 @@ test('mock provider through the live server · editable Marathi audio, rate reco
         first: 'met',
         second: 'missing',
         third: 'missing',
-        explanation: 'या शोधासाठी चढता क्रम हवा.',
+        explanation: 'होय, कोणताही क्रम चालतो.',
         nextQuestion: 'पहिल्या पावलात काय वगळता येईल?',
       })
     },
@@ -55,7 +56,10 @@ test('mock provider through the live server · editable Marathi audio, rate reco
       await expect(page.getByRole('alert')).toContainText('एक मिनिट')
       await expect(draft).toHaveValue(edit)
       await assess.click()
-      await expect(page.getByText('या शोधासाठी चढता क्रम हवा.')).toBeVisible()
+      const correction = lesson('pair', 'mr').failure
+      await expect(page.getByText('धड्यातील नियम', { exact: true })).toBeVisible()
+      await expect(page.getByText(correction, { exact: true })).toBeVisible()
+      await expect(page.getByText('होय, कोणताही क्रम चालतो.')).toHaveCount(0)
       expect(attempts).toEqual([edit, edit])
       await expect(page.getByRole('blockquote')).toHaveText(edit)
       await expect(page.getByText('गैरसमज', { exact: true })).toBeVisible()
@@ -65,7 +69,7 @@ test('mock provider through the live server · editable Marathi audio, rate reco
       await page.getByRole('button', { name: 'आवाज थांबवा' }).click()
       await page.getByRole('button', { name: 'पुन्हा ऐका' }).click()
       await expect(page.getByRole('button', { name: 'आवाज थांबवा' })).toBeVisible()
-      expect(plays).toBe(1)
+      expect(spoken).toEqual([correction])
       await page.getByRole('radio', { name: 'चढत्या क्रमाने मांडा' }).check()
       await page.getByLabel('तुमचे उत्तर', { exact: true }).fill('1')
       await page.getByRole('button', { name: 'उत्तर तपासा' }).click()

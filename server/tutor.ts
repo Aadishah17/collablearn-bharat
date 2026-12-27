@@ -3,6 +3,7 @@ import { tr, names, titles, type Concept, type Profile } from '../shared/course.
 import { lesson, focus, movementExample } from '../shared/lessons.ts'
 import { feedback } from '../shared/contracts.ts'
 import { deniesOrder } from './checks.ts'
+import { phrase } from '../shared/notebookLabels.ts'
 import type { Sarvam } from './sarvam.ts'
 
 const verdict = z.enum(['met', 'missing', 'wrong'])
@@ -64,9 +65,15 @@ In explanation address the student's actual reasoning in two short sentences. On
     correctElements,
     missingPrerequisites: unit.criteria.filter((_, i) => decisions[i] !== 'met'),
     misconceptions,
-    explanation: v.explanation,
+    // Keep the displayed and spoken guidance consistent with the order decision.
+    ...(rejectsOrder && v.first !== 'wrong'
+      ? {
+          lessonRuleLabel: phrase(p.language, 'Lesson rule') ?? 'Lesson rule',
+          explanation: unit.failure,
+          nextQuestion: unit.nextQuestion,
+        }
+      : { explanation: v.explanation, nextQuestion: v.nextQuestion }),
     counterexample: movement && decisions[0] === 'met' ? movement.counterexample : unit.counterexample,
-    nextQuestion: v.nextQuestion,
     evidenceStatus,
     recommendedAction:
       evidenceStatus === 'correct' ? 'practice' : evidenceStatus === 'confused' ? 'clarify' : 'review',

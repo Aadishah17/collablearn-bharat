@@ -43,11 +43,11 @@ function reversedMove(s: string) {
   return s.split(/[.।;!?]|\b(?:but|whereas|otherwise)\b/).some((clause) => {
     if (/\b(?:don't|do not|never|avoid)\b|मत |नका/.test(clause)) return false
     const low =
-      /sum (?:is )?(?:too )?(?:low|small|below|kam)|योग कम|बेरीज कमी|தொகை குறை|మొత్తం తక్కువ|যোগফল কম|સરવાળો ઓછ|ಮೊತ್ತ ಕಡಿಮೆ|തുക കുറ|ਜੋੜ ਘੱਟ|ଯୋଗଫଳ କମ/.test(
+      /\bsum\s*<\s*target\b|\btarget\s*>\s*sum\b|sum (?:is )?(?:too )?(?:low|small|below|kam|less than (?:the )?target)|योग (?:लक्ष्य से )?कम|बेरीज (?:लक्ष्यापेक्षा )?कमी|தொகை குறை|మొత్తం తక్కువ|যোগফল কম|સરવાળો ઓછ|ಮೊತ್ತ ಕಡಿಮೆ|തുക കുറ|ਜੋੜ ਘੱਟ|ଯୋଗଫଳ କମ/.test(
         clause,
       )
     const high =
-      /sum (?:is )?(?:too )?(?:high|large|above|zyada)|योग (?:ज़्यादा|अधिक)|बेरीज जास्त|தொகை அதிக|మొత్తం ఎక్కువ|যোগফল বেশি|સરવાળો વધ|ಮೊತ್ತ ಹೆಚ್ಚ|തുക കൂടുതൽ|ਜੋੜ ਵੱਧ|ଯୋଗଫଳ ଅଧିକ/.test(
+      /\bsum\s*>\s*target\b|\btarget\s*<\s*sum\b|sum (?:is )?(?:too )?(?:high|large|above|zyada|(?:greater|more) than (?:the )?target)|योग (?:लक्ष्य से )?(?:ज़?्यादा|अधिक)|बेरीज (?:लक्ष्यापेक्षा )?जास्त|தொகை அதிக|మొత్తం ఎక్కువ|যোগফল বেশি|સરવાળો વધ|ಮೊತ್ತ ಹೆಚ್ಚ|തുക കൂടുതൽ|ਜੋੜ ਵੱਧ|ଯୋଗଫଳ ଅଧିକ/.test(
         clause,
       )
     if (low === high) return false

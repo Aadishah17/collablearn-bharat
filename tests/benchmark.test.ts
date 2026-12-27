@@ -10,6 +10,7 @@ import { SarvamAIClient } from 'sarvamai'
 import { type Feedback, feedback } from '../shared/contracts.ts'
 import { assess } from '../server/tutor.ts'
 import { selectProbe } from '../server/checks.ts'
+import { lesson } from '../shared/lessons.ts'
 
 test('the same distinct cases are graded twice and include all four classes in each language group', async () => {
   const report = await runBenchmark()
@@ -73,7 +74,11 @@ test('offline replay of the measured rubric decisions redirects two order contra
       example.text,
       new AbortController().signal,
     )
-    assert.equal(value.explanation, prior.explanation)
+    const override = [4, 14, 15].includes(index + 1)
+    assert.equal(!!value.lessonRuleLabel, override)
+    const unit = lesson('pair', example.language)
+    assert.equal(value.explanation, override ? unit.failure : prior.explanation)
+    assert.equal(value.nextQuestion, override ? unit.nextQuestion : prior.nextQuestion)
     if (value.evidenceStatus !== measured.status || selectProbe(value) !== measured.probe) {
       changed.push(index + 1)
       assert.equal(value.evidenceStatus, 'incorrect')

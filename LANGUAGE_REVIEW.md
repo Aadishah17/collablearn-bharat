@@ -7,9 +7,11 @@ The GitHub and local builds offer eleven languages. The [hosted classroom](https
 The central teaching flow and notebook use eleven languages. We counted 356 messages per classroom catalog and 115 rows of [notebook labels](shared/notebookLabels.ts), each with eleven fields. The [campus labels](src/campus/labels.ts) include navigation, consent and notices. Some extended account, community, scheduling and administration details remain in English. The underlying source, code and quoted learner claim keep their original language.
 
 - [Starter checks](tests/notebook.test.ts) open all 33 combinations of three skills and eleven languages, use each localized prompt and compare quoted passages with the original source. [Browser tests](e2e/notebook-languages.spec.ts) exercise every language at phone and desktop widths, including a citation, quiz and language change.
-- The [copy checks](tests/notebook-copy.test.ts) cover sharing, revocation, cancellation and the distinction between a guest and a shared sandbox account. On a 320 × 740 viewport the shared notebook warning and source consent were also checked in all eleven languages. The longest Tamil and Malayalam notices wrapped within the screen.
+- The [copy checks](tests/notebook-copy.test.ts) cover native scripts, technical terms, cancellation and the distinction between a guest and a shared sandbox account. [Browser](e2e/notebook.spec.ts) and [service](tests/notebook.test.ts) tests cover reading links and revocation. On a 320 × 740 viewport the shared notebook warning and source consent were also checked in all eleven languages. The longest Tamil and Malayalam notices wrapped within the screen.
 - [Regression cases](e2e/notebook-recovery.spec.ts) cover the language used after a failure and the subject of a demo transcript. The [Marathi journey](e2e/notebook-journey.spec.ts) returns to the same notebook after a classroom check and a second guest's private attempt.
 - [Live observations](EVALUATION.md#notebook-diagnostics) include both a four-point Marathi response and a wrong model judgment. Native-script checks and mock responses in other languages do not establish equivalent live quality. The newer local notebook recording has English captions. The 11 caption tracks described below belong to the earlier classroom recording.
+
+A [retrieval test](tests/notebook.test.ts) asks for India’s capital in all eleven languages. Across all 33 programming starters the demo returns no sources. When a note in that language contains the answer, it returns the exact sentence. This checks a specific false match caused by grammatical particles and fragments of longer words.
 
 ## What changed
 
@@ -33,6 +35,8 @@ The central teaching flow and notebook use eleven languages. We counted 356 mess
 ## Checking what the learner actually said
 
 A learner can say “I use this rule on any array **after sorting it**.” The earlier guard sometimes read “any array” as an unconditional claim. That assigned the wrong follow-up even when the model credited the prerequisite. The [server guard](server/checks.ts) now checks for conditions and negations. It also looks for direct denials of sorting, such as “क्रमाची गरज नाही.” These are bounded language rules. A quotation or unusual phrasing can still fool them.
+
+The next [regressions](tests/languages.test.ts) pair a denial of sorting with a conditional pointer instruction in English, Hindi and Marathi. A condition on the sum no longer automatically excuses a denial in a different clause. Stating that the input is already sorted still qualifies the claim. Paired examples also reverse left and right for the same sum comparison. The tests include the English forms `sum < target` and `sum > target`.
 
 We compared the [previous revision](https://github.com/Aadishah17/collablearn-bharat/tree/10761f0939d0336242e5e5a79d7f6389fc7bd460) and the updated **offline** tutor on 36 newly written pair-sum statements. Each group includes eleven languages and one additional mixed-language example. Cases and intended labels are in [the regression suite](tests/languages.test.ts).
 
