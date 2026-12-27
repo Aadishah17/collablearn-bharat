@@ -99,8 +99,13 @@ export function lessonSources(id: Concept, l: Lang): SourceDraft[] {
 export function starter(skill: Skill, l: Lang) {
   return { title: titles(l)[paths[skill][0]], language: l, sources: lessonSources(paths[skill][0], l) }
 }
-export function pointText(p: Point) {
-  return p.heading + '\n' + p.text + '\n' + p.question
+// Sources may arrive via a shared notebook. Keep their markup inert in exported study sheets.
+function literal(text: string) {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replace(/[\\`*_[\]!#|~]/gu, '\\$&')
 }
 export function toMarkdown(b: Notebook, entry: Entry) {
   const refs = entry.points.map(
@@ -108,15 +113,15 @@ export function toMarkdown(b: Notebook, entry: Entry) {
       '[' +
       (i + 1) +
       '] ' +
-      (b.sources.find((s) => s.id === p.ref.id)?.title ?? '') +
+      literal(b.sources.find((s) => s.id === p.ref.id)?.title ?? '') +
       ' · ' +
       p.ref.passage +
       '\n> ' +
-      p.ref.quote,
+      literal(p.ref.quote).replaceAll('\n', '\n> '),
   )
   return [
-    '# ' + b.title,
-    entry.question || entry.kind,
+    '# ' + literal(b.title),
+    literal(entry.question || entry.kind),
     entry.mode === 'rule'
       ? entry.aiQuestion
         ? 'Lesson rule · Sarvam 105B follow-up'
@@ -124,7 +129,9 @@ export function toMarkdown(b: Notebook, entry: Entry) {
       : entry.mode === 'live'
         ? 'Sarvam 105B'
         : 'Local demo',
-    ...entry.points.map((p, i) => '## ' + pointText(p) + ' [' + (i + 1) + ']'),
+    ...entry.points.map(
+      (p, i) => '## ' + [p.heading, p.text, p.question].map(literal).join('\n') + ' [' + (i + 1) + ']',
+    ),
     '---',
     ...refs,
   ].join('\n\n')

@@ -336,3 +336,21 @@ test('source tutor rejects generic response templates and wrong scripts, but acc
     assert.equal((await ask()).entry.points[0].text, unit.body)
   }
 })
+
+test('notebook Markdown keeps source examples literal and cannot embed an image from the shared source', async (t) => {
+  const { request } = await serve(t, { mode: 'demo' })
+  const b = await ok(request, 'hub/books', { title: '<em>Markup</em>', language: 'en' }, 201)
+  const path = 'hub/books/' + b.id
+  const input = 'Use the <button> element with an accessible name.\n![avatar](https://example.invalid/pixel)'
+  const source = await post(request, path + '/sources', { title: 'Demo', kind: 'text', text: input })
+  const e = await post(request, path + '/generate', {
+    kind: 'summary',
+    selected: [{ id: source.id, revision: 1 }],
+  })
+  const md = toMarkdown(await ok(request, path), e)
+  assert.ok(!md.includes('![avatar]('))
+  assert.ok(!md.includes('<em>'))
+  assert.ok(!md.includes('<button>'))
+  assert.equal(e.points[0].text, input.split('\n')[0])
+  assert.match(md, /button/)
+})

@@ -24,7 +24,7 @@ import { Notes } from './Notes'
 import { focus, plan } from '../shared/lessons'
 import { names, nextConcept, paths, titles, tr, type Profile, type State } from '../shared/course'
 
-import { label } from './campus/labels'
+import { label, sandboxNotice } from './campus/labels'
 const Campus = lazy(() => import('./Campus'))
 const campusPaths = new Set(
   'campus login career competitions achievements get-premium payment admin status dashboard community post messages people notifications video-call videocall browse-skills teach skill-recommendations calendar book-session skill-sessions courses modules signup profile settings ai-learning notebooks reading'.split(
@@ -210,6 +210,7 @@ export function App() {
           </Routes>
           <div className="footer row spread">
             <span>{mode === 'demo' ? t('Demo · scripted feedback, no live AI') : t('Powered by Sarvam')}</span>
+            {state.data.campus?.sandbox && <span>{sandboxNotice(l, !!state.data.campus.me)}</span>}
             <span>
               {t('Mastered')}{' '}
               <b>

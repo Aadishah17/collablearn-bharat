@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Copy, RefreshCw, UsersRound } from 'lucide-react
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, Status, useAction } from './api'
 import { Brand, Mode, Theme, usePageLanguage } from './Setup'
+import { sandboxNotice } from './campus/labels'
 import { Question } from './Question'
 import { lesson } from '../shared/lessons'
 import {
@@ -199,6 +200,7 @@ export function ChallengePage({ state }: { state: State }) {
         </div>
       </header>
       <main>
+        {state.campus?.sandbox && <p className="muted">{sandboxNotice(l, !!state.campus.me)}</p>}
         <div className="row spread">
           {returnLink}
           {c.canRevoke && (

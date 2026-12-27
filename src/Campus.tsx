@@ -207,9 +207,11 @@ function Home() {
         <BookOpen size={25} />
         <h2>{me ? me.name : tr(l)('Learn together.')}</h2>
         <p>
-          {me
-            ? 'Your private practice stays with you across devices.'
-            : 'Try a lesson as a guest or create a free account to study with others.'}
+          {me && info.sandbox
+            ? 'Anyone using this practice account can see its work. Use synthetic material only.'
+            : me
+              ? 'Your notebooks and progress are saved to your account on this server.'
+              : 'Try a lesson as a guest or create a free account to study with others.'}
         </p>
         <div className="row wrap">
           {me ? (
@@ -266,6 +268,10 @@ function Home() {
       {info.sandbox && !me && (
         <section className="panel stack">
           <h2>Try a synthetic account</h2>
+          <p>
+            These roles are shared. Switching to one replaces access to this browser’s guest work. Use a separate
+            browser profile to keep your guest session.
+          </p>
           <div className="row wrap">
             {['learner', 'instructor', 'owner'].map((role) => (
               <button

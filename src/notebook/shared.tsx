@@ -5,7 +5,7 @@ import { languages, names, tr, type Lang } from '../../shared/course'
 import { type Book } from '../../shared/notebook'
 import { Brand, Mode, Theme } from '../Setup'
 import { useDesk, useSend, Confirm } from '../campus/common'
-import { label } from '../campus/labels'
+import { label, sandboxNotice } from '../campus/labels'
 import { phrase } from '../../shared/notebookLabels'
 
 export const words = (l: Lang) => (key: string) => phrase(l, key) ?? label(l, key)
@@ -108,7 +108,7 @@ export function Heading({ l, book, children }: { l: Lang; book?: Book; children?
       </header>
       {info.sandbox && (
         <div role="status" className="nb-sandbox">
-          Local sandbox · Synthetic data · Clears when the server stops
+          {sandboxNotice(l, !!info.me)}
         </div>
       )}
       {editing && <EditBook book={book} l={l} close={() => edit(false)} />}

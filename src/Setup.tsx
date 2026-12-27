@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { languages, names, tr, type Lang, type Profile, type Skill, type State } from '../shared/course'
 import { Link } from 'react-router'
-import { label } from './campus/labels'
+import { label, sandboxNotice } from './campus/labels'
 import { api, Status, useAction } from './api'
 
 export const skillIcons = { dsa: Braces, python: Code2, web: Laptop }
@@ -200,7 +200,9 @@ export function Setup({ state, done, cancel }: { state: State; done: () => Promi
           ) : (
             <p className="privacy">
               <LockKeyhole size={14} />
-              {state.campus?.me?.name ?? t('Guest progress stays private on this server for 30 days.')}
+              {state.campus?.sandbox
+                ? sandboxNotice(l, !!state.campus.me)
+                : (state.campus?.me?.name ?? t('Guest progress stays private on this server for 30 days.'))}
             </p>
           )}
           {!cancel && (
