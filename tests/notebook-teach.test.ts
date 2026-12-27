@@ -150,6 +150,18 @@ test('selected ordered-search lessons keep the prerequisite authoritative even w
   assert.equal(fallback.points[0].question, unit.nextQuestion)
   assert.equal(fallback.points[1].text, unit.counterexample)
   assert.ok(excerpt(book.sources[1], fallback.points[0].ref))
+  const other = await send(request, path + '/sources', {
+    title: 'My notes',
+    kind: 'text',
+    text: 'आज ५ मिनिटे सराव करायचा आहे.',
+  })
+  const withNotes = await send(request, path + '/generate', {
+    ...data,
+    selected: [...data.selected, ...selectSources([other])],
+  })
+  assert.equal(withNotes.mode, 'rule')
+  assert.equal(withNotes.points[0].text, unit.failure)
+  assert.ok(excerpt(book.sources[1], withNotes.points[0].ref))
   const prompt = 'चुकीच्या क्रमामुळे कोणती जोडी सुटू शकते?'
   reply = { question: prompt }
   const guided = await run()

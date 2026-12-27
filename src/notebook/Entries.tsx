@@ -64,7 +64,7 @@ export function Citation({ book, point, locate }: { book: Notebook; point: Point
   )
 }
 export function SaveEntry({ book, entry }: { book: Notebook; entry: Entry }) {
-  const { send, notice, busy } = useSend()
+  const { send, notice, busy } = useSend(book.language)
   const w = words(book.language)
   const title = (entry.question || activityTitle(entry.kind, entry.language) + ' · ' + book.title)
     .replace(/\s+/g, ' ')
@@ -234,7 +234,7 @@ export function Check({ book, entry, index, locate }: { index: number } & Study)
   const item = entry.questions[index]
   const [text, set] = useState('')
   const [attempt, show] = useState(item.attempt)
-  const { busy, send, notice } = useSend()
+  const { busy, send, notice } = useSend(book.language)
   const t = tr(book.language)
   const p = entry.points[index]
   return (
@@ -481,7 +481,7 @@ function Preview({ book, entry, locate }: Study) {
 }
 export function Artifact({ book, entry, locate, close }: Study & Close) {
   const w = words(book.language)
-  const { busy, notice, send } = useSend()
+  const { busy, notice, send } = useSend(book.language)
   const reveal = entry.kind !== 'quiz' || entry.questions.every((q) => q.attempt)
   return (
     <Sheet l={book.language} title={activityTitle(entry.kind, book.language)} close={close}>

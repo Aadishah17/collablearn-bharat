@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ArrowLeft, LoaderCircle, RefreshCcw, TriangleAlert } from 'lucide-react'
-import { api, useAction } from '../api'
+import { api, serviceMessage, useAction } from '../api'
 import { tr, type Lang, type State } from '../../shared/course'
 import type { CampusInfo, Member, Person } from '../../shared/campus'
 import { label } from './labels'
@@ -42,27 +42,28 @@ const errors: Record<string, string> = {
   payment: 'No payment was made. Check the test provider and try again.',
   camera: 'Check camera and microphone permission, then try again.',
 }
-export function ErrorLine({ code, retry }: { code: string; retry?: () => void }) {
+export function ErrorLine({ code, retry, l = 'en' }: { code: string; retry?: () => void; l?: Lang }) {
+  const local = Object.hasOwn(errors, code) ? label(l, errors[code]) : tr(l)('Could not finish. Please try again.')
   return (
     <div role="alert" className="problem row">
       <TriangleAlert size={18} />
-      {errors[code] || 'Could not complete this request. Please try again.'}
+      {l === 'en' ? local : (serviceMessage(l, code) ?? local)}
       {retry && (
         <button className="link" type="button" onClick={retry}>
           <RefreshCcw size={15} />
-          Retry
+          {tr(l)('Retry')}
         </button>
       )}
       {code === 'session' && (
         <a className="link" href="/">
-          Reload
+          {tr(l)('Refresh')}
         </a>
       )}
     </div>
   )
 }
 export function useLoad<T>(path: string, refresh = false, enabled = true) {
-  const { me } = useDesk()
+  const { me, l } = useDesk()
   const query = useQuery({
     queryKey: ['hub', me?.id ?? 'guest', path],
     queryFn: ({ signal }) => api<T>('hub/' + path, undefined, signal),
@@ -73,21 +74,21 @@ export function useLoad<T>(path: string, refresh = false, enabled = true) {
     refetchOnWindowFocus: refresh,
   })
   const fallback = query.isError ? (
-    <ErrorLine code={query.error.message} retry={() => void query.refetch()} />
+    <ErrorLine l={l} code={query.error.message} retry={() => void query.refetch()} />
   ) : (
-    <Busy />
+    <Busy l={l} />
   )
   return { ...query, data: query.isError ? undefined : query.data, fallback }
 }
-export function Busy() {
+export function Busy({ l = 'en' }: { l?: Lang }) {
   return (
     <div className="row busy" role="status">
       <LoaderCircle className="spin" size={19} />
-      Loading…
+      {l === 'en' ? 'Loading…' : tr(l)('Working…')}
     </div>
   )
 }
-export function useSend() {
+export function useSend(l: Lang = 'en') {
   const task = useAction()
   const qc = useQueryClient()
   const [success, done] = useState('')
@@ -110,13 +111,13 @@ export function useSend() {
   const notice = task.busy ? (
     <div className="row busy" role="status">
       <LoaderCircle className="spin" size={17} />
-      Working…
+      {tr(l)('Working…')}
       <button className="link" type="button" onClick={task.cancel}>
-        Cancel
+        {tr(l)('Cancel')}
       </button>
     </div>
   ) : task.error ? (
-    <ErrorLine code={task.error} />
+    <ErrorLine l={l} code={task.error} />
   ) : success ? (
     <p role="status" className="positive">
       {success}

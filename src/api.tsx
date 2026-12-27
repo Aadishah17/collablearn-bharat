@@ -62,6 +62,16 @@ export function Status({ l, task }: { l: Lang; task: ReturnType<typeof useAction
       </div>
     )
   if (!task.error) return null
+  return (
+    <p role="alert" className="status error">
+      <AlertCircle size={17} />
+      {serviceMessage(l, task.error) ?? t('Could not finish. Please try again.')}
+    </p>
+  )
+}
+
+export function serviceMessage(l: Lang, code: string) {
+  const t = tr(l)
   const messages: Record<string, string> = {
     length: t('The draft and transcript exceed 1,200 characters. Shorten your answer.'),
     session: t('This guest session has expired. Reload to start again.'),
@@ -80,10 +90,5 @@ export function Status({ l, task }: { l: Lang; task: ReturnType<typeof useAction
     response: t('The tutor returned an invalid response. Please retry.'),
     credits: t('Sarvam credits unavailable.'),
   }
-  return (
-    <p role="alert" className="status error">
-      <AlertCircle size={17} />
-      {messages[task.error] ?? t('Could not finish. Please try again.')}
-    </p>
-  )
+  return Object.hasOwn(messages, code) ? messages[code] : undefined
 }

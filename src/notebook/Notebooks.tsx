@@ -14,7 +14,7 @@ import {
 import { names, paths, titles, type Lang, type Skill } from '../../shared/course'
 import { type Book, type Notebook, type Reader } from '../../shared/notebook'
 import { useDesk, useLoad, useSend } from '../campus/common'
-import { skillIcons, skillTitles } from '../Setup'
+import { preferredLanguage, skillIcons, skillTitles } from '../Setup'
 import { EditBook, Heading, Language, words } from './shared'
 import { Workspace } from './Workspace'
 import './notebook.css'
@@ -31,14 +31,14 @@ export default function Notebooks() {
 }
 function Library() {
   const { l: defaultLang, me } = useDesk()
-  const [l, choose] = useState<Lang>(defaultLang)
+  const [l, choose] = useState<Lang>(() => preferredLanguage(defaultLang))
   const [editing, edit] = useState(false)
   const [query, find] = useState('')
   const [stars, filter] = useState(false)
   const nav = useNavigate()
   const w = words(l)
   const books = useLoad<Book[]>('books')
-  const { send, busy, notice } = useSend()
+  const { send, busy, notice } = useSend(l)
   const list = books.data?.filter(
     (b) => (!stars || b.starred) && b.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   )
@@ -182,10 +182,10 @@ function Reading() {
   const { id } = useParams()
   const desk = useDesk()
   const nav = useNavigate()
-  const { send, notice, busy } = useSend()
   const query = useLoad<Reader>('reading/' + id)
   const b = query.data
   const l = b?.language ?? desk.l
+  const { send, notice, busy } = useSend(l)
   const w = words(l)
   return (
     <div className="campus nb" lang={l}>

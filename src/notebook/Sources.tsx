@@ -113,7 +113,7 @@ export function SourceEditor({
   const [allowed, consent] = useState(false)
   const [scan, permit] = useState(false)
   const [recording, setRecording] = useState(false)
-  const { send, busy, notice } = useSend()
+  const { send, busy, notice } = useSend(book.language)
   const task = useAction()
   const locked = busy || recording || task.busy
   const path = 'books/' + book.id + '/sources' + (source ? '/' + source.id : '')
@@ -181,6 +181,13 @@ export function SourceEditor({
               {w('Send a PNG to Sarvam Document AI')} (≤ 2 MB)
             </label>
           )}
+          {scan && (
+            <small>
+              {t(
+                'One page in your study language. Document AI retains files and results for 45 days by default. Cancel stops waiting, but a submitted job may still run.',
+              )}
+            </small>
+          )}
           <Status l={l} task={task} />
         </div>
         <div>
@@ -242,7 +249,7 @@ export function SourceView({
   close,
 }: { source: Source; refPoint?: Reference; edit: () => void } & Props & Close) {
   const w = words(book.language)
-  const { notice, send } = useSend()
+  const { notice, send } = useSend(book.language)
   const mark = useRef<HTMLElement>(null)
   useEffect(() => {
     const frame = requestAnimationFrame(() => mark.current?.scrollIntoView({ block: 'center' }))
@@ -291,7 +298,7 @@ export function SourceView({
 export function ReadingLink({ book, selected, refresh, close }: { selected: Source[] } & Props & Close) {
   const w = words(book.language)
   const [allowed, consent] = useState(false)
-  const { busy, notice, send } = useSend()
+  const { busy, notice, send } = useSend(book.language)
   const path = 'books/' + book.id + '/share'
   const route = '/reading/' + book.share?.id
   const origin = location.origin

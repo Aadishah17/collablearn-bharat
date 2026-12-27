@@ -62,7 +62,7 @@ export function Workspace({ book, refresh }: Props) {
   const signature = JSON.stringify([list, book.language, explain])
   const [permission, allow] = useState('')
   const allowed = demo || signature === permission
-  const { send, notice, busy } = useSend()
+  const { send, notice, busy } = useSend(book.language)
   const [questionDraft, setQuestion] = useState('')
   const [explanation, setExplanation] = useState('')
   const text = explain ? explanation : questionDraft
@@ -616,7 +616,7 @@ function EditMemo({
   const [title, rename] = useState(memo?.title ?? '')
   const [body, set] = useState(memo?.body ?? '')
   const w = words(book.language)
-  const { busy, send, notice } = useSend()
+  const { busy, send, notice } = useSend(book.language)
   const path = 'books/' + book.id + '/notes' + (memo ? '/' + memo.id : '')
   const saved = async () => {
     await refresh()

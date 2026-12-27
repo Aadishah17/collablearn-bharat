@@ -52,6 +52,7 @@ export function Language({ l, change }: { l: Lang; change: (value: Lang) => void
 }
 export function Heading({ l, book, children }: { l: Lang; book?: Book; children?: ReactNode }) {
   const { state, info } = useDesk()
+  const home = state.profile ? '/' : '/?lang=' + l
   const w = words(l)
   const [editing, edit] = useState(false)
   return (
@@ -86,14 +87,14 @@ export function Heading({ l, book, children }: { l: Lang; book?: Book; children?
               <span className="nb-lang">{names[l]}</span>
             </>
           ) : (
-            <Link to="/">
+            <Link to={home}>
               <Brand />
             </Link>
           )}
         </div>
         <div className="row nb-right">
           {children}
-          <Link className="nb-route" to="/" aria-label={tr(l)('Classroom')} title={tr(l)('Classroom')}>
+          <Link className="nb-route" to={home} aria-label={tr(l)('Classroom')} title={tr(l)('Classroom')}>
             <BookOpen size={18} />
             <span>{tr(l)('Classroom')}</span>
           </Link>
@@ -118,7 +119,7 @@ export function EditBook({ book, l, close }: { book?: Book; l: Lang } & Close) {
   const [language, change] = useState(l)
   const [title, rename] = useState(book?.title ?? '')
   const [starred, star] = useState(book?.starred ?? false)
-  const { busy, send, notice } = useSend()
+  const { busy, send, notice } = useSend(language)
   const nav = useNavigate()
   const w = words(language)
   const path = book ? 'books/' + book.id : 'books'

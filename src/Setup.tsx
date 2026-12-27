@@ -23,9 +23,9 @@ export function usePageLanguage(l?: Lang) {
     if (l) document.documentElement.lang = l
   }, [l])
 }
-export function preferredLanguage(): Lang {
+export function preferredLanguage(fallback: Lang = 'en'): Lang {
   const lang = new URLSearchParams(location.search).get('lang')
-  return languages.find((l) => l === lang) ?? 'en'
+  return languages.find((l) => l === lang) ?? fallback
 }
 export function skillTitles(l: Lang) {
   const t = tr(l)

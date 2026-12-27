@@ -9,7 +9,7 @@ import {
   selectSources,
 } from '../shared/notebook.ts'
 import { type Lang, names, tr, termParts, concepts, titles } from '../shared/course.ts'
-import { lesson } from '../shared/lessons.ts'
+import { lesson, sampleClaim } from '../shared/lessons.ts'
 import { phrase } from '../shared/notebookLabels.ts'
 import type { Sarvam } from './sarvam.ts'
 import { guard } from './hub.ts'
@@ -218,9 +218,12 @@ const evaluation = z.strictObject({
     .max(3),
 })
 function orderingEvidence(rows: Candidate[], claim: string, l: Lang): Point[] | undefined {
-  if (!deniesOrder(claim) || !rows.every((r) => r.source.kind === 'lesson')) return
-  const find = (text: string) => rows.find((r) => r.ref.quote === text)?.ref
+  if (!deniesOrder(claim)) return
+  const find = (text: string) => rows.find((r) => r.source.kind === 'lesson' && r.ref.quote === text)?.ref
+  const mixed = rows.some((r) => r.source.kind !== 'lesson')
   const matches = (['pair', 'binary'] as const)
+    // In a mixed notebook, apply the rule only to the known lesson claim.
+    .filter((id) => !mixed || claim === sampleClaim(id, l))
     .map((id) => lesson(id, l))
     .filter((unit) => find(unit.body) && find(unit.failure))
   if (matches.length !== 1) return

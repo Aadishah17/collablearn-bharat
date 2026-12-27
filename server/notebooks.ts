@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { rateLimit } from 'express-rate-limit'
 import type { Request, Response } from 'express'
 import { z } from 'zod'
-import { language, profile } from '../shared/contracts.ts'
+import { conceptId, language, profile } from '../shared/contracts.ts'
 import { concepts } from '../shared/course.ts'
 import { lesson } from '../shared/lessons.ts'
 import {
@@ -145,16 +145,20 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
     express.raw({ type: 'audio/wav', limit: maxBytes, inflate: false }),
     async (req, res) => {
       consent(req)
-      const { language: l, question } = z
-        .strictObject({ language, question: z.literal('1').optional() })
+      const {
+        language: l,
+        question,
+        conceptId: topic,
+      } = z
+        .strictObject({ language, conceptId: conceptId.default('pair'), question: z.literal('1').optional() })
         .parse(req.query)
       const clip = wav(req.body)
       const transcript =
         mode === 'live'
           ? await ai.transcribe(clip, l, signal(res), null)
           : question
-            ? lesson('pair', l).ask
-            : sampleClaim('pair', l)
+            ? lesson(topic, l).ask
+            : sampleClaim(topic, l)
       res.json({ transcript, fixture: mode === 'demo' })
     },
   )
