@@ -1,5 +1,29 @@
 import { test, expect } from './campus-fixture'
 import { randomUUID } from 'node:crypto'
+test('mobile course navigation brings the new lesson into view and moves keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/courses/dsa/learn')
+  const heading = page.locator('article h2').first()
+  await expect(heading).toHaveText('Two pointers')
+  await expect(heading).not.toBeFocused()
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+  async function atLesson(title: string) {
+    await expect(heading).toHaveText(title)
+    await expect(heading).toBeInViewport({ ratio: 1 })
+    await expect(heading).toBeFocused()
+  }
+  await page.getByRole('button', { name: 'Next lesson' }).click()
+  await atLesson('Binary search')
+  await page.getByRole('button', { name: '3. Bubble sort' }).press('Enter')
+  await atLesson('Bubble sort')
+  await page.goBack()
+  await atLesson('Binary search')
+  await page.goBack()
+  await atLesson('Two pointers')
+  await page.goForward()
+  await atLesson('Binary search')
+})
+
 test('write a module and read the published course from another browser', async ({ page, browser }) => {
   await page.goto('/signup')
   await page.getByLabel('Display name').fill('Nila')

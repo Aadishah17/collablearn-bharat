@@ -43,3 +43,4 @@ jobs:
       - if: runner.os == 'Windows'
         run: npx playwright install chromium
       - run: npm run e2e
+      - run: node scripts/check-layout.ts

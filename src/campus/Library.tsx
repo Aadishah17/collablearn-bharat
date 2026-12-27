@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowRight, BookOpen, CheckCircle, Download, ExternalLink, NotebookPen, Play, Plus } from 'lucide-react'
 import { chapters, categories, parseTags, safeSource, type Module, type CatalogItem } from '../../shared/library'
@@ -424,6 +424,20 @@ export function CoursePlayer() {
   const { l, w, state, reload } = useDesk()
   const nav = useNavigate()
   const [params, go] = useSearchParams()
+  const lessonKey = params.get('lesson')
+  const previous = useRef(lessonKey)
+  const heading = useRef<HTMLHeadingElement>(null)
+  function focusLesson() {
+    heading.current?.focus({ preventScroll: true })
+    heading.current?.scrollIntoView({ block: 'start' })
+  }
+  useEffect(() => {
+    if (previous.current === lessonKey) return
+    previous.current = lessonKey
+    // The browser restores its saved scroll position after a history change.
+    const frame = requestAnimationFrame(focusLesson)
+    return () => cancelAnimationFrame(frame)
+  }, [lessonKey])
   const skill = isSkill(id) ? id : null
   const read = useLoad<Completed>('completion')
   const q = useLoad<Module>('modules/' + id, false, !skill)
@@ -437,13 +451,13 @@ export function CoursePlayer() {
     : chapters(title, m!.content).map((c, i) => ({ ...c, key: String(i) }))
   const step = Math.max(
     0,
-    plan.findIndex((row) => row.key === params.get('lesson')),
+    plan.findIndex((row) => row.key === lessonKey),
   )
   const complete = read.data?.[id] ?? []
   const current = plan[step]
   const concept = skill ? paths[skill][step] : null
   const unit = concept ? lesson(concept, l) : null
-  const select = (i: number) => go({ lesson: plan[i].key })
+  const select = (i: number) => (i === step ? focusLesson() : go({ lesson: plan[i].key }))
   const toggle = () => void send('completion', { course: id, chapter: step, complete: !complete.includes(step) })
   return (
     <>
@@ -456,7 +470,9 @@ export function CoursePlayer() {
       </Title>
       <div className="split">
         <article className="panel stack">
-          <h2>{current.title}</h2>
+          <h2 ref={heading} tabIndex={-1} className="scroll-mt-5">
+            {current.title}
+          </h2>
           {unit && <b className="positive">{unit.objective}</b>}
           <Reading text={current.body} />
           <UseSource

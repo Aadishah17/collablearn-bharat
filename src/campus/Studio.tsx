@@ -313,10 +313,10 @@ function Plan({ p, removed }: { p: Roadmap; removed: () => void }) {
           <p className="positive">Review your evidence with a peer.</p>
         )}
         <div className="row wrap spread">
-          <Link className="link" to="/demo">
+          <a className="link" href={'/demo?lang=' + p.language}>
             <BookMarked size={16} />
             How the classroom works
-          </Link>
+          </a>
           <Confirm
             prompt="Remove this plan and its notes?"
             action={() => void send('plans/' + p.id, null, removed)}

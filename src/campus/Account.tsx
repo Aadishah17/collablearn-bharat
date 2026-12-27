@@ -2,7 +2,6 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { ArrowRight, CheckCircle, LockKeyhole, Shield, UserRound } from 'lucide-react'
 import { MySkills } from './Market'
-import { Theme } from '../Setup'
 import { Avatar, Title, useSend, useDesk, guestDone, loginDone, readForm, SignIn } from './common'
 
 interface GoogleID {
@@ -284,7 +283,7 @@ export function ProfilePage() {
   )
 }
 export function Settings() {
-  const { me, l, w } = useDesk()
+  const { me, w } = useDesk()
   const { send, busy, notice } = useSend()
   const [show, set] = useState(false)
   return (
@@ -305,9 +304,6 @@ export function Settings() {
           <Link to="/ai-learning" className="link">
             {w('Study studio')}
           </Link>
-          <div className="row spread">
-            Appearance <Theme l={l} />
-          </div>
           <Link className="outline" to="/setup">
             Learning language and goals
             <ArrowRight size={16} />

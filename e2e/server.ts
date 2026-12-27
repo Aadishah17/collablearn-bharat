@@ -1,8 +1,8 @@
-import { serveClient } from '../server/web'
+import { serveClient } from '../server/web.ts'
 import { once } from 'node:events'
-import { createApp } from '../server/app'
-import { Sarvam, type Transport } from '../server/sarvam'
-import { Store } from '../server/store'
+import { createApp } from '../server/app.ts'
+import { Sarvam, type Transport } from '../server/sarvam.ts'
+import { Store } from '../server/store.ts'
 
 // A fresh store and request quota per locale keep suite speed independent of production throttling.
 export async function withClassroom(
