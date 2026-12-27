@@ -16,7 +16,7 @@ import { excerpt, type Notebook, type Reference, type Source, type SourceDraft }
 import { VoiceInput } from '../Voice'
 import { Status, useAction } from '../api'
 import { useDesk, useSend, Confirm, Share } from '../campus/common'
-import { Sheet, words, type Close } from './shared'
+import { Sheet, words, useStorageConsent, useSharedPractice, type Close } from './shared'
 import { extract } from './extract'
 
 type Props = { book: Notebook; refresh: () => Promise<void> }
@@ -46,6 +46,7 @@ export function Sources({
   locked: boolean
 }) {
   const w = words(book.language)
+  const shared = useSharedPractice()
   return (
     <section className="nb-pane nb-sources">
       <div className="nb-pane-title row spread">
@@ -66,7 +67,7 @@ export function Sources({
           </button>
         )}
       </div>
-      <div className="nb-source-list">
+      <div className="nb-source-list" inert={locked}>
         {book.sources.map((s) => {
           const Icon = icons[s.kind]
           return (
@@ -87,10 +88,12 @@ export function Sources({
         })}
       </div>
       <div className="nb-inset nb-baseline">
-        <small className="row">
-          <LockKeyhole size={15} />
-          {book.share ? w('Reading link active') : w('Private notebook')}
-        </small>
+        {(!shared || book.share) && (
+          <small className="row">
+            <LockKeyhole size={15} />
+            {book.share ? w('Reading link active') : w('Private notebook')}
+          </small>
+        )}
         <small>{w('Select up to 10 sources.')}</small>
       </div>
     </section>
@@ -107,6 +110,7 @@ export function SourceEditor({
     w = words(l),
     t = tr(l)
   const demo = useDesk().state.mode === 'demo'
+  const storageConsent = useStorageConsent(l)
   const [title, rename] = useState(source?.title ?? draft?.title ?? '')
   const [text, update] = useState(source?.text ?? draft?.text ?? '')
   const [kind, change] = useState<SourceDraft['kind']>(source?.kind ?? draft?.kind ?? 'text')
@@ -230,7 +234,7 @@ export function SourceEditor({
         )}
         <label className="row consent">
           <input type="checkbox" checked={allowed} onChange={(e) => consent(e.target.checked)} />
-          {w('Store this source in my private notebook.')}
+          {storageConsent}
         </label>
         <button className="primary" disabled={locked || !allowed || !title.trim() || text.trim().length < 3}>
           {w('Save source')}
@@ -298,6 +302,7 @@ export function SourceView({
 export function ReadingLink({ book, selected, refresh, close }: { selected: Source[] } & Props & Close) {
   const w = words(book.language)
   const [allowed, consent] = useState(false)
+  const shared = useSharedPractice()
   const { busy, notice, send } = useSend(book.language)
   const path = 'books/' + book.id + '/share'
   const route = '/reading/' + book.share?.id
@@ -346,7 +351,11 @@ export function ReadingLink({ book, selected, refresh, close }: { selected: Sour
           <li key={s.id}>{s.title}</li>
         ))}
       </ol>
-      <p>{w('Notes, chat, quiz attempts and progress stay private.')}</p>
+      <p>
+        {shared
+          ? w('Anyone using this account can see your work.')
+          : w('Notes, chat, quiz attempts and progress stay private.')}
+      </p>
       <label className="row consent">
         <input
           type="checkbox"

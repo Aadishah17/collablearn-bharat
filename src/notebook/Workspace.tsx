@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   ArrowRight,
@@ -32,7 +32,7 @@ import {
 import { api, Status, useAction } from '../api'
 import { VoiceInput } from '../Voice'
 import { useDesk, useSend, Confirm, fileDownload } from '../campus/common'
-import { Heading, Sheet, words, type Close } from './shared'
+import { Heading, Sheet, words, useSharedPractice, type Close } from './shared'
 import { ReadingLink, Sources, SourceEditor, SourceView, type Locate } from './Sources'
 import { Check as RecallCheck, formats, Artifact, Citation, activityTitle, SaveEntry, Narration } from './Entries'
 
@@ -70,6 +70,11 @@ export function Workspace({ book, refresh }: Props) {
   const minLength = explain ? 3 : 2
   const sendLabel = explain ? t('Check explanation') : w('Send question')
   const [dictating, record] = useState(false)
+  const onDictation = useCallback((active: boolean) => {
+    if (active) choose('Ask')
+    record(active)
+  }, [])
+  const shared = useSharedPractice()
   const locked = busy || dictating
   const conversation = book.entries.filter((e) => e.kind === 'ask')
   const latest = conversation.at(-1)
@@ -143,10 +148,11 @@ export function Workspace({ book, refresh }: Props) {
   const add = () => open({})
   return (
     <div className="campus nb nb-work" lang={book.language}>
-      <Heading l={book.language} book={book}>
+      <Heading l={book.language} book={book} locked={dictating}>
         <button
           type="button"
           className="nb-share"
+          disabled={dictating}
           aria-label={w('Share')}
           title={w('Share')}
           onClick={() => share(true)}
@@ -159,7 +165,12 @@ export function Workspace({ book, refresh }: Props) {
         {(Object.keys(tabs) as Tab[]).map((tab) => {
           const Icon = tabs[tab]
           return (
-            <button key={tab} aria-pressed={panel === tab} onClick={() => choose(tab)}>
+            <button
+              key={tab}
+              disabled={dictating && tab !== 'Ask'}
+              aria-pressed={panel === tab}
+              onClick={() => choose(tab)}
+            >
               <Icon size={17} />
               {w(tab)}
             </button>
@@ -176,7 +187,7 @@ export function Workspace({ book, refresh }: Props) {
           locked={locked}
         />
         <section className="nb-pane nb-chat">
-          <div className="nb-pane-title row spread">
+          <div className="nb-pane-title row spread" inert={dictating}>
             <h2 className="sr-only">{w('Ask')}</h2>
             <div className="row nb-choice">
               <button
@@ -212,14 +223,14 @@ export function Workspace({ book, refresh }: Props) {
                 <Eraser size={17} />
                 <span className="sr-only">{w('Clear chat')}</span>
               </Confirm>
-            ) : (
+            ) : shared ? null : (
               <small className="row nb-private">
                 <LockKeyhole size={14} />
                 {w('Private')}
               </small>
             )}
           </div>
-          <div className="nb-chat-scroll" ref={scroller}>
+          <div className="nb-chat-scroll" ref={scroller} inert={dictating}>
             {!conversation.length &&
               (!explain ? (
                 <Welcome
@@ -312,12 +323,12 @@ export function Workspace({ book, refresh }: Props) {
                 asking={!explain}
                 draft={text}
                 onText={set}
-                onBusy={record}
+                onBusy={onDictation}
               />
             )}
           </form>
         </section>
-        <section className="nb-pane nb-studio">
+        <section className="nb-pane nb-studio" inert={dictating}>
           {panel === 'Studio' && consent}
           {panel === 'Studio' && notice}
           <Studio
@@ -614,6 +625,7 @@ function EditMemo({
   close,
 }: { memo: Memo | null; convert: (s: SourceDraft) => void } & Props & Close) {
   const [title, rename] = useState(memo?.title ?? '')
+  const shared = useSharedPractice()
   const [body, set] = useState(memo?.body ?? '')
   const w = words(book.language)
   const { busy, send, notice } = useSend(book.language)
@@ -623,7 +635,7 @@ function EditMemo({
     close()
   }
   return (
-    <Sheet l={book.language} title={w('Private note')} close={close}>
+    <Sheet l={book.language} title={shared ? w('Notes') : w('Private note')} close={close}>
       <form
         className="stack"
         onSubmit={(e) => {

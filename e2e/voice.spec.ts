@@ -114,3 +114,26 @@ test('demo questions are distinct from assessment and cannot write mastery', asy
   await expect(page.getByText(/The array must be sorted/)).toBeVisible()
   await expect(page.getByText('0 / 3', { exact: true })).toBeVisible()
 })
+
+test('mobile notebook keeps the media recorder visible and cancels without uploading', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const clips: string[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/api/hub/capture')) clips.push(request.method())
+  })
+  await page.goto('/notebooks')
+  await button('Explore DSA Two pointers').click()
+  await button('Use voice').click()
+  await page.getByLabel('Allow local audio processing').check()
+  await button('Record').click()
+  await expect(button('Stop recording')).toBeVisible()
+  await expect(button('Studio')).toBeDisabled()
+  await expect(button('Sources')).toBeDisabled()
+  await expect(button('Share')).toBeDisabled()
+  await expect(button('Edit notebook')).toBeDisabled()
+  await button('Close voice').click()
+  await button('Sources').click()
+  await expect(button('Add source')).toBeVisible()
+  expect(clips).toEqual([])
+})

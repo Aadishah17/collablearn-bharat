@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, BookOpen, Compass, Pencil, X, Star } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { languages, names, tr, type Lang } from '../../shared/course'
+import { languages, names, tr, type Lang, type State } from '../../shared/course'
 import { type Book } from '../../shared/notebook'
 import { Brand, Mode, Theme } from '../Setup'
 import { useDesk, useSend, Confirm } from '../campus/common'
@@ -9,6 +10,20 @@ import { label, sandboxNotice } from '../campus/labels'
 import { phrase } from '../../shared/notebookLabels'
 
 export const words = (l: Lang) => (key: string) => phrase(l, key) ?? label(l, key)
+// Save is also mounted outside the campus shell, so both paths read the app's active session.
+export function useSharedPractice() {
+  return useQuery({
+    queryKey: ['state'],
+    enabled: false,
+    select: (s: State) => !!(s.campus?.sandbox && s.campus.me),
+  }).data
+}
+export function useStorageConsent(l: Lang) {
+  const w = words(l)
+  return useSharedPractice()
+    ? w('Save source') + ' · ' + w('Anyone using this account can see your work.')
+    : w('Store this source in my private notebook.')
+}
 export type Close = { close: () => void }
 export function Sheet({ l, title, children, close }: { l: Lang; title: string; children: ReactNode } & Close) {
   const id = useId()
@@ -50,7 +65,17 @@ export function Language({ l, change }: { l: Lang; change: (value: Lang) => void
     </select>
   )
 }
-export function Heading({ l, book, children }: { l: Lang; book?: Book; children?: ReactNode }) {
+export function Heading({
+  l,
+  book,
+  children,
+  locked,
+}: {
+  l: Lang
+  book?: Book
+  children?: ReactNode
+  locked?: boolean
+}) {
   const { state, info } = useDesk()
   const home = state.profile ? '/' : '/?lang=' + l
   const w = words(l)
@@ -78,6 +103,7 @@ export function Heading({ l, book, children }: { l: Lang; book?: Book; children?
               </h1>
               <button
                 className="icon"
+                disabled={locked}
                 onClick={() => edit(true)}
                 title={w('Edit notebook')}
                 aria-label={w('Edit notebook')}

@@ -4,10 +4,11 @@ import { useQuery } from '@tanstack/react-query'
 import type { Lang } from '../../shared/course'
 import type { Book, SourceDraft } from '../../shared/notebook'
 import { api, Status, useAction } from '../api'
-import { words } from './shared'
+import { words, useStorageConsent } from './shared'
 export default function Save({ l, draft }: { l: Lang; draft: SourceDraft }) {
   const w = words(l)
   const task = useAction()
+  const consent = useStorageConsent(l)
   const navigate = useNavigate()
   const [id, set] = useState('')
   const [title, rename] = useState(draft.title.slice(0, 96))
@@ -72,7 +73,7 @@ export default function Save({ l, draft }: { l: Lang; draft: SourceDraft }) {
           disabled={task.busy}
           onChange={(e) => allow(e.target.checked ? current : '')}
         />
-        {w('Store this source in my private notebook.')}
+        {consent}
       </label>
       <button className="primary" disabled={task.busy || !agreed || !title.trim() || books.isPending}>
         {w('Save source')}

@@ -15,7 +15,7 @@ import { names, paths, titles, type Lang, type Skill } from '../../shared/course
 import { type Book, type Notebook, type Reader } from '../../shared/notebook'
 import { useDesk, useLoad, useSend } from '../campus/common'
 import { preferredLanguage, skillIcons, skillTitles } from '../Setup'
-import { EditBook, Heading, Language, words } from './shared'
+import { EditBook, Heading, Language, words, useSharedPractice } from './shared'
 import { Workspace } from './Workspace'
 import './notebook.css'
 
@@ -31,6 +31,7 @@ export default function Notebooks() {
 }
 function Library() {
   const { l: defaultLang, me } = useDesk()
+  const shared = useSharedPractice()
   const [l, choose] = useState<Lang>(() => preferredLanguage(defaultLang))
   const [editing, edit] = useState(false)
   const [query, find] = useState('')
@@ -147,11 +148,13 @@ function Library() {
           ) : (
             books.fallback
           )}
-          <small className="row">
-            <LockKeyhole size={15} />
-            {w('Private until you share a reading link.')}
-            {!me && ' ' + w('Guest access is tied to this browser.')}
-          </small>
+          {!shared && (
+            <small className="row">
+              <LockKeyhole size={15} />
+              {w('Private until you share a reading link.')}
+              {!me && ' ' + w('Guest access is tied to this browser.')}
+            </small>
+          )}
         </section>
       </main>
       {editing && <EditBook l={l} close={() => edit(false)} />}
@@ -181,6 +184,7 @@ function OpenBook() {
 function Reading() {
   const { id } = useParams()
   const desk = useDesk()
+  const shared = useSharedPractice()
   const nav = useNavigate()
   const query = useLoad<Reader>('reading/' + id)
   const b = query.data
@@ -198,7 +202,11 @@ function Reading() {
                 {w('Read only')} · {names[l]}
               </span>
               <h1>{b.title}</h1>
-              <p className="muted">{w('Saving a copy stores the shared sources in your own notebook.')}</p>
+              <p className="muted">
+                {shared
+                  ? w('Anyone using this account can see your work.')
+                  : w('Saving a copy stores the shared sources in your own notebook.')}
+              </p>
               <div>
                 <button
                   className="primary"
@@ -215,7 +223,7 @@ function Reading() {
                     )
                   }
                 >
-                  {w('Save a private copy')}
+                  {shared ? w('Create notebook') : w('Save a private copy')}
                 </button>
               </div>
               {notice}

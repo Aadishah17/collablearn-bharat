@@ -278,7 +278,7 @@ export default {
   'Import text file': 'पाठ फ़ाइल चुनें',
   'Read a PNG scan': 'PNG स्कैन पढ़ें',
   'One page in your study language. Document AI retains files and results for 45 days by default. Cancel stops waiting, but a submitted job may still run.':
-    'अपनी भाषा का एक पृष्ठ। Document AI सामान्यतः फ़ाइल और परिणाम 45 दिन रखता है। रद्द करने पर भी भेजा हुआ काम चल सकता है।',
+    'अपनी पढ़ाई की भाषा में एक पृष्ठ। डिफ़ॉल्ट रूप से Document AI फ़ाइलें और परिणाम 45 दिनों तक रखता है। “रद्द करें” दबाने पर ऐप इंतज़ार करना बंद कर देता है, लेकिन भेजा हुआ काम जारी रह सकता है।',
   'Send this synthetic scan to Sarvam and use API credits.':
     'यह काल्पनिक स्कैन Sarvam को भेजें और API क्रेडिट का उपयोग करें।',
   'Make practice cards': 'अभ्यास कार्ड बनाएँ',
