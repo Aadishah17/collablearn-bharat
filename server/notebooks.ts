@@ -300,6 +300,8 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
     h.atomic(() => {
       guard(privateBook(h, res, b.id).language === b.language, 409, 'conflict')
       picked(h, b.id, data.selected)
+      if (data.context)
+        guard(h.one('SELECT 1 FROM study_entries WHERE book=? AND id=?', b.id, data.context), 409, 'conflict')
       space()
       const value: Entry = { ...result.entry, id: randomUUID(), created: Date.now() }
       h.run(

@@ -184,9 +184,36 @@ test('live notebook validates Sarvam passages, allows abstention, protects the u
   assert.equal((await ok(request, path)).entries.length, 2)
 })
 
-import { languages } from '../shared/course.ts'
+test('a follow-up cannot reuse a different selection or restore a cleared chat while the model replies', async (t) => {
+  let calls = 0
+  const { request } = await serve(t, {
+    transport: async (_url, init) => {
+      calls++
+      const message = JSON.parse(String(init.body)).messages[1].content
+      assert.doesNotMatch(message, /private phrase/)
+      if (JSON.parse(message).previous) await ok(request, path + '/chat', null)
+      const points = [
+        { passage: 1, heading: 'Colour', text: 'Turmeric makes dal yellow.', question: 'What colour?' },
+      ]
+      return Response.json({
+        choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ points }) } }],
+      })
+    },
+  })
+  const { path, selected } = await create(request)
+  const url = path + '/generate'
+  const first = await post(request, url, { kind: 'ask', question: 'What colour is turmeric?', selected })
+  const follow = { kind: 'ask', question: 'How about dal?', selected, context: first.id }
+  await post(request, url, { ...follow, selected: selected.slice(0, 1) }, 409)
+  assert.equal(calls, 1)
+  await post(request, url, follow, 409)
+  assert.equal(calls, 2)
+  assert.deepEqual((await ok(request, path)).entries, [])
+})
+
+import { languages, tr } from '../shared/course.ts'
 import { segments, retrieve } from '../server/grounding.ts'
-import { starter, excerpt, toMarkdown, type Notebook, type Source } from '../shared/notebook.ts'
+import { starter, lessonSources, excerpt, toMarkdown, type Notebook, type Source } from '../shared/notebook.ts'
 test('source offsets survive Unicode and sentence splitting, including a long unbroken paragraph', () => {
   const text =
     '  हा पहिला उतारा आहे.\n  ' + '🏫'.repeat(388) + '\nA very long ' + 'word '.repeat(200) + 'paragraph.'
@@ -215,7 +242,7 @@ test('eleven local starter notebooks make classroom material reusable and narrat
 })
 
 import { phrase, notebookLabels } from '../shared/notebookLabels.ts'
-import { lesson } from '../shared/lessons.ts'
+import { lesson, sampleClaim } from '../shared/lessons.ts'
 import { generate } from '../server/grounding.ts'
 test('all starter prompts return usable exact citations for 3 subjects in 11 languages', async () => {
   for (const l of languages) {
@@ -311,6 +338,43 @@ test('the starter question gets a native-language subject only with the selected
 })
 
 import { Sarvam } from '../server/sarvam.ts'
+test('a Marathi order denial cites only the named lesson, even with other selected lessons or notes', async () => {
+  const pair = lessonSources('pair', 'mr')
+  const binary = lessonSources('binary', 'mr')
+  const note = { title: 'Notes', kind: 'note' as const, text: 'आजचा सराव.' }
+  const sources = [...pair, ...binary, note].map((s, i) => ({ ...s, id: String(i), revision: 2, created: 0 }))
+  const question = sampleClaim('binary', 'mr').replace(/\.$/, '!')
+  const ai = new Sarvam('synthetic-placeholder', async (_url, init) => {
+    const name = JSON.parse(String(init.body)).response_format.json_schema.name
+    const reply = name === 'source_followup' ? { question: lesson('binary', 'mr').nextQuestion } : { points: [] }
+    return Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(reply) } }] })
+  })
+  const run = (selected: Source[], model?: Sarvam) =>
+    generate(model, selected, 'ask', 'mr', question, '', AbortSignal.timeout(4000), true)
+  for (const model of [undefined, ai]) {
+    const wrong = await run(sources.slice(0, 3), model)
+    assert.ok(wrong.entry.points.every((p) => p.heading !== tr('mr')('Misconception')))
+    for (const selected of [sources.slice(0, 6), sources]) {
+      const { entry } = await run(selected, model)
+      assert.equal(entry.mode, model ? 'rule' : 'demo')
+      assert.equal(entry.points[0].claim, question)
+      assert.ok(excerpt(sources[4], entry.points[0].ref))
+      assert.ok(excerpt(sources[5], entry.points[1].ref))
+    }
+  }
+})
+
+test('a summary request about an unsupported topic does not return unrelated lesson passages', async () => {
+  const sources = starter('dsa', 'en').sources.map((s, i) => ({ ...s, id: String(i), revision: 1, created: 0 }))
+  for (const [question, expected] of [
+    ['Summarize photosynthesis.', 0],
+    ['Summarize the sources.', 3],
+  ] as const) {
+    const { entry } = await generate(undefined, sources, 'ask', 'en', question, '', AbortSignal.timeout(4000))
+    assert.equal(entry.points.length, expected)
+  }
+})
+
 test('source tutor rejects generic response templates and wrong scripts, but accepts technical terms in local prose', async () => {
   let point = { passage: 1, text: 'Explanation 1', heading: 'Heading 1', question: 'Question 1' }
   const ai = new Sarvam('synthetic-placeholder', async () =>

@@ -163,7 +163,9 @@ function local(rows: Candidate[], kind: Activity, question: string, l: Lang): Po
   const t = tr(l)
   const overview =
     question === phrase(l, 'Summarize the key ideas.') ||
-    /^(summari[zs]e|summary|overview|recap|compare (the )?sources|सारांश)/iu.test(question)
+    /^(summari[zs]e|summary|overview|recap|compare|सारांश)( (of )?(the |my |these )?(selected )?(sources|notes|key ideas))?[.?!।]?$/iu.test(
+      question,
+    )
   const match = kind === 'ask' ? starterQuestion(rows, question, l) : undefined
   const unit = match ? lesson(match, l) : undefined
   const choices = unit
@@ -221,9 +223,16 @@ function orderingEvidence(rows: Candidate[], claim: string, l: Lang): Point[] | 
   if (!deniesOrder(claim)) return
   const find = (text: string) => rows.find((r) => r.source.kind === 'lesson' && r.ref.quote === text)?.ref
   const mixed = rows.some((r) => r.source.kind !== 'lesson')
-  const matches = (['pair', 'binary'] as const)
-    // In a mixed notebook, apply the rule only to the known lesson claim.
-    .filter((id) => !mixed || claim === sampleClaim(id, l))
+  const topics = ['pair', 'binary'] as const
+  const statement = (s: string) =>
+    s
+      .normalize()
+      .toLowerCase()
+      .replace(/[.!।]+$/u, '')
+      .trim()
+  const named = topics.find((id) => statement(claim) === statement(sampleClaim(id, l)))
+  const matches = topics
+    .filter((id) => (named ? id === named : !mixed))
     .map((id) => lesson(id, l))
     .filter((unit) => find(unit.body) && find(unit.failure))
   if (matches.length !== 1) return
@@ -245,6 +254,8 @@ function localReview(rows: Candidate[], claim: string, l: Lang): Point[] {
     const main = match(unit.body),
       correction = match(unit.failure)
     if (!main || !correction || !(main.score || correction.score || match(unit.counterexample)?.score)) continue
+    // An ambiguous order denial already failed the selected-lesson check above.
+    if ((id === 'pair' || id === 'binary') && deniesOrder(claim)) continue
     const check = demoAssess(id, l, claim)
     const bad = check.evidenceStatus === 'incorrect'
     const ref = check.explanation === unit.failure ? correction.ref : main.ref
