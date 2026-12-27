@@ -6,7 +6,7 @@ import type { Member } from '../shared/campus.ts'
 
 const direction = '((sender=? AND recipient=?) OR (sender=? AND recipient=?))'
 const booked =
-  "SELECT 1 FROM sessions WHERE ((student=? AND mentor=?) OR (mentor=? AND student=?)) AND status IN ('confirmed','completed')"
+  "SELECT 1 FROM sessions WHERE ((student=? AND mentor=?) OR (student=? AND mentor=?)) AND status IN ('confirmed','completed')"
 const desc = z.strictObject({
   type: z.enum(['offer', 'answer']),
   sdp: z
@@ -33,7 +33,7 @@ export const messaging: Install = (r, h) => {
         h.run('DELETE FROM notices WHERE path=?', '/video-call/' + key)
       }
   }
-  function details(me: Member, uid: string) {
+  function details(me: Member, uid: string, invited = false) {
     guard(me.id !== uid)
     const both = [me.id, uid, uid, me.id]
     const prior = !!h.one('SELECT 1 FROM messages WHERE ' + direction + ' LIMIT 1', ...both)
@@ -41,15 +41,15 @@ export const messaging: Install = (r, h) => {
     const row = required(
       h.one('SELECT id,name,photo,listed,verified,allowMessages FROM members WHERE id=? AND blocked=0', uid),
     )
-    const directory = !!row.listed && !!row.allowMessages && me.allowMessages
-    const allowed =
-      !h.blocked(me.id, uid) && (session || directory || (prior && !!row.allowMessages && me.allowMessages))
-    guard(prior || session || directory, 403, 'denied')
+    const recipientListed = invited ? me.listed : !!row.listed
+    const direct = (recipientListed || prior) && !!row.allowMessages && me.allowMessages
+    const allowed = !h.blocked(me.id, uid) && (session || direct)
+    guard(prior || session || direct, 403, 'denied')
     const peer = { id: uid, name: String(row.name), photo: row.photo, verified: !!row.verified }
     return { allowed, peer, both }
   }
-  function permit(me: Member, uid: string) {
-    const info = details(me, uid)
+  function permit(me: Member, uid: string, invited = false) {
+    const info = details(me, uid, invited)
     guard(info.allowed, 403, 'blocked')
     return info.peer
   }
@@ -74,9 +74,10 @@ export const messaging: Install = (r, h) => {
     const before = z.coerce.number().int().positive().optional().parse(req.query.before)
     const messages = h
       .all(
-        'SELECT rowid seq,id,sender,body,created,seen FROM messages WHERE ' +
+        'SELECT rowid seq,id,sender,body,created,CASE WHEN seen<0 THEN recipient=? ELSE seen END seen FROM messages WHERE ' +
           direction +
           ' AND rowid<? ORDER BY rowid DESC LIMIT 100',
+        me.id,
         ...both,
         before ?? Number.MAX_SAFE_INTEGER,
       )
@@ -106,7 +107,8 @@ export const messaging: Install = (r, h) => {
     const { through } = z.strictObject({ through: z.int().positive().optional() }).parse(req.body)
     h.run(
       'UPDATE messages SET seen=? WHERE sender=? AND recipient=? AND seen=0 AND rowid<=?',
-      Date.now(),
+      // A private read clears the recipient's badge without disclosing a receipt after unblocking.
+      h.blocked(me.id, uid) ? -1 : Date.now(),
       uid,
       me.id,
       through ?? Number.MAX_SAFE_INTEGER,
@@ -128,7 +130,7 @@ export const messaging: Install = (r, h) => {
     const room = required(rooms.get(id.parse(key)))
     guard(room.first === me.id || room.second === me.id, 404, 'not_found')
     const host = room.first === me.id
-    const peer = permit(me, host ? room.second : room.first)
+    const peer = permit(me, host ? room.second : room.first, !host)
     return { room, host, peer }
   }
   r.post('/rooms', (req, res) => {

@@ -193,6 +193,7 @@ export const accounts: Install = (r, h, config) => {
     } else {
       await compare(z.strictObject({ password }).parse(req.body).password, record.password)
     }
+    guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
     guard(
       h.run(
         "DELETE FROM guests WHERE id=? AND NOT EXISTS(SELECT 1 FROM members WHERE owner=? AND role='owner')",
@@ -202,6 +203,7 @@ export const accounts: Install = (r, h, config) => {
       409,
       'owner',
     )
+    config.removeAudio(res.locals.guest)
     res.clearCookie(config.cookieName, { path: '/' }).json({ deleted: true })
   })
 }

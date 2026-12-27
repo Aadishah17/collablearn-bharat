@@ -157,7 +157,19 @@ export function createApp({
     res.locals.guest = owner
     next()
   })
-  campus?.install(api, { cookieName, mode, origin, ai, store: db, clearAudio: () => playback.clear() })
+  campus?.install(api, {
+    cookieName,
+    mode,
+    origin,
+    ai,
+    store: db,
+    clearAudio: () => playback.clear(),
+    removeAudio: (owner) => playback.remove(owner),
+  })
+  async function verifySession(res: express.Response) {
+    const { digest, guest } = res.locals
+    if (campus ? campus.session(digest) !== guest : !(await db.has(guest))) throw new Fault(401, 'session')
+  }
   api.get('/state', async (_req, res) => {
     const guest = res.locals.guest
     const [profile, history] = await Promise.all([db.profile(guest), db.history(guest)])
@@ -268,7 +280,7 @@ export function createApp({
     if (mode === 'live') {
       const audio = await ai.speak(text, l, requestSignal(res))
       if (res.destroyed) return
-      if (!(await db.has(res.locals.guest))) throw new Fault(401, 'session')
+      await verifySession(res)
       res.json(delivery === 'media' ? { playback: playback.put(res.locals.guest, audio) } : { audio })
     } else {
       const unit = lesson(id, l)
@@ -291,7 +303,7 @@ export function createApp({
         ? (await assess(ai, conceptId, p, text, requestSignal(res))).value
         : demoAssess(conceptId, p.language, text)
     if (res.destroyed) return
-    if (!(await db.has(guest))) throw new Fault(401, 'session')
+    await verifySession(res)
     const check = await issue(guest, conceptId, p.language, selectProbe(feedback))
     res.json({ feedback, ...check })
   })

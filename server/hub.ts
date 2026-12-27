@@ -10,6 +10,7 @@ import type { LearningStore } from './repository.ts'
 export type Config = {
   cookieName: string
   clearAudio: () => number
+  removeAudio: (owner: string) => void
   mode: 'live' | 'demo'
   ai: Sarvam
   origin?: string
