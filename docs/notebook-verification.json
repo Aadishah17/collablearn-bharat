@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-26",
+  "environment": "Windows, local Node server and CLI, live Sarvam, synthetic sources and voice only",
+  "purpose": "Development diagnostics across successive prompt and application revisions. No accuracy claim.",
+  "budget": 12,
+  "usage": "Prompt, completion and total tokens as returned for chat only. Milliseconds measured across the HTTP request and response copy.",
+  "requests": [
+    {
+      "id": 1,
+      "product": "source_study",
+      "http": 200,
+      "ms": 448,
+      "tokens": [
+        448,
+        6,
+        454
+      ],
+      "finish": "stop",
+      "points": 0,
+      "observed": "No points. The learner prompt omitted the subject. The smoke check failed."
+    },
+    {
+      "id": 2,
+      "product": "source_feedback",
+      "http": 200,
+      "ms": 475,
+      "tokens": [
+        488,
+        135,
+        623
+      ],
+      "finish": "stop",
+      "points": 1,
+      "observed": "Correctly returned conflict with an exact claim and one citation. A recall prompt was built."
+    },
+    {
+      "id": 3,
+      "product": "speech-to-text",
+      "http": 200,
+      "ms": 278,
+      "transcriptCharacters": 38,
+      "observed": "Editable transcript of synthetic sample returned."
+    },
+    {
+      "id": 4,
+      "product": "text-to-speech",
+      "http": 200,
+      "ms": 2955,
+      "wavBytes": 406914,
+      "observed": "Valid RIFF/WAVE from the cited feedback."
+    },
+    {
+      "id": 5,
+      "product": "source_study",
+      "http": 200,
+      "ms": 619,
+      "tokens": [
+        509,
+        76,
+        585
+      ],
+      "finish": "stop",
+      "points": 2,
+      "observed": "Two links existed, but the response contained English template phrases. Rejected by the revised validation rules in controlled tests."
+    },
+    {
+      "id": 6,
+      "product": "speech-to-text",
+      "http": 200,
+      "ms": 392,
+      "transcriptCharacters": 38,
+      "observed": "Synthetic recording uploaded and the editable transcript was filled in Chromium."
+    },
+    {
+      "id": 7,
+      "product": "source_feedback",
+      "http": 200,
+      "ms": 3767,
+      "tokens": [
+        488,
+        2048,
+        2536
+      ],
+      "finish": "length",
+      "observed": "Hit output limit. HTTP 502 from the app. No study entry saved."
+    },
+    {
+      "id": 8,
+      "product": "source_study",
+      "http": 200,
+      "ms": 1110,
+      "tokens": [
+        455,
+        351,
+        806
+      ],
+      "finish": "stop",
+      "points": 5,
+      "observed": "No Devanagari in returned explanations. Rejected by the server. No entry saved."
+    },
+    {
+      "id": 9,
+      "product": "source_study",
+      "http": 200,
+      "ms": 1090,
+      "tokens": [
+        456,
+        377,
+        833
+      ],
+      "finish": "stop",
+      "points": 4,
+      "observed": "Four Marathi points with exact offsets on the three selected sources. Opened the highlighted passage."
+    },
+    {
+      "id": 10,
+      "product": "source_feedback",
+      "http": 200,
+      "ms": 560,
+      "tokens": [
+        436,
+        159,
+        595
+      ],
+      "finish": "stop",
+      "points": 1,
+      "observed": "Wrong verdict on an explicit denial of sortedness. Spurious structured text in the follow-up. Led to the rule and validation changes."
+    },
+    {
+      "id": 11,
+      "product": "text-to-speech",
+      "http": 200,
+      "ms": 3965,
+      "wavBytes": 581676,
+      "observed": "Played and paused live audio in Chromium. Duration 18.176 seconds."
+    },
+    {
+      "id": 12,
+      "product": "source_followup",
+      "http": 200,
+      "ms": 394,
+      "tokens": [
+        220,
+        51,
+        271
+      ],
+      "finish": "stop",
+      "observed": "The selected lesson rule flagged the misconception and linked the correction and counterexample. Follow-up did not validate. A labeled local question appeared. Failed recall, retried successfully and verified after reloading."
+    }
+  ]
+}

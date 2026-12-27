@@ -124,3 +124,21 @@ Results go to `output/benchmark-demo.json`. The checked-in snapshot stays fixed 
 For a live comparison, use a server-only key with authorized credits. `npm run benchmark -- --live` can make up to **48 model calls** with retries disabled, so establish the available budget first. It writes `output/benchmark-live.json` only if it can begin. Authentication, credit or throttling failures stop further pairs. The current code includes the order check introduced after the recorded rerun. Preserve both historical snapshots. Keep new results separate from demo data. Inspect failures and mixed-language examples before reporting any model result.
 
 For a future learning study, reserve a separate multilingual test set, obtain two independent reference judgments, then use a new problem to measure transfer after feedback. That study has not been run.
+
+## Notebook diagnostics
+
+On 26 December, the local CLI and a browser used **12 live Sarvam HTTP requests** with synthetic study material and speech. [Per-request measurements](docs/notebook-verification.json) include failures. The prompts and validation changed during the exercise. These are development diagnostics, separate from the paired 24-case classroom evaluation.
+
+| Product | Requests | Observed result |
+| --- | ---: | --- |
+| Sarvam 105B | 8 | HTTP 200 on all eight. Median HTTP time 589.5 ms, range 394–3,767 ms. The service reported 3,500 prompt tokens and 3,203 completion tokens, including the truncated reply. |
+| Saaras v4 | 2 | 278 and 392 ms. Both returned 38 transcript characters. The browser populated the editable field. No word error rate was measured. |
+| Bulbul v3 | 2 | 2,955 and 3,965 ms. Valid WAV files of 406,914 and 581,676 bytes. The browser played and paused the second clip, which lasted 18.176 seconds. |
+
+The first four calls were a smoke test. A short Marathi question with an implicit subject produced zero points. That command failed even though the conflict assessment, transcript and audio were usable. Further prompts exposed English template text, an output that hit 2,048 tokens and a reply without Devanagari. The application now rejects template fragments and checks the requested script. Script presence alone cannot distinguish Marathi from Hindi or establish fluency.
+
+**Request 9** produced [four points in Marathi](docs/screenshots/notebook-sarvam-mr.png) in 1,090 ms with 456 prompt and 377 completion tokens. Each source ID, revision and quoted substring matched one of the three selected documents. Opening a citation [highlighted the original text](docs/screenshots/notebook-citation-mr.png). This checks where the text came from. A learner must still decide whether a claim follows from it.
+
+**Request 10** incorrectly endorsed the assertion that two pointers work on any array. The model also inserted structured text into its follow-up. For an explicit denial with a matching curated lesson and correction, the app now takes the relevant prerequisite from the selected lesson. It can ask Sarvam for a follow-up. **Request 12** returned HTTP 200, but the question failed validation. The [displayed correction and local prompt](docs/screenshots/notebook-rule-mr.png) were labeled separately. A wrong recall attempt, a successful retry and the saved result after refresh were verified. Only the separate classroom method and calculation can change mastery.
+
+The later [offline tests](tests/notebook.test.ts) exercise mixed subjects, a topic absent from the selected sources and a chat cleared during a follow-up. They did not consume more live calls. Keyword retrieval can miss paraphrases, and general-purpose feedback outside the narrow prerequisite rule can still be wrong.

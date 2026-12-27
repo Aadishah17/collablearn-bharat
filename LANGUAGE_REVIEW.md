@@ -1,6 +1,15 @@
-# Language review · 26 December 2026
+# Language review · 27 December 2026
 
 The GitHub and local builds offer eleven languages. The [hosted classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) retains English, Hindi and Marathi. Both demo builds identify their fixed transcripts, synthetic playback and rule-based feedback. Sarvam calls require a separately configured server.
+
+## Notebook and classroom scope
+
+The central teaching flow and notebook use eleven languages. We counted 356 messages per classroom catalog and 115 rows of [notebook labels](shared/notebookLabels.ts), each with eleven fields. The [campus labels](src/campus/labels.ts) include navigation, consent and notices. Some extended account, community, scheduling and administration details remain in English. The underlying source, code and quoted learner claim keep their original language.
+
+- [Starter checks](tests/notebook.test.ts) open all 33 combinations of three skills and eleven languages, use each localized prompt and compare quoted passages with the original source. [Browser tests](e2e/notebook-languages.spec.ts) exercise every language at phone and desktop widths, including a citation, quiz and language change.
+- The [copy checks](tests/notebook-copy.test.ts) cover sharing, revocation, cancellation and the distinction between a guest and a shared sandbox account. On a 320 × 740 viewport the shared notebook warning and source consent were also checked in all eleven languages. The longest Tamil and Malayalam notices wrapped within the screen.
+- [Regression cases](e2e/notebook-recovery.spec.ts) cover the language used after a failure and the subject of a demo transcript. The [Marathi journey](e2e/notebook-journey.spec.ts) returns to the same notebook after a classroom check and a second guest's private attempt.
+- [Live observations](EVALUATION.md#notebook-diagnostics) include both a four-point Marathi response and a wrong model judgment. Native-script checks and mock responses in other languages do not establish equivalent live quality. The newer local notebook recording has English captions. The 11 caption tracks described below belong to the earlier classroom recording.
 
 ## What changed
 

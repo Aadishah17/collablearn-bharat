@@ -2,25 +2,21 @@
 
 **Learn together. Think deeper. Learn in your language.**
 
-Built for **Learn a New Skill** at the [Sarvam AI Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon).
+[![Windows and Ubuntu checks](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml)
 
-[![Windows and Ubuntu classroom tests](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aadishah17/collablearn-bharat/actions/workflows/ci.yml)
+**Learn a New Skill** · [Sarvam AI Year-End Hackathon 2026](https://www.sarvam.ai/year-end-hackathon)
 
-[Open the hosted classroom in English, Hindi or Marathi](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) · [Watch the 2:42 walkthrough](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) · [Download the MP4 with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review)
+A student asks in Marathi when a pointer can safely move. Their notebook opens the exact lines used in the answer. Then they explain the rule, try it on a real array and solve a new problem. Another learner can challenge the explanation without seeing the student's history.
 
-**For all 11 languages, [run this release locally](#run-locally).** The hosted classroom retains its three original languages. The [downloadable video](https://github.com/Aadishah17/collablearn-bharat/releases/download/classroom-language-review/CollabLearn-Bharat-11-languages.mp4) has captions in all 11. [Independent review by fluent speakers](LANGUAGE_REVIEW.md) remains open.
+[Run the full app](#run-locally) · [2:51 judging script](DEMO_SCRIPT.md) · [Architecture and API](ARCHITECTURE.md) · [Evaluation](EVALUATION.md) · [Tests](TESTING.md) · [Language review](LANGUAGE_REVIEW.md) · [Acceptance](TASKS.md) · [Release checklist](DEPLOYMENT.md)
 
-The hosted classroom and video use **labeled demo mode**. Teacher feedback and speech use synthetic examples or local rules. The algorithms, check scoring, progress and cross-device peer challenges run on the server or in the browser. Use synthetic content only. For live inference, follow the [local setup](#enable-sarvam-on-the-server).
+![Live Marathi Sarvam answer with three selected sources, passage buttons and ten ways to study](docs/screenshots/notebook-sarvam-mr.png)
 
-A learner says, “दोन पॉइंटर्स कोणत्याही array वर चालतात.” They believe this pair-sum rule works on any array. The classroom runs it on `[4, 1, 5, 3]` with target `6`. It discards `5` too soon, missing `1 + 5`. The learner can restart and step through the comparisons, sort the input and try a different problem. Only a correct method **and** a correct calculation advance the roadmap.
-
-![Marathi classroom showing the missed pair, the learner's claim, feedback and a separate check](docs/screenshots/countermr.png)
-
-[Run the judging demo](DEMO_SCRIPT.md) · [Architecture and API](ARCHITECTURE.md) · [Evaluation](EVALUATION.md) · [Test evidence](TESTING.md) · [Language review](LANGUAGE_REVIEW.md) · [Acceptance ledger](TASKS.md) · [Release checklist](DEPLOYMENT.md)
+*Real Sarvam 105B response to a synthetic Marathi question. The model returned four points. The server linked each one to an exact passage. [What worked and what failed in 12 requests](EVALUATION.md#notebook-diagnostics).*
 
 ## Run locally
 
-Use Node.js 24.14 or newer with npm. The verified versions are 24.24.0 and 26.3.1. In PowerShell or a POSIX shell, run the following commands. Skip the first two lines if you are already in the repository.
+Use Node.js 24.14 or newer with npm. From PowerShell or a POSIX shell, run the following commands. Skip the first two if you already have this directory.
 
 ```sh
 git clone https://github.com/Aadishah17/collablearn-bharat.git
@@ -30,92 +26,126 @@ npm run build
 npm start
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). Express serves the production build and API together. The server creates `data/bharat.sqlite` on first use. Use `npm run dev` instead of the last two commands for local Vite development. Stop with Ctrl+C. Use one server per port.
+Open [the Marathi notebook shelf](http://127.0.0.1:4173/notebooks?lang=mr) or [choose a language and a path](http://127.0.0.1:4173). Stop with Ctrl+C. For local development, `npm run dev` runs Vite and the API together. All commands serve the same origin. Use one server per port.
 
-**Demo mode is the default.** No sign-up, database service or API key is required. The local server runs the real labs, checks, progress, notes and peer storage. The tutor uses deterministic rules. Audio input returns a labeled sample transcript for the lesson and playback uses bundled synthetic clips. You can run the built app without internet access.
-
-### Try the feedback loop
-
-1. Choose **मराठी**, **DSA**, beginner and daily practice. Start the first lesson.
-2. Type `दोन पॉइंटर्स कोणत्याही array वर चालतात.` or open voice input. To exercise upload, consent and choose [the synthetic Marathi recording](public/spoken/mr-example.wav). Edit the transcript before sending.
-3. Check the explanation. Run the counterexample, listen to feedback and solve the new method-and-value check. A failed attempt yields a worked solution and a fresh problem.
-4. Create a challenge. Open its link in a second browser profile on the same machine. Switch the second learner to Hindi or English. Both learners attempt the same problem. Opt in to sharing reasoning, then refresh the comparison.
-
-For the complete 2–3 minute sequence, including the Marathi button labels and expected numbers, use [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
-
-## What you can study
-
-| Path | Three milestones | Practice |
+| After building | Where to start | What happens |
 | --- | --- | --- |
-| Data structures and algorithms | Two pointers → binary search → bubble sort | Run, pause, step, restart and change data. Watch the pointers and the invariant at each comparison. |
-| Python | `range()` → list indexing → accumulators | Change inputs, predict bounds and trace variable values. |
-| Web development | Semantic HTML → CSS box model → click events | Explore keyboard focus, width calculations and listener behavior. |
+| `npm start` | [Notebooks](http://127.0.0.1:4173/notebooks) | Defaults to labeled demo mode. Plans, notebooks, challenges and accounts persist in `data/bharat.sqlite`. No key needed. |
+| `npm run sandbox` | [Campus](http://127.0.0.1:4173/campus) | Isolated local demo with shared synthetic learner, instructor and owner roles. Uses a separate cookie and an in-memory database. All sandbox changes disappear on shutdown. |
+| `npm run live` | [Classroom or notebook](http://127.0.0.1:4173/) | Requires a server-side Sarvam key. Loopback only. Classroom lesson generation and requested AI features can consume credits. [Configuration](#enable-sarvam-on-the-server). |
 
-Choose from **11 languages** across onboarding, the classroom, progress, notes, challenges and video captions. English, हिन्दी, मराठी, தமிழ், తెలుగు, বাংলা, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ and ଓଡ଼ିଆ have native-script instructions and spoken lesson examples. Lab inputs and answers accept local digits, such as `१२३`, `௧௨௩` and `১২৩`, as well as `123`. Each learner’s level and goal shape the lesson guidance. Each path has a stable prerequisite order. The next activity reflects whether the latest mistake involved the method or the value.
+**The full 11-language release runs in Node.** The [existing public classroom](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) and [2:42 web player](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/demo) show the earlier English, Hindi and Marathi demo. The [earlier classroom recording with 11 caption tracks](https://github.com/Aadishah17/collablearn-bharat/releases/tag/classroom-language-review) also predates notebooks and campus. Use synthetic examples on public and shared demo surfaces.
 
-**Run in lab** replays the exact example in DSA feedback. For two pointers, the lab tests either the ordering assumption or the choice of endpoint. Binary search shows the index it missed. Bubble sort pauses after one pass so the learner can check which values are still out of order.
+## Try the feedback loop
 
-**Study notes** accepts pasted text or a UTF-8 `.txt` file up to 16 KiB. Review the extracted text, then turn 12–6,000 characters into up to four short lessons and fill-in questions. A passage button selects the exact source. Live mode also accepts a single PNG page with additional consent. Try the [synthetic sample page](public/sample-page.png) in English. Leaving notes clears the draft.
+1. Pick **मराठी → वह्या उघडा → DSA** or use the direct Marathi link. The starter contains a lesson, a correction and a worked example. Ask **एक टोक कधी वगळता येते? का?**. Open a numbered reference. The original words are highlighted.
+2. Try **समजावून सांगा** (Explain) with `दोन पॉइंटर्स कोणत्याही array वर चालतात.` This says the method works on any array. Try a recall check, save a note or generate flashcards. The notebook records practice separately from classroom mastery.
+3. Choose **वर्गात सराव करा** (Practice in class). Enter the claim again, or use voice input. Try [the synthetic Marathi WAV](public/spoken/mr-example.wav) with consent. Review and edit the transcript before analysis. A demo transcript is fixed for the selected lesson. In live mode Saaras transcribes the clip.
+4. Run the counterexample for `[4, 1, 5, 3]` with target `6`. The two-pointer rule drops `5` too early and misses `1 + 5`. Sort the array and run it again. Listen to the correction, then attempt a **different** input. Both method and calculation must pass to advance the plan. A failed classroom check gives a worked solution and a fresh problem.
+5. Create a peer challenge. Open the link in another browser profile on the same machine. Solve independently. Share reasoning only if desired and refresh the comparison.
+
+| Open the exact passage | See the rule behind a correction |
+| --- | --- |
+| ![Highlighted source text from the recorded live answer](docs/screenshots/notebook-citation-mr.png) | ![Selected lesson correction and explicitly labeled local follow-up in live mode](docs/screenshots/notebook-rule-mr.png) |
+
+## Study from your own material
+
+- **Collect.** Paste notes, dictate a short explanation, import UTF-8 `.txt` or `.md` up to 32 KiB, or open a text PDF up to 5 MiB and 12 pages. Text and PDF extraction runs locally. One scanned PNG up to 2 MiB needs live mode and separate consent. Try the [synthetic sample](public/sample-page.png). Review the text before storing it. A notebook holds ten sources of up to 8,000 characters each.
+- **Ask.** Select sources. The previous question can supply context when the selected sources and language match. The server checks source ownership, revision, quote and offsets. Empty evidence produces an explicit message. A citation gives you a way to verify the answer. It cannot prove the model's interpretation.
+- **Explain.** The tutor can quote the learner's claim, show what supports or contradicts it, and ask a follow-up. For explicit denials of the order requirement in the matching curated lesson, the app cites the prerequisite and available counterexample directly. The UI identifies the lesson rule and any local follow-up.
+- **Study.** Open an audio overview, summary, mind map, flashcards, quiz, study guide, slides, data table, visual brief or FAQ. Save a response as a private note, edit it, reuse it as a source or download text. Study sheets export to Markdown and tables to CSV. Demo mode extracts passages, uses local rules and plays bundled or installed local voices where available. It makes no Sarvam requests.
+- **Share.** Create a reading link for selected sources. Recipients can read the title and those sources or save their own copy. Chat, notes, attempts and identity are excluded. Change or remove a linked source to invalidate dependent study entries and links. Saved notes remain. Replacing or revoking the link, or renaming the notebook, invalidates the old URL. Copies already saved remain with their owners.
+
+## Classroom
+
+The central flow covers English, हिन्दी, मराठी, தமிழ், తెలుగు, বাংলা, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ and ଓଡ଼ିଆ. Local digits work in lab input and answers. Code identifiers retain their spelling. Each path has three ordered milestones. Proficiency, study goal and evidence from the latest attempt shape the next activity.
+
+| Path | Milestones | Practice |
+| --- | --- | --- |
+| DSA | Two pointers → binary search → bubble sort | Step, run, pause, restart and edit the array. Inspect comparisons, invariants, pointers and a concrete failure. |
+| Python | `range()` → indexing → accumulators | Predict loop bounds and trace changing values. |
+| Web development | Semantic HTML → CSS box model → click events | Try keyboard focus, width calculations and listener behavior. |
+
+**Study notes** is a separate quick exercise. Paste or import a UTF-8 text file up to 16 KiB, or consent to a live PNG scan. Review 12–6,000 characters and make up to four passage-linked recall cards. Leaving clears this draft. **Use as source** explicitly saves the reviewed material to a notebook.
+
+![A real execution showing the missed pair and a separate check](docs/screenshots/countermr.png)
+
+## Campus
+
+The broader web tools run on the Node service. The extended account, community and administration screens use English for some details. [Language scope and checks](LANGUAGE_REVIEW.md).
+
+| Area | What you can try |
+| --- | --- |
+| Study studio | Set a skill, level, hours per week and duration. Save a roadmap, time a study sprint, record milestone evidence, use nine study tools or ask a mentor about the active plan. |
+| Courses and modules | Read courses. Author Markdown lessons with private, link or public access. Open a supported external PreTeXt reader with consent. Track chapter completion and reuse material in a notebook. |
+| Skill exchange | Offer a skill, request help, find a match, set weekly hours and calendar exceptions in India time. Request a 30, 45, 60 or 90 minute session. Accept or decline, share resources, complete and review. Prices and earnings are estimates. |
+| Community | Filter discussions by topic or tag, post and reply, react, see contributors and notifications, opt into messages, block or report. Two participants can open a private WebRTC room on a compatible network. There is no relay service or recording. |
+| Progress | See achievements, career projects, interview questions and local competition briefs. Membership checkout is a zero-charge simulation. The optional Google Pay path uses TEST mode. |
+| Administration | Use a sandbox owner to inspect membership, reports, roles, analytics, health and policy controls. A persistent owner can also make a local database backup. |
+
+To explore with sample members, start `npm run sandbox` and select **Enter as learner**, **Enter as instructor** or **Enter as owner** on Campus. Use distinct browser profiles for separate roles. These shared practice accounts are for synthetic data only. A regular server has no demo role switch. To bootstrap its owner, the database operator creates an account, copies its **Profile ID** from My profile and runs `npm run owner -- <profile-uuid>` against the same local database. See [operations](DEPLOYMENT.md).
+
+![Synthetic learner dashboard in the isolated campus sandbox](docs/screenshots/campus-sandbox.png)
 
 ## Enable Sarvam on the server
 
-The [server adapter](server/sarvam.ts) uses public endpoints at `https://api.sarvam.ai`. All four products returned successful responses in [live smoke tests](TESTING.md). The public classroom has no API credentials. The first live benchmark exposed grading errors, documented in [Evaluation](EVALUATION.md).
+The [adapter](server/sarvam.ts) calls the public API at `https://api.sarvam.ai`. Sarvam is the only live AI provider. [Recorded product checks](TESTING.md#live-sarvam-verification) cover all four integrations. The [notebook diagnostics](EVALUATION.md#notebook-diagnostics) include unsuccessful generations and a wrong verdict.
 
-| Product | Use and public contract |
+| Service | Public contract | Use in this project |
+| --- | --- | --- |
+| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | [POST /v2/chat/completions](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) · `sarvam-105b` · strict JSON Schema · 2,048 output tokens | Lessons, rubric decisions, hints, selected-source answers, study tools, follow-ups and mentoring |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | `POST /speech-to-text` · `saaras:v4` · English `transcribe` and ten Indian languages `codemix` | Short audio becomes editable text. Technical terms can remain in English. |
+| [Bulbul](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | `POST /text-to-speech` · `bulbul:v3` · [Ishita](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices) · 16 kHz WAV | Read a lesson, correction or study point with pause, replay and a written equivalent. Odia uses `or` in the app and `od-IN` at the provider. |
+| [Document AI](https://docs.sarvam.ai/api-reference/doc-ai/job/parse) | `POST /doc-ai/v1/job/parse` then status and [result](https://docs.sarvam.ai/doc-ai/parse/response-format) checks | Optional single-page PNG. Review extracted text and decide what to save. |
+
+Set `SARVAM_API_KEY` in the server process or a private, ignored `.env` outside any synced folder. See [.env.example](.env.example). Keep client-side `VITE_` settings free of credentials. Every command in this table can use credits, including when `BHARAT_MODE` defaults to demo. Use synthetic inputs and obtain permission for the intended spend.
+
+| Command | Scope |
 | --- | --- |
-| [Sarvam 105B](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b) | [POST /v2/chat/completions](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) with `sarvam-105b`, strict JSON Schema and a 2,048-token output budget. Generates lessons, hints, rubric feedback, follow-ups and source selections. |
-| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | `POST /speech-to-text` with `saaras:v4`. Short English clips use `transcribe`. The ten Indian languages use `codemix` to preserve technical terms. |
-| [Bulbul](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | `POST /text-to-speech` with `bulbul:v3`, [voice](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices) `ishita`, WAV at 16 kHz and one of 11 language codes. Odia uses `od-IN` on the provider and `or` in the UI. The written text is always available. |
-| [Document AI](https://docs.sarvam.ai/api-reference/doc-ai/job/parse) | Optional PNG submission to `POST /doc-ai/v1/job/parse`, followed by status and [results](https://docs.sarvam.ai/doc-ai/parse/response-format) checks. The editor opens on validated text. |
+| `npm run first:chat` | [Short JavaScript SDK example](scripts/first-chat.mjs). Print the Marathi two-pointer feedback, with no key or raw payload in the output. |
+| `npm run live` | Start the full local app with Sarvam enabled. Check the live badge. A lesson generation error identifies the local lesson. A failed transcription produces an error and a typing option. |
+| `npm run smoke:live` | Test assessment, Saaras and Bulbul. Append `-- --include-scan` for a synthetic Document AI job. |
+| `npm run smoke:live -- --notebook` | Exercise selected-source Q&A, explanation review, transcription and speech with synthetic material. Fails if any required result is unusable. |
+| `npm run benchmark -- --live` | Run the paired classroom benchmark, 48 live requests. Archive previous results **before** running. |
 
-1. Set `SARVAM_API_KEY` in the **server process** using a secret manager or a private, unsynced environment. Set `BHARAT_MODE` to `live`. [The example](.env.example) lists optional settings. The startup scripts also read an ignored `.env` if present. Never use a `VITE_` variable for a key.
-2. For one Marathi two-pointer explanation, run `npm run first:chat`. The [short JavaScript example](scripts/first-chat.mjs) uses the official `sarvamai` SDK installed by `npm ci`. It reads the same server key, prints only the final answer and exits on a missing key or unusable response. It contacts Sarvam even in demo mode and uses account credits.
-3. With permission to use existing credits, run `npm run smoke:live`. Add `-- --include-scan` only when authorized for the optional document job. These commands contact Sarvam independently of the app mode. They report status, timing and counts without dumping student data or credentials.
-4. Start the server in live mode. In PowerShell, set `$env:BHARAT_MODE="live"` in the current terminal and run `npm start`. Verify the live badge and try the classroom. If generation fails, a message identifies the local lesson. Failed analysis and speech requests display errors. The live API never substitutes demo judgments or transcripts.
-
-**Audio** requires explicit consent. Allow the microphone on loopback or HTTPS or choose a file. Capture stops at 29 seconds. The REST limit is 30 seconds. Supported source formats depend on browser decoders and include WAV, MP3, Ogg, WebM and M4A, up to 4 MiB. Browsers without Web Audio accept canonical mono 16 kHz PCM16 WAV. Typing is always available.
+**Microphone and upload** require consent. Recording stops at 29 seconds. The server validates at most 30 seconds of nonempty mono PCM16 at 16 kHz. Supported input depends on browser decoding and includes WAV, MP3, Ogg, WebM and M4A up to 4 MiB. Browsers without Web Audio accept canonical WAV directly. Typing works without a microphone.
 
 ## Privacy and collaboration
 
-- An HttpOnly guest cookie identifies the current browser profile. The server stores a hashed identifier, plan, check evidence and challenge records in local SQLite or hosted D1. Guests expire after 30 days. **Edit plan → Delete progress → Delete permanently** removes the guest, owned challenges and their responses. Clearing a cookie alone loses access to that guest.
-- The app does not persist raw recordings, tutor submissions, generated responses or imported notes. Live processing sends the requested content to Sarvam. [Document AI retains files and results for 45 days by default](https://docs.sarvam.ai/doc-ai/resources/data-retention). Use synthetic material only in demonstrations.
-- Browsers without Web Audio play synthesized speech through a random link that expires within two minutes. Anyone with that URL could hear the clip while it is active. Keep it private. The app holds only this generated audio in memory for playback.
-- Each challenge has a random link. Any holder can attempt it in their own language. The browser keeps unshared reasoning in the current tab. Only opted-in reasoning and the associated answer appear to other respondents after their attempt. The app preserves the author's exact wording. Withdraw an attempt or revoke an owned link at any time. A local link works on the host device. A link created on the [public app](https://collablearn-bharat.ankit-sharma-5649.chatgpt.site/) works across devices.
+- A private guest cookie identifies a browser profile for 30 days. Clearing the cookie loses access. **Edit plan → Delete progress** deletes a guest's notebooks, learning records, challenges and responses. A member's progress reset removes classroom progress, course completion and challenges while preserving notebooks and the account. Delete individual notebooks on the shelf. Regular members can delete their account in Settings.
+- Creating an account keeps the current guest's work. Signing in to an existing account switches identities. Use separate browser profiles for separate people. Trust the server operator and protect the SQLite file and backups. They can contain saved text, messages and evidence.
+- The app keeps raw recordings out of the database. Quick notes and classroom explanations are transient. Notebook sources, saved notes, questions, generated entries and recall attempts persist on the server. Live operations send the relevant text, audio or scan to Sarvam. [Document AI retains files and results for 45 days by default](https://docs.sarvam.ai/doc-ai/resources/data-retention). A temporary audio link for native players grants access to its holder for up to two minutes.
+- A challenge link grants access to an independent attempt. The browser omits private reasoning from the request. Only a learner who opts in shares their text and answer with other respondents, after they have attempted the problem. Withdraw an attempt or revoke an owned invitation at any time. Local links work on the host machine. The earlier public classroom supports cross-device challenges.
 
 ## Screens from the working app
 
-| Starting a plan | Stepping through the lab |
+| Choosing a language | Checking progress |
 | --- | --- |
-| ![Language and skill choices](docs/screenshots/first-screen.png) | ![English two-pointer step with controls](docs/screenshots/room-step.png) |
-| **Mastery and timeline in dark mode** | **Source-linked practice** |
-| ![Verified progress and next lesson](docs/screenshots/progressnight.png) | ![An imported study passage and question](docs/screenshots/study.png) |
+| ![Setup with 11 languages and three paths](docs/screenshots/first-screen.png) | ![Mastery and progress at night](docs/screenshots/progressnight.png) |
 
-<p>
-  <img src="docs/screenshots/malayalam.png" width="220" alt="Malayalam setup with eleven language choices">
-  <img src="docs/screenshots/phone-dashboard.png" width="220" alt="Mobile dashboard and roadmap">
-  <img src="docs/screenshots/mobilelab.png" width="220" alt="Mobile array lab">
-</p>
-
-![Two guests arrive at the same value through different reasoning](docs/screenshots/peers.png)
+| Mobile notebook | Algorithm lab | Dashboard |
+| --- | --- | --- |
+| ![Marathi notebook on a phone](docs/screenshots/notebook-phone.png) | ![Pointers on a small screen](docs/screenshots/mobilelab.png) | ![Learning dashboard on a phone](docs/screenshots/phone-dashboard.png) |
 
 ## Verify and explore
 
+The Windows verification run passed **100 Node tests, 68 Chromium journeys, 64 Firefox journeys and 64 WebKit journeys**. With dependencies installed, run the offline checks below. [Testing](TESTING.md) includes clean-room setup, more browser engines and the scope of each measurement.
+
 ```sh
+npm audit --audit-level=moderate
 npm run format:check
 npm run lint
 npm run build
-npm run build:site
 npm run coverage
 npx playwright install chromium
 npm run e2e
 npm run benchmark
-npm audit
 ```
 
-The [paired evaluation](EVALUATION.md) compares 24 synthetic development cases. The initial live rubric matched 3 labels and rejected 14 responses. After simplifying the schema, all 48 requests in the rerun passed validation. The revised rubric matched **14/24** labels and the one-shot baseline matched **10/24**. The rubric still missed four complete explanations. A subsequent check for explicit denials of sortedness matched **16/24** on an offline replay. These are development results. Only the independent method-and-value check changes mastery.
+The [paired evaluation](EVALUATION.md) used 24 synthetic development cases. The first live rubric matched 3 labels and rejected 14 replies. After the schema change, all 48 responses in the rerun validated. The revised rubric matched **14/24** labels and the one-shot baseline matched **10/24**. A later ordering check matched **16/24** on an offline replay. The same cases guided development, so these results cannot establish learning outcomes. Only the independent method-and-value check changes classroom mastery.
 
 ## Origin and credits
 
-Aadi Shah supplied the product direction, requirements and judging scenario. [CollabLearn](https://github.com/Aadishah17/CollabLearn) inspired the personalized roadmaps and peer-learning concept. Its README served as a reference. CollabLearn Bharat is a fresh implementation with independent code, artwork and Git history. Codex assisted with implementation, educational examples, illustration, evaluation, verification and documentation.
+Aadi Shah supplied the product direction, requirements and judging scenario. The public [CollabLearn README](https://github.com/Aadishah17/CollabLearn) inspired the roadmaps, peer learning and campus features. Google NotebookLM inspired the selected-source study workflow. This project has its own implementation, artwork and Git history. No code was copied from those projects. Codex assisted with implementation, examples, illustration, testing, evaluation and documentation.
 
-The app uses React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Lucide, Express, Zod and Node’s SQLite module. Fontsource supplies Fraunces, Plus Jakarta Sans and Noto Sans fonts for each script. See [font licenses](public/font-licenses.txt). The book and campus artwork is original SVG. Offline clips were synthesized with eSpeak NG and encoded with FFmpeg. All sample learners, notes and attempts are synthetic.
+The application uses React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Lucide, Express, Zod, PDF.js and Node’s SQLite module. Fontsource supplies Fraunces, Plus Jakarta Sans and Noto Sans families. See [font licenses](public/font-licenses.txt) and the [locked packages](package-lock.json). Original SVG artwork depicts a book and a campus. Offline speech clips use eSpeak NG and FFmpeg. All example learners, notes and attempts are synthetic.

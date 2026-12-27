@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-27",
+  "surface": "Windows, Chromium 161.0.8219.4, local production client, isolated in-memory sandbox, synthetic accounts, reduced motion",
+  "checks": "Visit each view, wait for fonts and main content, measure document width at five viewport sizes. Run axe on the largest light and 390 px dark views.",
+  "widths": [
+    1440,
+    1024,
+    760,
+    320,
+    390
+  ],
+  "heights": {
+    "small": 740,
+    "desktop": 940
+  },
+  "dark": [
+    390
+  ],
+  "axeWidths": [
+    1440,
+    390
+  ],
+  "axeTags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "paths": {
+    "guest": [
+      "/",
+      "/login",
+      "/signup",
+      "/notebooks?lang=mr",
+      "/campus"
+    ],
+    "learner": [
+      "/",
+      "/class/pair",
+      "/class/binary",
+      "/class/sort",
+      "/roadmap",
+      "/notes",
+      "/peers",
+      "/setup",
+      "/campus",
+      "/profile",
+      "/settings",
+      "/notebooks",
+      "/ai-learning",
+      "/courses",
+      "/courses/dsa/learn",
+      "/modules",
+      "/browse-skills",
+      "/skill-recommendations",
+      "/teach",
+      "/calendar",
+      "/skill-sessions",
+      "/community",
+      "/people",
+      "/notifications",
+      "/messages",
+      "/video-call",
+      "/career",
+      "/competitions",
+      "/achievements",
+      "/get-premium",
+      "/payment",
+      "/status"
+    ],
+    "instructor": [
+      "/modules/create",
+      "/teach",
+      "/calendar"
+    ],
+    "owner": [
+      "/admin",
+      "/admin/analytics",
+      "/admin/manage-users",
+      "/admin/manage-posts",
+      "/admin/settings"
+    ]
+  },
+  "counts": {
+    "views": 45,
+    "sizes": 225,
+    "axeScans": 90,
+    "overflow": 0,
+    "pageErrors": 0,
+    "failedHTTP": 0,
+    "axeViolations": 0
+  },
+  "sharedNotebookCheck": {
+    "viewport": [
+      320,
+      740
+    ],
+    "languages": [
+      "en",
+      "hi",
+      "mr",
+      "ta",
+      "te",
+      "bn",
+      "gu",
+      "kn",
+      "ml",
+      "pa",
+      "or"
+    ],
+    "scope": "Each DSA workspace rendered the shared-account notice and the same warning in the source consent dialog. Buttons, title and notice fit horizontally. Voice control inside screen.",
+    "errors": 0
+  },
+  "limitations": "Automated checks on listed states only. No physical device, human language review, or complete accessibility certification."
+}

@@ -58,7 +58,7 @@ Compare the [original CollabLearn web features](https://github.com/Aadishah17/Co
 - [x] Discussions, filters, tags, replies, reactions, profiles, contributors, notifications, messaging and peer video rooms.
 - [x] Career tracks, advisers, competitions, achievements, membership and a clearly marked test checkout.
 - [x] Restricted management of accounts, platform policies, reports, analytics, privacy-safe health and AI diagnostics.
-- [ ] Cross-account, browser, language, regression, accessibility and secret checks. Refresh the local kit and GitHub source following verification.
+- [x] Exercise cross-account communication, withdrawal and blocking, session expiry and mobile controls with [automated checks](TESTING.md).
 
 Checkpoint 2 was submitted separately. The final entry remains with the participant.
 
@@ -66,9 +66,18 @@ Checkpoint 2 was submitted separately. The final entry remains with the particip
 
 Original notebook workspace for Learn a New Skill. Keep Sarvam as the only live AI provider. Use Google NotebookLM as a functional reference and preserve the earlier CollabLearn repository and submitted checkpoint.
 
-- [ ] Private notebooks, language controls, bookmarks, reusable sample sources and full deletion.
-- [ ] Editable paste, text, Markdown, text PDF, scanned page and dictated sources with explicit consent.
-- [ ] Selected-source Q&A with persistent history, exact passage links, bounded context and refusal when evidence is missing.
-- [ ] Evidence-linked summaries, study guides, flashcards, quizzes, mind maps, slide decks, data tables, visuals, audio and Q&A. Save, export, edit and reuse personal notes.
-- [ ] Share an explicit set of sources through a revocable link without sharing personal notes, messages or attempts.
-- [ ] Verify using synthetic source material, privacy cases, mobile and desktop browsers, and current public hackathon instructions.
+- [x] Private notebooks, language controls, bookmarks, reusable sample sources and full deletion.
+- [x] Editable paste, text, Markdown, text PDF, scanned page and dictated sources with explicit consent.
+- [x] Selected-source Q&A with persistent history, exact passage links, bounded context and refusal when evidence is missing.
+- [x] Evidence-linked summaries, study guides, flashcards, quizzes, mind maps, slide decks, data tables, visuals, audio and Q&A. Save, export, edit and reuse personal notes.
+- [x] Share an explicit set of sources through a revocable link without sharing personal notes, messages or attempts.
+- [x] Verify using synthetic source material, privacy cases, mobile and desktop browsers, and current public hackathon instructions.
+
+## Integrated verification · 27 December
+
+- [x] Keep a selected topic separate from other notebook material. A deleted conversation cannot be restored by a late follow-up. Mark generated, lesson and local results independently.
+- [x] Observe a real Marathi answer and exact source links, editable dictation and narration. Preserve [all twelve outcomes](docs/notebook-verification.json), including the failed follow-up.
+- [x] Pass the [Marathi journey](e2e/notebook-journey.spec.ts), including the failing and repaired arrays, a new check, two private sessions and the saved notebook.
+- [x] Check [45 views at five widths](docs/layout-verification.json), shared-account warnings in 11 languages and cancellation with the microphone visible.
+- [x] Prepare a 2:51 local notebook video with English captions, a separate walkthrough and an explicit distinction between the current kit and the earlier hosted release.
+- [x] Recheck public [organizer instructions](DEPLOYMENT.md#organizer-review). The final form and independent human reviews remain outside these technical checks.

@@ -1,6 +1,6 @@
 # Verification record
 
-**The 11-language build passed 54 Node tests and 36 Chromium browser journeys on Windows.** The Firefox and WebKit runs each passed 34 tests. Live product checks and two 48-request benchmarks are reported separately below.
+**The full notebook and campus release passed all 100 Node tests on Windows.** Browser results below distinguish synthetic devices and mocked services from live product calls. The original classroom release has its own historical record.
 
 ## Reproduce the checks
 
@@ -23,15 +23,40 @@ npm run e2e
 
 On a fresh Linux runner use `npx playwright install --with-deps chromium` when authorized to install system prerequisites. The [CI workflow](.github/workflows/ci.yml) runs checks on Windows and Linux with read-only repository permissions. Build already runs type checking and coverage reruns the Node test suite.
 
-Optional extra engines can be checked with the following commands. The two microphone-dependent scenarios use Chromium’s synthetic media device and are excluded from these additional runs.
+Optional extra engines can be checked with the following commands. Three microphone tests and one two-person media test use Chromium’s synthetic devices. These four are excluded from the other engines.
 
 ```sh
 npx playwright install firefox webkit
-npm run e2e -- --browser firefox --grep-invert "media recorder|speech clips"
-npm run e2e -- --browser webkit --grep-invert "media recorder|speech clips" --trace retain-on-failure
+npm run e2e -- --browser firefox --grep-invert "media recorder|speech clips|two-person video"
+npm run e2e -- --browser webkit --grep-invert "media recorder|speech clips|two-person video"
 ```
 
-## Current build on Windows
+## Notebook and campus release · 27 December 2026
+
+Measured on Windows with Node 26.3.1. The production client was built with `npm run build`, staging a separate Vite output directory while the running app served the previous version. The normal build command above is sufficient for a clean checkout. The core check and the new screen tests use an isolated in-memory database. No account credentials are required.
+
+| Check | Observed result |
+| --- | --- |
+| TypeScript, ESLint, Prettier, Vite and `npm run build:site` | Passed. The Worker build covers the classroom API. The complete service requires the Node build. |
+| `npm run coverage` | 100/100 passed, zero skipped. 97.46% lines, 91.51% branches and 94.55% functions for loaded `server/*.ts` and `shared/*.ts` modules. The 80% gates exclude client components. |
+| Playwright | 68/68 Chromium (2.8 min), 64/64 Firefox (2.6 min), 64/64 WebKit (3.5 min). All included the expanded Marathi journey. Chromium included the four synthetic-device cases. |
+| [Layout checks](docs/layout-verification.json) | 45 guest, learner, instructor and owner views × five widths from 320 to 1,440 pixels. Zero horizontal page overflow, browser exceptions or failed HTTP responses. 90 axe scans on 1,440 px light and 390 px dark views returned no violations under the listed tags. This is an automated sample. |
+| [Shared practice](e2e/sandbox.spec.ts) | Source consent and the visible shared-account warning also fitted at 320 × 740 in all 11 languages. The synthetic account notice explicitly warns other users of that account can see the work. |
+| `npm run benchmark` | The deterministic one-shot baseline matched 15/24 labels, the guided path matched 21/24. Nine check exercises passed. See [live results and diagnostic limitations](EVALUATION.md). |
+| Dependencies | `npm audit --audit-level=moderate` found zero known vulnerabilities. The pinned CI file passed Actionlint 1.7.12. |
+| Local notebook walkthrough | 171.20 seconds, H.264 1600 × 900 at 25 fps, 4,280 frames, 48 kHz AAC, 20 chapters, 47 English subtitle cues. FFmpeg decoded video and sound with error exit enabled. A labeled still depicts a prior live response, with demo-mode screens elsewhere. |
+
+### Failures reproduced and corrected
+
+- [Notebook tests](tests/notebook.test.ts) distinguish the selected lesson when a claim names a particular search technique. An unrelated request to summarize photosynthesis previously returned DSA passages. The revised demo abstains. A follow-up arriving after chat deletion now returns 409 and cannot restore the conversation. Exported study sheets quote imported markup literally.
+- [Account and communication tests](tests/privacy.test.ts) reproduce a confirmed instructor unable to reply, an unlisted caller whose invitation was unusable and read receipts visible after a block. They exercise revoked assessment and speech requests, reauthentication, and selective erasure of a deleted account’s temporary audio.
+- [Booking tests](tests/booking.test.ts) verify that an unaccepted request expires at its scheduled start and frees the slot. Cancelling a session closes the shared notes and downloadable resource links.
+- [Notebook recovery](e2e/notebook-recovery.spec.ts) covers a Marathi failure incorrectly displayed in English and a Python demo clip given a DSA transcript. [The recording test](e2e/voice.spec.ts) first showed that a phone user could switch panels and hide an active microphone. During capture the stop and cancel controls remain available, tab changes and overlays are restricted, and cancellation sends no clip.
+- [The judging sequence](e2e/notebook-journey.spec.ts) goes from Marathi setup to an exact citation, a mistaken explanation, a WAV upload and manual edit, a failed trace, sorted recovery, playback, a fresh calculation and an independent peer attempt. The other learner's private explanation stays out of the request. The original learner reopens the saved material.
+
+The local checks did not initiate a real payment, Google login or internet-relayed video call. A successful synthetic media exchange on loopback does not establish camera availability or connectivity across two restrictive networks. No physical handset or independent native-language reviewer was available.
+
+## Earlier classroom-only build on Windows
 
 26 December 2026, Node 26.3.1. All browser data was synthetic. The current verification distinguishes controlled browser transports from paid inference.
 
@@ -138,4 +163,8 @@ The authorized [48-request rerun](docs/benchmark-live.json) used the same cases 
 
 [Regression tests](tests/benchmark.test.ts) also replay the saved decisions through a new order check. This changed two cases, bringing offline agreement to 16/24. That check was added after the live rerun. No additional live requests were made to evaluate it. No credits were purchased.
 
-The runs do not validate speech intelligibility, transcription accuracy, native fluency, physical phone microphones, screen reader interaction or human learning outcomes. The public hosted classroom and the video demonstrate the labeled deterministic path.
+The runs do not validate speech intelligibility, transcription accuracy, native fluency, physical phone microphones, screen reader interaction or human learning outcomes. The public hosted classroom and earlier 2:42 video demonstrate the labeled deterministic path.
+
+### Live notebook checks
+
+The [redacted HTTP record](docs/notebook-verification.json) covers all 12 notebook requests, including eight chat requests, two synthetic transcriptions and two synthesized WAVs. The command `npm run smoke:live -- --notebook` failed on its first question. The later browser session returned a usable four-point answer, opened a citation and played speech. It also caught a wrong verdict and a rejected follow-up. See [the detailed interpretation](EVALUATION.md#notebook-diagnostics). No additional live requests were used for the subsequent regression checks.
