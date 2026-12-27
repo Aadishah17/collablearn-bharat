@@ -8,6 +8,7 @@ import {
   midnight,
   dayMs,
   clockText,
+  requestExpired,
   type Schedule,
   type Slot,
   type Session,
@@ -20,12 +21,15 @@ const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 function initials(s: Session, me: string) {
   return s.mentor === me ? 'Teaching · ' + s.studentName : 'Learning · ' + s.mentorName
 }
+function statusLabel(s: Session) {
+  return requestExpired(s) ? 'Expired' : s.status
+}
 function When({ s }: { s: Session }) {
   return (
     <div>
       <div className="row spread wrap">
         <b>{s.title}</b>
-        <span className="chip">{s.status}</span>
+        <span className="chip">{statusLabel(s)}</span>
       </div>
       <p>
         {dateIST(s.start)} · {timeIST(s.start)}–{timeIST(s.end)} IST
@@ -52,10 +56,10 @@ function Decisions({ s }: { s: Session }) {
   return (
     <>
       <div className="row wrap">
-        {s.status === 'pending' &&
+        {statusLabel(s) === 'pending' &&
           (mentor ? (
             <>
-              {s.start > Date.now() && choice('Accept', 'confirmed')}
+              {choice('Accept', 'confirmed')}
               {choice('Decline', 'declined')}
             </>
           ) : (
@@ -242,15 +246,15 @@ export function Calendar() {
   const start = view === 'Day' ? target : view === 'Week' ? monday(target) : monday(first)
   const count =
     view === 'Day' ? 1 : view === 'Week' ? 7 : Math.ceil((dateByMonth(target, 1) - start) / (7 * dayMs)) * 7
-  const rows = sessions.data
+  const events = sessions.data
     .filter((s) => kind === 'All' || (kind === 'Teaching' ? s.mentor === me.id : s.student === me.id))
+    .filter((s) => s.status !== 'cancelled' && s.status !== 'declined' && !requestExpired(s))
     .sort((a, b) => a.start - b.start)
-  const events = rows.filter((s) => s.status !== 'cancelled' && s.status !== 'declined')
   const week = events.filter(
     (s) => s.start >= monday(target) && s.start < monday(target) + 7 * dayMs && s.status !== 'pending',
   )
   const today = events.filter((s) => dateIST(s.start) === date)
-  const requests = rows.filter((s) => s.status === 'pending' && s.mentor === me.id)
+  const requests = events.filter((s) => s.status === 'pending' && s.mentor === me.id)
   const move = (by: number) =>
     pick(dateIST(view === 'Month' ? dateByMonth(target, by) : target + by * count * dayMs))
   return (
@@ -371,7 +375,7 @@ export function MySessions() {
   const [filter, pick] = useState('All')
   if (!me) return <SignIn />
   if (!q.data) return q.fallback
-  const list = q.data.filter((s) => filter === 'All' || s.status === filter)
+  const list = q.data.filter((s) => filter === 'All' || statusLabel(s) === filter)
   return (
     <>
       <Title title="My sessions">
@@ -380,7 +384,7 @@ export function MySessions() {
         </Link>
       </Title>
       <div className="row wrap">
-        {['All', 'pending', 'confirmed', 'completed', 'declined', 'cancelled'].map((f) => (
+        {['All', 'pending', 'confirmed', 'completed', 'declined', 'cancelled', 'Expired'].map((f) => (
           <button key={f} className="outline" aria-pressed={filter === f} onClick={() => pick(f)}>
             {f}
           </button>
@@ -508,6 +512,8 @@ export function SessionPage() {
           </div>
           <Resources path={path} rows={s.resources} />
         </div>
+      ) : requestExpired(s) ? (
+        <p className="panel">This request expired because the mentor did not accept it before the start time.</p>
       ) : (
         <p className="panel">The private session thread opens once your request is accepted.</p>
       )}

@@ -5,7 +5,7 @@ import express from 'express'
 import { guard, id, line, paragraph, required, signed, type Install, type Hub } from './hub.ts'
 import { minutes, offer, slots } from './market.ts'
 import { scan, extractText } from './notes.ts'
-import { dateIST, minute, price, type Session } from '../shared/market.ts'
+import { dateIST, minute, price, requestExpired, type Session } from '../shared/market.ts'
 const sessionSql =
   'SELECT s.*,m.name mentorName,u.name studentName FROM sessions s JOIN members m ON m.id=s.mentor JOIN members u ON u.id=s.student WHERE (student=? OR mentor=?)'
 const application = z.strictObject({
@@ -16,10 +16,13 @@ const application = z.strictObject({
   quote: z.int().min(0).optional(),
 })
 const decision = z.strictObject({ status: z.enum(['confirmed', 'declined', 'cancelled', 'completed']) })
+function threadOpen(s: Session) {
+  return s.status === 'confirmed' || s.status === 'completed'
+}
 function load(h: Hub, key: unknown, me: string, editable = false) {
   const s = required(h.one<Session>(sessionSql + ' AND s.id=?', me, me, id.parse(key)))
   if (editable) {
-    guard(s.status === 'confirmed' || s.status === 'completed', 409, 'conflict')
+    guard(threadOpen(s), 409, 'conflict')
     guard(!h.blocked(s.student, s.mentor), 403, 'blocked')
   }
   return s
@@ -34,6 +37,7 @@ export const sessions: Install = (r, h) => {
   })
   r.get('/sessions/:id', (req, res) => {
     const s = load(h, req.params.id, signed(res).id)
+    if (!threadOpen(s)) return res.json({ ...s, notes: [], resources: [], review: null })
     const notes = h.all('SELECT id,member,body,created FROM session_notes WHERE session=? ORDER BY created', s.id)
     const resources = h.all(
       'SELECT id,title,member,mime,created FROM resources WHERE session=? ORDER BY created',
@@ -83,16 +87,12 @@ export const sessions: Install = (r, h) => {
     const s = load(h, req.params.id, me)
     const { status } = decision.parse(req.body)
     if (status !== 'cancelled') guard(s.mentor === me)
+    guard(!requestExpired(s), 409, 'conflict')
     if (status === 'completed') guard(s.status === 'confirmed' && s.end <= Date.now(), 409, 'conflict')
     else if (status === 'cancelled')
       guard(s.status === 'pending' || (s.status === 'confirmed' && s.end > Date.now()), 409, 'conflict')
     else
-      guard(
-        s.status === 'pending' &&
-          (status === 'declined' || (s.start > Date.now() && !h.blocked(s.student, s.mentor))),
-        409,
-        'conflict',
-      )
+      guard(s.status === 'pending' && (status === 'declined' || !h.blocked(s.student, s.mentor)), 409, 'conflict')
     guard(
       h.run('UPDATE sessions SET updated=?,status=? WHERE id=? AND status=?', Date.now(), status, s.id, s.status),
       409,
@@ -148,6 +148,7 @@ export const sessions: Install = (r, h) => {
   )
   r.get(path + '/:file', (req, res) => {
     const s = load(h, req.params.id, signed(res).id)
+    guard(threadOpen(s), 409, 'conflict')
     const row = required(
       h.one<{ data: Uint8Array; mime: string }>(
         'SELECT data,mime FROM resources WHERE session=? AND id=?',

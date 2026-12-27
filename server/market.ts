@@ -43,10 +43,11 @@ function windows(h: Hub, user: string) {
 }
 function busy(h: Hub, user: string, start: number, end: number) {
   return h.all<{ start: number; end: number }>(
-    `SELECT start,end FROM sessions WHERE (mentor=? OR student=?) AND status IN ('pending','confirmed') AND start<? AND end>?
+    `SELECT start,end FROM sessions WHERE (mentor=? OR student=?) AND (status='confirmed' OR (status='pending' AND start>?)) AND start<? AND end>?
  UNION ALL SELECT start,end FROM busy_times WHERE member=? AND start<? AND end>?`,
     user,
     user,
+    Date.now(),
     end,
     start,
     user,

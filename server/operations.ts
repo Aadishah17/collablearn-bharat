@@ -27,7 +27,8 @@ const checkout = z.strictObject({
   channel: z.enum(['practice', 'google-test']),
 })
 function overview(h: Hub, owner: string, user: string): Overview {
-  const n = (sql: string, ...ids: string[]) => Number(h.one('SELECT COUNT(*) AS n FROM ' + sql, ...ids)?.n)
+  const n = (sql: string, ...args: (string | number)[]) =>
+    Number(h.one('SELECT COUNT(*) AS n FROM ' + sql, ...args)?.n)
   const totals = required(
     h.one(
       `SELECT COUNT(*) n,COALESCE(ROUND(AVG(
@@ -66,7 +67,7 @@ function overview(h: Hub, owner: string, user: string): Overview {
       user,
       Date.now(),
     ),
-    pending: n("sessions WHERE mentor=? AND status='pending'", user),
+    pending: n("sessions WHERE mentor=? AND status='pending' AND start>?", user, Date.now()),
     unread: n('messages WHERE recipient=? AND seen=0', user),
     alerts: n('notices WHERE member=? AND seen=0', user),
   }

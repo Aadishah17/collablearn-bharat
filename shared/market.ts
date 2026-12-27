@@ -52,6 +52,9 @@ export type Thread = Session & {
 }
 export const minute = 60_000,
   dayMs = 1440 * minute
+export function requestExpired(s: Session) {
+  return s.status === 'pending' && s.start <= Date.now()
+}
 export function dateIST(stamp = Date.now()) {
   return new Date(stamp + 330 * minute).toISOString().slice(0, 10)
 }
