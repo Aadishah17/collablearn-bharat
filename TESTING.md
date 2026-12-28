@@ -1,6 +1,6 @@
 # Verification record
 
-**The full notebook and campus release passed all 100 Node tests on Windows.** Browser results below distinguish synthetic devices and mocked services from live product calls. The original classroom release has its own historical record.
+**The full notebook and campus release passed all 103 Node tests on Windows.** Browser results below distinguish synthetic devices and mocked services from live product calls. The original classroom release has its own historical record.
 
 ## Reproduce the checks
 
@@ -19,9 +19,10 @@ npm run coverage
 npm run benchmark
 npx playwright install chromium
 npm run e2e
+node scripts/check-layout.ts
 ```
 
-On a fresh Linux runner use `npx playwright install --with-deps chromium` when authorized to install system prerequisites. The [CI workflow](.github/workflows/ci.yml) runs checks on Windows and Linux with read-only repository permissions. Build already runs type checking and coverage reruns the Node test suite.
+On a fresh Linux runner use `npx playwright install --with-deps chromium` when authorized to install system prerequisites. The [CI workflow](.github/workflows/ci.yml) runs checks on Windows and Linux with read-only repository permissions. Build already runs type checking and coverage reruns the Node test suite. The [layout command](scripts/check-layout.ts) uses the built client, a fresh in-memory sandbox for each role and the route list in [the layout report](docs/layout-verification.json). It switches themes through the visible control and fails on redirects, HTTP errors, page exceptions, overflow, accessibility violations or incomplete counts.
 
 Optional extra engines can be checked with the following commands. Three microphone tests and one two-person media test use Chromium’s synthetic devices. These four are excluded from the other engines.
 
@@ -38,8 +39,8 @@ Measured on Windows with Node 26.3.1. The production client was built with `npm 
 | Check | Observed result |
 | --- | --- |
 | TypeScript, ESLint, Prettier, Vite and `npm run build:site` | Passed. The Worker build covers the classroom API. The complete service requires the Node build. |
-| `npm run coverage` | 100/100 passed, zero skipped. 97.46% lines, 91.51% branches and 94.55% functions for loaded `server/*.ts` and `shared/*.ts` modules. The 80% gates exclude client components. |
-| Playwright | 68/68 Chromium (2.8 min), 64/64 Firefox (2.6 min), 64/64 WebKit (3.5 min). All included the expanded Marathi journey. Chromium included the four synthetic-device cases. |
+| `npm run coverage` | 103/103 passed, zero skipped. 97.47% lines, 91.56% branches and 94.56% functions for loaded `server/*.ts` and `shared/*.ts` modules. The 80% gates exclude client components. |
+| Playwright | 69/69 Chromium, 65/65 Firefox, 65/65 WebKit. All included the expanded Marathi journey. Chromium included the four synthetic-device cases. |
 | [Layout checks](docs/layout-verification.json) | 45 guest, learner, instructor and owner views × five widths from 320 to 1,440 pixels. Zero horizontal page overflow, browser exceptions or failed HTTP responses. 90 axe scans on 1,440 px light and 390 px dark views returned no violations under the listed tags. This is an automated sample. |
 | [Shared practice](e2e/sandbox.spec.ts) | Source consent and the visible shared-account warning also fitted at 320 × 740 in all 11 languages. The synthetic account notice explicitly warns other users of that account can see the work. |
 | `npm run benchmark` | The deterministic one-shot baseline matched 15/24 labels, the guided path matched 21/24. Nine check exercises passed. See [live results and diagnostic limitations](EVALUATION.md). |
@@ -48,6 +49,8 @@ Measured on Windows with Node 26.3.1. The production client was built with `npm 
 
 ### Failures reproduced and corrected
 
+- [Multilingual cases](tests/languages.test.ts) check that a pointer instruction in the next clause does not cancel an explicit denial of sorting. They distinguish left from right for low and high sums, including comparisons written in code. A [mocked Marathi response](e2e/adapter.spec.ts) incorrectly endorses an unordered search. Both the rendered and spoken correction come from the same labeled lesson rule.
+- A [320-pixel course test](e2e/library.spec.ts) previously left the next lesson title above the screen. It now checks focus and visibility after a click, keyboard selection and browser history changes. The [studio test](e2e/studio.spec.ts) opens the captioned player and goes back to a saved plan. The [account test](e2e/account.spec.ts) verifies a single theme switch on Settings and the same theme after sign-in.
 - [Notebook tests](tests/notebook.test.ts) distinguish the selected lesson when a claim names a particular search technique. An unrelated request to summarize photosynthesis previously returned DSA passages. The revised demo abstains. A follow-up arriving after chat deletion now returns 409 and cannot restore the conversation. Exported study sheets quote imported markup literally.
 - [Account and communication tests](tests/privacy.test.ts) reproduce a confirmed instructor unable to reply, an unlisted caller whose invitation was unusable and read receipts visible after a block. They exercise revoked assessment and speech requests, reauthentication, and selective erasure of a deleted account’s temporary audio.
 - [Booking tests](tests/booking.test.ts) verify that an unaccepted request expires at its scheduled start and frees the slot. Cancelling a session closes the shared notes and downloadable resource links.

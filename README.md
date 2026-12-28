@@ -52,11 +52,13 @@ Open [the Marathi notebook shelf](http://127.0.0.1:4173/notebooks?lang=mr) or [c
 
 - **Collect.** Paste notes, dictate a short explanation, import UTF-8 `.txt` or `.md` up to 32 KiB, or open a text PDF up to 5 MiB and 12 pages. Text and PDF extraction runs locally. One scanned PNG up to 2 MiB needs live mode and separate consent. Try the [synthetic sample](public/sample-page.png). Review the text before storing it. A notebook holds ten sources of up to 8,000 characters each.
 - **Ask.** Select sources. The previous question can supply context when the selected sources and language match. The server checks source ownership, revision, quote and offsets. Empty evidence produces an explicit message. A citation gives you a way to verify the answer. It cannot prove the model's interpretation.
-- **Explain.** The tutor can quote the learner's claim, show what supports or contradicts it, and ask a follow-up. For explicit denials of the order requirement in the matching curated lesson, the app cites the prerequisite and available counterexample directly. The UI identifies the lesson rule and any local follow-up.
+- **Explain.** The tutor can quote the learner's claim, show what supports or contradicts it, and ask a follow-up. For explicit denials of the order requirement in the matching curated lesson, the app cites the prerequisite and available counterexample directly. In demo mode the response says **Local demo**. In live mode a rule-based response says **Lesson rule** and names the source of the follow-up.
 - **Study.** Open an audio overview, summary, mind map, flashcards, quiz, study guide, slides, data table, visual brief or FAQ. Save a response as a private note, edit it, reuse it as a source or download text. Study sheets export to Markdown and tables to CSV. Demo mode extracts passages, uses local rules and plays bundled or installed local voices where available. It makes no Sarvam requests.
 - **Share.** Create a reading link for selected sources. Recipients can read the title and those sources or save their own copy. Chat, notes, attempts and identity are excluded. Change or remove a linked source to invalidate dependent study entries and links. Saved notes remain. Replacing or revoking the link, or renaming the notebook, invalidates the old URL. Copies already saved remain with their owners.
 
 ## Classroom
+
+When the learner explicitly dismisses ordering and the model misses the error, the classroom labels the correction **Lesson rule**. The text and audio use that same correction.
 
 The central flow covers English, हिन्दी, मराठी, தமிழ், తెలుగు, বাংলা, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ and ଓଡ଼ିଆ. Local digits work in lab input and answers. Code identifiers retain their spelling. Each path has three ordered milestones. Proficiency, study goal and evidence from the latest attempt shape the next activity.
 
@@ -112,7 +114,7 @@ Set `SARVAM_API_KEY` in the server process or a private, ignored `.env` outside 
 
 ## Privacy and collaboration
 
-- A private guest cookie identifies a browser profile for 30 days. Clearing the cookie loses access. **Edit plan → Delete progress** deletes a guest's notebooks, learning records, challenges and responses. A member's progress reset removes classroom progress, course completion and challenges while preserving notebooks and the account. Delete individual notebooks on the shelf. Regular members can delete their account in Settings.
+- A private guest cookie identifies a browser profile for 30 days. Clearing the cookie loses access. **Edit plan → Delete progress** deletes a guest's notebooks, learning records, challenges and responses. A member's progress reset removes classroom progress, course completion and challenges while preserving notebooks and the account. To delete one notebook, open it and choose **Edit notebook → Delete notebook**. Regular members can delete their account in Settings.
 - Creating an account keeps the current guest's work. Signing in to an existing account switches identities. Use separate browser profiles for separate people. Trust the server operator and protect the SQLite file and backups. They can contain saved text, messages and evidence.
 - The app keeps raw recordings out of the database. Quick notes and classroom explanations are transient. Notebook sources, saved notes, questions, generated entries and recall attempts persist on the server. Live operations send the relevant text, audio or scan to Sarvam. [Document AI retains files and results for 45 days by default](https://docs.sarvam.ai/doc-ai/resources/data-retention). A temporary audio link for native players grants access to its holder for up to two minutes.
 - A challenge link grants access to an independent attempt. The browser omits private reasoning from the request. Only a learner who opts in shares their text and answer with other respondents, after they have attempted the problem. Withdraw an attempt or revoke an owned invitation at any time. Local links work on the host machine. The earlier public classroom supports cross-device challenges.
@@ -129,7 +131,7 @@ Set `SARVAM_API_KEY` in the server process or a private, ignored `.env` outside 
 
 ## Verify and explore
 
-The Windows verification run passed **100 Node tests, 68 Chromium journeys, 64 Firefox journeys and 64 WebKit journeys**. With dependencies installed, run the offline checks below. [Testing](TESTING.md) includes clean-room setup, more browser engines and the scope of each measurement.
+The Windows verification run passed **103 Node tests, 69 Chromium journeys, 65 Firefox journeys and 65 WebKit journeys**. These checks use synthetic inputs and make no Sarvam requests. The audit needs registry access, and the browser installer may need a download. [Testing](TESTING.md) includes clean-room setup, more browser engines and the scope of each measurement.
 
 ```sh
 npm audit --audit-level=moderate
@@ -139,6 +141,7 @@ npm run build
 npm run coverage
 npx playwright install chromium
 npm run e2e
+node scripts/check-layout.ts
 npm run benchmark
 ```
 

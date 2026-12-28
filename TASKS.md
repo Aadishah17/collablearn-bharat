@@ -79,5 +79,7 @@ Original notebook workspace for Learn a New Skill. Keep Sarvam as the only live 
 - [x] Observe a real Marathi answer and exact source links, editable dictation and narration. Preserve [all twelve outcomes](docs/notebook-verification.json), including the failed follow-up.
 - [x] Pass the [Marathi journey](e2e/notebook-journey.spec.ts), including the failing and repaired arrays, a new check, two private sessions and the saved notebook.
 - [x] Check [45 views at five widths](docs/layout-verification.json), shared-account warnings in 11 languages and cancellation with the microphone visible.
+- [x] Guard classroom correction and speech against contradictory sorting feedback, check unrelated questions in all 11 languages, and verify [narrow-screen course navigation](e2e/library.spec.ts) and the [studio player](e2e/studio.spec.ts).
+- [x] Make the five-width [layout and accessibility checks](scripts/check-layout.ts) reproducible from a clean build and include them in the Windows and Ubuntu workflow.
 - [x] Prepare a 2:51 local notebook video with English captions, a separate walkthrough and an explicit distinction between the current kit and the earlier hosted release.
 - [x] Recheck public [organizer instructions](DEPLOYMENT.md#organizer-review). The final form and independent human reviews remain outside these technical checks.
