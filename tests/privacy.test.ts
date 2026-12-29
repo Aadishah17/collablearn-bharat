@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test, type TestContext } from 'node:test'
 import { encodeWav } from '../shared/audio.ts'
 import { dateIST, dayMs, type Offer } from '../shared/market.ts'
@@ -139,3 +140,157 @@ test('account erasure invalidates only that owner’s synthesized audio links', 
   assert.equal((await fetch(mine)).status, 404)
   assert.equal((await fetch(theirs)).status, 200)
 })
+
+const scanConsent = { 'X-Consent': 'yes', 'X-Scan-Consent': 'yes' }
+const sampleAudio = new Blob([encodeWav(new Float32Array(160).fill(0.1))], { type: 'audio/wav' })
+const samplePng = new Blob([readFileSync('public/sample-page.png')], { type: 'image/png' })
+const chatReply = (content: object) =>
+  Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] })
+
+function docReply(url: string, onDone: () => Promise<unknown>) {
+  if (url.endsWith('/parse')) return Response.json({ job_id: 'job-1' })
+  if (url.endsWith('/status')) return Response.json({ job_id: 'job-1', status: 'completed' })
+  return onDone().then(() =>
+    Response.json({
+      job_id: 'job-1',
+      type: 'digitise',
+      status: 'completed',
+      documents: [
+        {
+          status: 'completed',
+          partial: false,
+          pages: [{ page_num: 1, blocks: [{ reading_order: 0, text: 'Sorted input.' }] }],
+        },
+      ],
+    }),
+  )
+}
+
+for (const action of [
+  'lesson',
+  'ask',
+  'notes',
+  'transcribe',
+  'extract',
+  'hub/capture',
+  'hub/scan',
+  'hub/books/listen',
+  'hub/plans/listen',
+  'hub/mentor',
+  'hub/admin/diagnose',
+] as const) {
+  test('signing out while ' + action + ' is pending discards the result', async (t) => {
+    let revoke = false
+    const { request, db } = await serve(t, {
+      transport: async (url) => {
+        if (url.includes('/doc-ai/')) {
+          return docReply(url, async () => {
+            if (revoke) await ok(request, 'hub/logout-all', {})
+          })
+        }
+        if (revoke) await ok(request, 'hub/logout-all', {})
+        if (url.includes('text-to-speech')) return Response.json({ audios: [audio] })
+        if (url.includes('speech-to-text')) return Response.json({ transcript: 'Sort the array first.' })
+        if (action === 'lesson') return chatReply({ objective: 'Learn order', body: 'Sort the array first.' })
+        if (action === 'ask') return chatReply({ answer: 'Sort the array first.' })
+        if (action === 'notes')
+          return chatReply({
+            cards: [{ passage: 1, excerpt: 'A sorted array keeps values ordered.', gap: 'sorted' }],
+          })
+        if (action === 'hub/mentor')
+          return chatReply({ answer: 'Start with sorting.', question: 'What comes first?' })
+        if (action === 'hub/admin/diagnose') return chatReply({ ready: true })
+        return chatReply({
+          points: [{ passage: 1, heading: 'Order', text: 'Sort the array first.', question: 'Why sort?' }],
+        })
+      },
+    })
+    const { id } = await join(request)
+    let route: string = action
+    let body: unknown
+    let headers: Record<string, string> = consent
+    if (action === 'lesson') body = { conceptId: 'pair' }
+    else if (action === 'ask') body = { conceptId: 'pair', text: 'Why must it be sorted?' }
+    else if (action === 'notes') body = { text: 'A sorted array keeps values ordered.' }
+    else if (action === 'transcribe') {
+      route = 'transcribe?conceptId=pair'
+      body = sampleAudio
+    } else if (action === 'extract') {
+      body = samplePng
+      headers = scanConsent
+    } else if (action === 'hub/capture') {
+      route = 'hub/capture?language=mr'
+      body = sampleAudio
+    } else if (action === 'hub/scan') {
+      route = 'hub/scan?language=mr'
+      body = samplePng
+      headers = scanConsent
+    } else if (action === 'hub/books/listen') {
+      const book = await ok(request, 'hub/books/sample', { skill: 'dsa', language: 'en' }, 201)
+      const detail = await ok(request, 'hub/books/' + book.id)
+      const selected = [{ id: detail.sources[0].id, revision: detail.sources[0].revision }]
+      const created = await request('hub/books/' + book.id + '/generate', { kind: 'summary', selected }, consent)
+      assert.equal(created.status, 201)
+      const entry = await created.json()
+      route = 'hub/books/' + book.id + '/entries/' + entry.id + '/listen'
+      body = { index: 0 }
+    } else if (action === 'hub/plans/listen') {
+      const { id: planId } = await serveDemoPlan(request, db)
+      route = 'hub/plans/' + planId + '/listen'
+      body = { index: 0 }
+    } else if (action === 'hub/mentor') {
+      body = { language: 'en', question: 'What should I study next?' }
+    } else if (action === 'hub/admin/diagnose') {
+      db.campus.run("UPDATE members SET role='owner' WHERE id=?", id)
+      body = {}
+    }
+    revoke = true
+    const result = await request(route, body, headers)
+    assert.equal(result.status, 401)
+    assert.deepEqual(await result.json(), { error: 'session' })
+  })
+}
+
+async function serveDemoPlan(
+  request: Client,
+  db: {
+    campus: {
+      one: (s: string, ...a: string[]) => unknown
+      run: (s: string, ...a: (string | number)[]) => number | bigint
+    }
+  },
+) {
+  const row = db.campus.one('SELECT owner FROM members LIMIT 1') as { owner: string }
+  const id = '11111111-1111-4111-8111-111111111111'
+  db.campus.run(
+    'INSERT INTO roadmaps VALUES(?,?,?,?)',
+    id,
+    row.owner,
+    Date.now(),
+    JSON.stringify({
+      id,
+      created: Date.now(),
+      topic: 'DSA',
+      level: 'beginner',
+      language: 'en',
+      hours: 4,
+      weeks: 6,
+      goal: 'Trace two pointers',
+      source: 'local',
+      notes: '',
+      steps: [
+        {
+          title: 'Two pointers',
+          objective: 'Use sorted ends',
+          body: 'Sort the array first.',
+          practice: 'Explain when to move L.',
+          reflection: 'Why sort?',
+          pitfall: 'Unsorted arrays miss pairs.',
+          evidence: '',
+        },
+      ],
+    }),
+  )
+  assert.equal((await request('hub/plans/' + id)).status, 200)
+  return { id }
+}

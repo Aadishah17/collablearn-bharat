@@ -15,7 +15,7 @@ import {
   type Thread,
   type Resource,
 } from '../../shared/market'
-import { Confirm, SignIn, Title, readForm, useSend, useLoad, useDesk } from './common'
+import { Confirm, ErrorLine, SignIn, Title, readForm, useSend, useLoad, useDesk } from './common'
 
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 function initials(s: Session, me: string) {
@@ -523,6 +523,7 @@ export function SessionPage() {
 function Resources({ path, rows }: { path: string; rows: Resource[] }) {
   const { me } = useDesk()
   const { busy, send, notice } = useSend()
+  const [fileError, setFileError] = useState('')
   function download(item: Resource) {
     void send<{ data: string; mime: string }>(path + '/resources/' + item.id, undefined, (result) => {
       const a = document.createElement('a')
@@ -554,11 +555,27 @@ function Resources({ path, rows }: { path: string; rows: Resource[] }) {
         className="stack"
         onSubmit={(e) => {
           e.preventDefault()
+          setFileError('')
           const form = e.currentTarget,
             d = readForm(form)
+          const file = d.file
+          if (!(file instanceof File) || !file.size) {
+            setFileError('extraction')
+            return
+          }
+          const lower = file.name.toLowerCase()
+          const format = lower.endsWith('.png') ? 'image/png' : lower.endsWith('.txt') ? 'text/plain' : ''
+          if (!format || (file.type && file.type !== format)) {
+            setFileError('extraction')
+            return
+          }
+          if (file.size > (format === 'image/png' ? 1024 * 1024 : 16384)) {
+            setFileError('large')
+            return
+          }
           void send(
             path + '/resources?title=' + encodeURIComponent(String(d.title)),
-            d.file,
+            file.slice(0, file.size, format),
             () => form.reset(),
             'Resource shared',
             true,
@@ -571,7 +588,13 @@ function Resources({ path, rows }: { path: string; rows: Resource[] }) {
         </label>
         <label>
           Choose file
-          <input required type="file" name="file" accept=".txt,.png,text/plain,image/png" />
+          <input
+            required
+            type="file"
+            name="file"
+            accept=".txt,.png,text/plain,image/png"
+            onChange={() => setFileError('')}
+          />
         </label>
         <small>UTF-8 text up to 6,000 characters or PNG up to 1 MB. Avoid sensitive information.</small>
         <label className="row">
@@ -581,6 +604,7 @@ function Resources({ path, rows }: { path: string; rows: Resource[] }) {
         <button className="outline" disabled={busy}>
           Share file
         </button>
+        {fileError && <ErrorLine code={fileError} />}
         {notice}
       </form>
     </aside>

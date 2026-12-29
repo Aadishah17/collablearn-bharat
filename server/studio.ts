@@ -99,7 +99,10 @@ export const studio: Install = (r, h, { ai, mode, store }) => {
       return
     }
     guard(req.get('X-Consent') === 'yes', 403, 'consent')
-    res.json({ audio: await ai.speak(part.body, plan.language, signal(res)) })
+    const audio = await ai.speak(part.body, plan.language, signal(res))
+    if (res.destroyed) return
+    guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
+    res.json({ audio })
   })
   r.post('/mentor', limit, async (req, res) => {
     const {
@@ -157,6 +160,8 @@ export const studio: Install = (r, h, { ai, mode, store }) => {
       { context, question, previous },
       signal(res),
     )
+    if (res.destroyed) return
+    guard(h.session(res.locals.digest) === owner, 401, 'session')
     res.json({ source: 'sarvam', next, ...data.value })
   })
 }

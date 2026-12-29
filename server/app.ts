@@ -209,12 +209,22 @@ export function createApp({
     const p = await current(res.locals.guest, id)
     const { objective, body } =
       mode === 'live' ? await generateLesson(ai, id, p, requestSignal(res)) : lesson(id, p.language)
+    if (mode === 'live') {
+      if (res.destroyed) return
+      await verifySession(res)
+    }
     res.json({ objective, body })
   })
   api.post('/ask', limited, async (req, res) => {
     const { conceptId: id, text } = explanation.parse(req.body)
     const p = await current(res.locals.guest, id)
-    res.json(mode === 'live' ? await ask(ai, id, p, text, requestSignal(res)) : { answer: demoHint(id, p, text) })
+    const reply =
+      mode === 'live' ? await ask(ai, id, p, text, requestSignal(res)) : { answer: demoHint(id, p, text) }
+    if (mode === 'live') {
+      if (res.destroyed) return
+      await verifySession(res)
+    }
+    res.json(reply)
   })
   const consent: express.RequestHandler = (req, _res, next) => {
     if (req.get('X-Consent') !== 'yes') throw new Fault(403, 'consent')
@@ -235,13 +245,20 @@ export function createApp({
       if (!req.is('image/png') || mode !== 'live') throw new Fault(415, 'extraction')
       if (req.get('X-Scan-Consent') !== 'yes') throw new Fault(403, 'consent')
       const text = await ai.parsePage(scan(req.body), p.language, requestSignal(res))
+      if (res.destroyed) return
+      await verifySession(res)
       res.json({ text: clean(text) })
     },
   )
   api.post('/notes', limited, consent, async (req, res) => {
     await current(res.locals.guest)
     const { text } = note.parse(req.body)
-    res.json(await studyCards(text, mode === 'live' ? ai : undefined, requestSignal(res)))
+    const cards = await studyCards(text, mode === 'live' ? ai : undefined, requestSignal(res))
+    if (mode === 'live') {
+      if (res.destroyed) return
+      await verifySession(res)
+    }
+    res.json(cards)
   })
   api.post(
     '/transcribe',
@@ -261,6 +278,10 @@ export function createApp({
           : query.question
             ? lesson(id, l).ask
             : sampleClaim(id, l)
+      if (mode === 'live') {
+        if (res.destroyed) return
+        await verifySession(res)
+      }
       res.json({ transcript, fixture: mode === 'demo' })
     },
   )

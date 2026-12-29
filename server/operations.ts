@@ -5,6 +5,7 @@ import { mkdir, chmod } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
+import { canManage } from '../shared/campus.ts'
 import { dateIST, dayMs, type Session } from '../shared/market.ts'
 import { milestones, type Overview } from '../shared/operations.ts'
 import { guard, id, line, required, signal, signed, type Hub, type Install } from './hub.ts'
@@ -254,6 +255,9 @@ export const operations: Install = (r, h, { mode, ai, clearAudio, store }) => {
       signal(res),
     )
     guard(output.value.ready, 502, 'response')
+    if (res.destroyed) return
+    guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
+    guard(canManage(h.member(res.locals.guest)?.role))
     res.json({ source: 'sarvam', ms: Math.round(performance.now() - start) })
   })
 }

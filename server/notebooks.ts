@@ -159,6 +159,10 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
           : question
             ? lesson(topic, l).ask
             : sampleClaim(topic, l)
+      if (mode === 'live') {
+        if (res.destroyed) return
+        guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
+      }
       res.json({ transcript, fixture: mode === 'demo' })
     },
   )
@@ -168,6 +172,8 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
     guard(req.get('x-scan-consent') === 'yes', 403, 'consent')
     const l = language.parse(req.query.language)
     const text = await ai.parsePage(scan(req.body), l, signal(res))
+    if (res.destroyed) return
+    guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
     res.json({ text: clean(text) })
   })
   const bookPath = '/books/:book'
@@ -339,7 +345,10 @@ export const notebooks: Install = (r, h, { ai, mode }) => {
       return
     }
     const text = value.kind === 'audio' ? point.question + ' ' + point.text : point.text
-    res.json({ audio: await ai.speak(text, value.language, signal(res)) })
+    const audio = await ai.speak(text, value.language, signal(res))
+    if (res.destroyed) return
+    guard(h.session(res.locals.digest) === res.locals.guest, 401, 'session')
+    res.json({ audio })
   })
   r.post(target + '/check', (req, res) => {
     const b = privateBook(h, res, req.params.book)
